@@ -1,0 +1,79 @@
+[
+  {
+    "doi": "10.1111/j.1540-6261.1952.tb01525.x",
+    "title": "PORTFOLIO SELECTION*",
+    "authors": "Markowitz",
+    "year": 1952,
+    "journal": "The Journal of Finance"
+  },
+  {
+    "doi": "10.1111/0022-1082.00340",
+    "title": "Extreme Correlation of International Equity Markets",
+    "authors": "Longin, Solnik",
+    "year": 2001,
+    "journal": "The Journal of Finance"
+  },
+  {
+    "doi": "10.1093/rfs/hhj035",
+    "title": "Downside Risk",
+    "authors": "Ang, Chen, Xing",
+    "year": 2006,
+    "journal": "Review of Financial Studies"
+  },
+  {
+    "doi": "10.1093/rapstu/rau006",
+    "title": "Hybrid Tail Risk and Expected Stock Returns: When Does the Tail Wag the Dog?",
+    "authors": "Bali, Cakici, Whitelaw",
+    "year": 2014,
+    "journal": "Review of Asset Pricing Studies"
+  },
+  {
+    "doi": "10.1017/S0022109018000121",
+    "title": "Crash Sensitivity and the Cross Section of Expected Stock Returns",
+    "authors": "Chabi-Yo, Ruenzi, Weigert",
+    "year": 2018,
+    "journal": "Journal of Financial and Quantitative Analysis"
+  },
+  {
+    "doi": "10.1093/rfs/hhu039",
+    "title": "Tail Risk and Asset Prices",
+    "authors": "Kelly, Jiang",
+    "year": 2014,
+    "journal": "The Review of Financial Studies"
+  },
+  {
+    "doi": "10.1016/j.jfineco.2013.10.005",
+    "title": "Betting against beta",
+    "authors": "Frazzini, Pedersen",
+    "year": 2014,
+    "journal": "Journal of Financial Economics"
+  },
+  {
+    "doi": "10.1057/s41260-021-00218-0",
+    "title": "The Volatility Effect in China",
+    "authors": "Blitz, Hanauer, van Vliet",
+    "year": 2021,
+    "journal": "Journal of Asset Management"
+  },
+  {
+    "doi": "10.1016/j.jfineco.2019.03.008",
+    "title": "Size and value in China",
+    "authors": "Liu, Stambaugh, Yuan",
+    "year": 2019,
+    "journal": "Journal of Financial Economics"
+  },
+  {
+    "doi": "10.1016/0304-405X(93)90023-5",
+    "title": "Common risk factors in the returns on stocks and bonds",
+    "authors": "Fama, French",
+    "year": 1993,
+    "journal": "Journal of Financial Economics"
+  },
+  {
+    "doi": "10.2307/1913610",
+    "title": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
+    "authors": "Newey, West",
+    "year": 1987,
+    "journal": "Econometrica"
+  }
+]
