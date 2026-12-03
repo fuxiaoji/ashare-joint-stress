@@ -28,6 +28,7 @@ The model replay requires PyTorch and the sector research archive, including the
 
 ```shell
 python src/paper_replay.py PATH_TO_SECTOR_MODEL_ARCHIVE
+python src/risk_factors.py --archive PATH_TO_SECTOR_MODEL_ARCHIVE
 python src/portfolios.py
 python src/verify_results.py
 python src/publish.py
@@ -40,6 +41,8 @@ python src/publish.py
 | implementation_monthly.csv, implementation_summary.csv | 延迟交易、资金曲线、交易成本、风险预算和分期 / delayed trades, returns, costs, risk budget and subperiods |
 | implementation_pricing.csv, cross_section.csv | 扣费后策略定价与逐月个股横截面斜率 / net strategy pricing and monthly stock-level slopes |
 | coverage_summary.csv, coverage_monthly.csv, course_evaluation.csv | 去重覆盖、逐月持仓数与课堂绩效评价 / distinct tickers, monthly counts and risk-adjusted performance |
+| volatility_factor.csv, risk_exposures.csv | 与实施规则时点匹配的低减高波动因子及归因 / execution-matched gross low-minus-high volatility spread and regression coefficients |
+| breadth_alerts.csv, sector_risk_signals.csv, joint_risk_factors.csv | 形成月的广度告警、边际与条件板块压力；持有月对应的上月预测与当月行业价差 / formation-month alerts and sector signals; holding-month lagged forecasts and contemporaneous sector spread |
 | monthly.csv | 月度组合收益、双向成交额、缺失权重及匹配市值后的价差 / monthly returns, gross traded weights, missing weights and size-matched spread |
 | wealth_inputs.csv | 主样本 Q1–Q5、H−L、市场和传统低波对照 / main-period portfolio and benchmark returns |
 | descriptive.csv | 指标、收益及因子的分布 / signal, stock, portfolio and factor distributions |

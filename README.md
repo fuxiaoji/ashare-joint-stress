@@ -15,9 +15,9 @@ A financial economics course project on co-distress exposure in Shanghai and She
 | Signal, stock returns, portfolio returns and factors | 5 | 5–6 |
 | Mean monthly raw returns for Q1–Q5 and H−L | 6 | 7 |
 | Monthly alphas and t-statistics for all six portfolios | 7 | 8 |
-| Further analysis and interpretation | 8–12 | 9–16 |
+| Further analysis and interpretation | 8–14 | 9–18 |
 
-Page 13 lists sources. Page 14 includes twelve observations from the estimation sample and a table for actual group contributions. Page 15 gives the main code excerpts. The instructor requires names, student IDs, individual tasks, programming responsibility and contributions adding to 100%. The group completes these fields before printing. Submit the printed report on presentation day. The class deadline to email the roster to the TA is December 10, 2026.
+Page 15 lists sources. Page 16 includes twelve observations from the estimation sample and a table for actual group contributions. Page 17 gives the main code excerpts. The instructor requires names, student IDs, individual tasks, programming responsibility and contributions adding to 100%. The group completes these fields before printing. Submit the printed report on presentation day. The class deadline to email the roster to the TA is December 10, 2026.
 
 ## Findings
 
@@ -27,13 +27,17 @@ Over 288 holding months from January 2001 through December 2024, the high-exposu
 
 The sector extension uses the project’s PairMask model's 256 joint states over eight sectors. For each sector we estimate the average fraction of other sectors under stress conditional on its own stress and form next-month portfolios. The matched conditional Bernoulli benchmark shares its predicted count distribution. The intraday experiment defines stress as high volatility, while the historical stock-level sort defines a bad day by downside returns.
 
+## Volatility and joint risk
+
+Report pp. 12–13; slides 16–17. Adding the low-minus-high volatility return to FF3 reduces monthly alpha from 0.295% to 0.076% (t = 0.82) over 287 months. For 23 overlapping months we additionally examine the lagged probability of at least four stressed sectors and the realized high-minus-low sector-stress spread. This short regression is descriptive.
+
 ## Coverage and course evaluation
 
-The pricing universe contains 5,333 distinct tickers (median 1,864 per month). The 287-month funded simulation held 3,174 distinct names, ranging from 99 to 603 per month with a median of 219. The sector exercise uses 32 separate panel constituents in total. Report Appendix C (pages 16–17) and backup slides 17–18 give the details. At equal benchmark risk the strategy earned 0.056 percentage points more per month using Lecture 4, page 47.
+The pricing universe contains 5,333 distinct tickers (median 1,864 per month). The 287-month funded simulation held 3,174 distinct names, ranging from 99 to 603 per month with a median of 219. The sector exercise uses 32 separate panel constituents in total. Report Appendix C (pages 18–19) and backup slides 19–20 give the details. At equal benchmark risk the strategy earned 0.056 percentage points more per month using Lecture 4, page 47.
 
 ## Rebuild
 
-With Python 3.10, run from the repository root. The published result tables suffice to rebuild both language editions and all seven figures per language. The Chinese edition uses Microsoft YaHei and SimSun.
+With Python 3.10, run from the repository root. The published result tables suffice to rebuild both language editions and all eight figures per language. The Chinese edition uses Microsoft YaHei and SimSun.
 
 ```shell
 python -m pip install -r requirements.txt

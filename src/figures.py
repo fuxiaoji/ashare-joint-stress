@@ -64,6 +64,21 @@ def make(lang):
     for i in range(4):
         for j in range(6):ax.text(j,i,f'{yr.index[i*6+j]}\n{v[i,j]:+.2f}%',ha='center',va='center',color='white' if abs(v[i,j])>bound*.57 else INK,fontsize=11)
     ax.axis('off');finish(fig,'years')
+    risk=pd.read_csv(RES/'sector_risk_signals.csv')
+    alert=pd.read_csv(RES/'breadth_alerts.csv').groupby('formation').alert.mean()
+    ratios=risk.pivot_table(index='sector',columns='formation',values='peer_given_sector')
+    order=['Oil','Steel','Machinery','Appliances','Spirits','Pharma','Telecom','Power']
+    chart=ratios.loc[order,alert.index]
+    fig,(top,heat)=plt.subplots(2,1,figsize=(9.2,4.3),layout='constrained',gridspec_kw={'height_ratios':[1,1.6]})
+    months=np.arange(len(alert))
+    top.plot(months,alert*100,color=RED,marker='o',ms=3,lw=1.6)
+    top.set_ylabel(L('告警概率 %','Alert probability %'));top.grid(axis='y',alpha=.18)
+    top.set_xlim(-.5,len(alert)-.5);top.set_xticks([])
+    im=heat.imshow(chart*100,aspect='auto',cmap='YlGnBu',vmin=0,vmax=100)
+    heat.set_yticks(range(8),names);heat.tick_params(axis='y',labelsize=8)
+    heat.set_xticks(months[::3],alert.index[::3],fontsize=8)
+    fig.colorbar(im,ax=heat,pad=.015,shrink=.86,label=L('同伴承压 %','Peer stress %'))
+    finish(fig,'stress_factors')
     s=read('sector_portfolios');s['spread']=100*(s.low-s.high)
     fig,axs=plt.subplots(1,2,figsize=(9.0,2.9),sharey=True,layout='constrained')
     for ax,panel in zip(axs,['original','replacement']):

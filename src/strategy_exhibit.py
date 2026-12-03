@@ -48,4 +48,9 @@ def exhibits(zh):
     for key, a in audit.iterrows():
         label = {'middle':L('中间三组','Middle three'),'band':L('整层','Full band'),'middle-band':L('策略−整层','Active')}.get(key,key)
         course.append([label,pct(a.gross_mean),pct(a.net_mean),*[f'{100*a[m]:.2f} ({a[m+"_t"]:.2f})' for m in ['CAPM','FF3','CH3']]])
-    return dict(coverage=coverage,course=course,impl=impl,windows=windows,prices=prices,fm=fm)
+    attribution = pd.read_csv(RES/'risk_exposures.csv')
+    risk_rows = []
+    for _,row in attribution.iterrows():
+        label = 'FF3' if pd.isna(row.LVOL) else ('FF3 + LVOL' if pd.isna(row.A10) else L('含两项模型量','With both signals'))
+        risk_rows.append([str(int(row.n)),label,f'{100*row.intercept:.3f}',f'{row.t_intercept:.2f}',f'{100*row.adj_R2:.2f}'])
+    return dict(risk_rows=risk_rows,coverage=coverage,course=course,impl=impl,windows=windows,prices=prices,fm=fm)
