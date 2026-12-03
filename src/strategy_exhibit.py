@@ -38,4 +38,14 @@ def exhibits(zh):
             s = price.loc[(k,mod)]
             row += [pct(s.estimate),f'{s.t:.2f}']
         prices.append(row)
-    return dict(impl=impl,windows=windows,prices=prices,fm=fm)
+    counts = pd.read_csv(RES/'coverage_summary.csv').set_index('sample')
+    coverage = []
+    for key, label in [('eligible',L('基础排序','Pricing universe')),('held',L('实际入选持仓','Executed holdings'))]:
+        a = counts.loc[key]
+        coverage.append([label, str(int(a.months)), *[f'{int(a[c]):,}' for c in ['unique_tickers','min','median','max']]])
+    audit = pd.read_csv(RES/'course_evaluation.csv').set_index('portfolio')
+    course = []
+    for key, a in audit.iterrows():
+        label = {'middle':L('中间三组','Middle three'),'band':L('整层','Full band'),'middle-band':L('策略−整层','Active')}.get(key,key)
+        course.append([label,pct(a.gross_mean),pct(a.net_mean),*[f'{100*a[m]:.2f} ({a[m+"_t"]:.2f})' for m in ['CAPM','FF3','CH3']]])
+    return dict(coverage=coverage,course=course,impl=impl,windows=windows,prices=prices,fm=fm)

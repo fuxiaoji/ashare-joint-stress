@@ -1,0 +1,3 @@
+sample,months,unique_tickers,stock_months,min,median,max,last
+eligible,288,5333,644307,884.0,1864.0,5039.0,5039.0
+held,287,3174,75552,99.0,219.0,603.0,603.0

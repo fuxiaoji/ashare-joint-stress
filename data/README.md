@@ -16,6 +16,7 @@ python src/daily_cache.py PATH_TO_DAILY_ZIP data/daily_cache
 python src/daily_signal.py data/daily_cache
 python src/prepare_factors.py
 python src/implementation.py
+python src/course_evaluation.py
 python -c "import sys; sys.path.insert(0, 'src'); from portfolios import build; build()"
 ```
 
@@ -38,6 +39,7 @@ python src/publish.py
 |---|---|
 | implementation_monthly.csv, implementation_summary.csv | 延迟交易、资金曲线、交易成本、风险预算和分期 / delayed trades, returns, costs, risk budget and subperiods |
 | implementation_pricing.csv, cross_section.csv | 扣费后策略定价与逐月个股横截面斜率 / net strategy pricing and monthly stock-level slopes |
+| coverage_summary.csv, coverage_monthly.csv, course_evaluation.csv | 去重覆盖、逐月持仓数与课堂绩效评价 / distinct tickers, monthly counts and risk-adjusted performance |
 | monthly.csv | 月度组合收益、双向成交额、缺失权重及匹配市值后的价差 / monthly returns, gross traded weights, missing weights and size-matched spread |
 | wealth_inputs.csv | 主样本 Q1–Q5、H−L、市场和传统低波对照 / main-period portfolio and benchmark returns |
 | descriptive.csv | 指标、收益及因子的分布 / signal, stock, portfolio and factor distributions |

@@ -27,6 +27,10 @@ Over 288 holding months from January 2001 through December 2024, the high-exposu
 
 The sector extension uses the project’s PairMask model's 256 joint states over eight sectors. For each sector we estimate the average fraction of other sectors under stress conditional on its own stress and form next-month portfolios. The matched conditional Bernoulli benchmark shares its predicted count distribution. The intraday experiment defines stress as high volatility, while the historical stock-level sort defines a bad day by downside returns.
 
+## Coverage and course evaluation
+
+The pricing universe contains 5,333 distinct tickers (median 1,864 per month). The 287-month funded simulation held 3,174 distinct names, ranging from 99 to 603 per month with a median of 219. The sector exercise uses 32 separate panel constituents in total. Report Appendix C (pages 16–17) and backup slides 17–18 give the details. At equal benchmark risk the strategy earned 0.056 percentage points more per month using Lecture 4, page 47.
+
 ## Rebuild
 
 With Python 3.10, run from the repository root. The published result tables suffice to rebuild both language editions and all seven figures per language. The Chinese edition uses Microsoft YaHei and SimSun.
