@@ -52,7 +52,7 @@ def check_results():
         data = trades.loc[(trades.month <= '2024-12') & (trades.portfolio == row.portfolio)
                           & (trades.rule == row.rule)].sort_values('month')
         assert len(data) == row.n == 287
-        net = data.gross - row.bp / 10000 * data.trade
+        net = data.gross if not row.bp else (1.-row.bp/10000*data[f'trade{row.bp}'])*(1.+data.gross)-1
         values = np.r_[1., (1 + net).cumprod().to_numpy()]
         np.testing.assert_allclose([values[-1], values[-1] ** (12 / row.n)-1,
                                     (values / np.maximum.accumulate(values)-1).min()],
@@ -66,4 +66,6 @@ def check_results():
 
 
 if __name__ == '__main__':
+    from independent_audit import public_checks
     check_results()
+    public_checks()

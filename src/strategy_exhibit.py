@@ -31,7 +31,7 @@ def exhibits(zh):
         strat,ref = [summary.loc[(k,'sqrt',window,10)] for k in ['middle','band']]
         windows.append([label,int(strat.n),pct(strat.cagr),pct(ref.cagr),pct(-strat.drawdown)])
     prices = []
-    for k in ['Q1','Q2','Q3','Q4','Q5','H-L','middle','middle-band']:
+    for k in ['Q1','Q2','Q3','Q4','Q5','net_long_difference','theoretical_HL','middle','middle-band']:
         label = {'middle':L('中间三组','Middle three'),'middle-band':L('策略−整层','Strategy − band')}.get(k,k)
         row = [label]
         for mod in ['mean','FF3','CH3']:
@@ -51,6 +51,6 @@ def exhibits(zh):
     attribution = pd.read_csv(RES/'risk_exposures.csv')
     risk_rows = []
     for _,row in attribution.iterrows():
-        label = 'FF3' if pd.isna(row.LVOL) else ('FF3 + LVOL' if pd.isna(row.A10) else L('含两项模型量','With both signals'))
+        label = row.model
         risk_rows.append([str(int(row.n)),label,f'{100*row.intercept:.3f}',f'{row.t_intercept:.2f}',f'{100*row.adj_R2:.2f}'])
     return dict(risk_rows=risk_rows,coverage=coverage,course=course,impl=impl,windows=windows,prices=prices,fm=fm)

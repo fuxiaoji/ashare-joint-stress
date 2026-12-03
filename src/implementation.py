@@ -2,6 +2,7 @@
 import numpy as np
 import pandas as pd
 
+from execution import cost_columns, spread_series
 from portfolios import D, R, bins, fit
 
 
@@ -36,9 +37,9 @@ def run():
         filled = dates.loc[entry].eq(dates.loc[entry].max())
         groups = [('band', quiet), ('middle', quiet.loc[quiet.exposure_group.between(2, 4)])] + [(f'Q{k}', quiet.loc[quiet.exposure_group == k]) for k in range(1, 6)]
         for name, part in groups:
-            for rule in ['cap', 'sqrt']:
+            for rule in ['cap', 'sqrt', 'equal']:
                 key = (name, rule)
-                capital = part.cap if rule == 'cap' else np.sqrt(part.cap)
+                capital = {'cap': part.cap, 'sqrt': np.sqrt(part.cap), 'equal': pd.Series(1., index=part.index)}[rule]
                 target = capital / capital.sum()
                 stock = target[filled.reindex(target.index)]
                 cash = 1 - stock.sum()
@@ -47,8 +48,9 @@ def run():
                 # A failed entry stays in cash. Equity turnover excludes cash.
                 gross = stock.dot(outcome) + cash * rf
                 traded = stock.sub(prior.get(key, pd.Series(dtype=float)), fill_value=0).abs().sum()
+                costs = cost_columns(stock, prior.get(key, pd.Series(dtype=float)), gross)
                 prior[key] = stock * (1 + outcome) / (1 + gross)
-                records.append([str(hold), name, rule, gross, traded, len(stock), cash, stock.max()])
+                records.append([str(hold), name, rule, gross, traded, len(stock), cash, stock.max(), *costs])
                 if rule == 'sqrt' and name in ['band', 'Q5', 'middle']:
                     past = trailing.setdefault(name, [])
                     # Omit the return ending at the execution close. This budget
@@ -62,22 +64,25 @@ def run():
                     earned = exposure.dot(outcome) + liquidity * rf
                     managed_key = (name, 'budget')
                     trade = exposure.sub(prior.get(managed_key, pd.Series(dtype=float)), fill_value=0).abs().sum()
+                    costs = cost_columns(exposure, prior.get(managed_key, pd.Series(dtype=float)), earned)
                     prior[managed_key] = exposure * (1 + outcome) / (1 + earned)
-                    records.append([str(hold), name, 'budget', earned, trade, len(stock), liquidity, exposure.max()])
+                    records.append([str(hold), name, 'budget', earned, trade, len(stock), liquidity, exposure.max(), *costs])
                     past.append(gross)
-    history = pd.DataFrame(records, columns=['month','portfolio','rule','gross','trade','count','cash','largest'])
+    history = pd.DataFrame(records, columns=['month','portfolio','rule','gross','trade','count','cash','largest','trade10','net10','trade20','net20'])
     history.to_csv(R / 'implementation_monthly.csv', index=False)
     fm = pd.DataFrame(slopes, columns=['month','stocks','score','vol','cap']).set_index('month')
     fm.to_csv(R / 'cross_section.csv')
     primary = history.query("rule == 'sqrt' and month <= '2024-12'").copy()
-    primary['net'] = primary.gross - .001 * primary.trade
+    primary['net'] = primary.net10
     net = primary.pivot(index='month', columns='portfolio', values='net')
     risk = factors.loc[net.index].copy()
     risk.index = net.index
     estimates = []
-    for name, y in {**dict(net.items()), 'H-L': net.Q5-net.Q1,
+    spreads = spread_series(primary)
+    spreads.to_csv(R/'funded_spreads.csv')
+    for name, y in {**dict(net.items()), 'net_long_difference': spreads.net_long_difference, 'theoretical_HL': spreads.theoretical_HL,
                     'middle-band':net.middle-net.band}.items():
-        spread = name in ['H-L','middle-band']
+        spread = name in ['net_long_difference','theoretical_HL','middle-band']
         for model, columns in [('mean',[]), ('FF3',['MKT','SMB','HML']), ('CH3',['CH_MKT','CH_SMB','VMG'])]:
             target = y if spread or not columns else y-risk.rf
             b, t, _ = fit(target, risk[columns] if columns else None)
@@ -90,14 +95,14 @@ def run():
             block = group.set_index('month').sort_index().loc[begin:end]
             factors_block = factors.loc[block.index].copy()
             for bp in [0, 10, 20]:
-                net = (block.gross - (bp / 10000) * block.trade).to_numpy()
+                net = (block[f'net{bp}'] if bp else block.gross).to_numpy()
                 nav = np.cumprod(1 + net)
                 peak = np.maximum.accumulate(np.r_[1.,nav])[1:]
                 excess = net - factors_block.rf.to_numpy()
                 alpha, t, _ = fit(excess, factors_block[['MKT','SMB','HML']])
                 summaries.append([name, rule, label, bp, len(net), nav[-1], nav[-1]**(12/len(net))-1,
                                   (nav/peak-1).min(), np.sqrt(12)*excess.mean()/excess.std(ddof=1),
-                                  net.mean(), alpha[0], t[0],block.trade.mean(),block['count'].median(),block.largest.mean()])
+                                  net.mean(), alpha[0], t[0],(block[f'trade{bp}'] if bp else block.trade).mean(),block['count'].median(),block.largest.mean()])
     pd.DataFrame(summaries, columns=['portfolio','rule','period','bp','n','wealth','cagr','drawdown','sharpe',
                  'mean','alpha','alpha_t','turnover','count','largest']).to_csv(R/'implementation_summary.csv',index=False)
 

@@ -1,48 +1,49 @@
-# Co-distress and portfolio construction in China
+# Co-distress Risk and Low-Volatility Investment Strategies: Evidence from the Chinese A-Share Market
 
 [中文版](README.zh-CN.md)
 
-A financial economics course project on co-distress exposure in Shanghai and Shenzhen equities. Two stocks may have the same daily volatility but offer different diversification when a portfolio is under stress. We ask whether that difference predicts next-month returns and how much of the spread reflects size and value exposure.
+Consider two A shares with similar volatility. If one loses money exactly when the rest of a portfolio does, what compensation does its owner receive? We ask this of stocks first, then portfolios and finally sectors. The pricing spread averaged 0.46% per month. In the funded comparison, the middle groups compounded at 10.84% against 9.73% for the whole low-volatility band.
 
-[Print report](deliverables/en/Co-distress%20and%20asset%20pricing.pdf) · [Editable report](deliverables/en/Co-distress%20and%20asset%20pricing.docx) · [Presentation with speaker notes](deliverables/en/Class%20presentation.pptx) · [Projection PDF](deliverables/en/Class%20presentation.pdf)
+[Print PDF](deliverables/en/Co-distress%20and%20asset%20pricing.pdf) · [Word](deliverables/en/Co-distress%20and%20asset%20pricing.docx) · [PowerPoint](deliverables/en/Class%20presentation.pptx) · [Projection PDF](deliverables/en/Class%20presentation.pdf) · [Speaker notes](deliverables/en/Speaker%20notes.md)
 
-## Course sequence
+## Course requirements and page map
 
-| Requirement | Report pages | Slides |
-|---|---:|---:|
-| Motivation and economic intuition | 1–2 | 1–2 |
-| Data, formation, sorts and pricing model | 3–4 | 3–4 |
-| Signal, stock returns, portfolio returns and factors | 5 | 5–6 |
-| Mean monthly raw returns for Q1–Q5 and H−L | 6 | 7 |
-| Monthly alphas and t-statistics for all six portfolios | 7 | 8 |
-| Further analysis and interpretation | 8–14 | 9–18 |
+Both editions use the same page numbers. Slides 1–14 are the main talk and slides 15–21 are backups.
 
-Page 15 lists sources. Page 16 includes twelve observations from the estimation sample and a table for actual group contributions. Page 17 gives the main code excerpts. The instructor requires names, student IDs, individual tasks, programming responsibility and contributions adding to 100%. The group completes these fields before printing. Submit the printed report on presentation day. The class deadline to email the roster to the TA is December 10, 2026.
+|Requirement | Report | Slides | File|
+|---|---:|---:|---|
+| Motivation, question and literature | 1–2 | 1–2 | [literature/sources.json](literature/sources.json) |
+| Sample, signal and formation | 3–5 | 3–5 | [results/coverage_summary.csv](results/coverage_summary.csv) |
+| Table 1. Descriptive statistics | 6 | 6, 20–21 | [results/table1.csv](results/table1.csv) |
+| Table 2. Double sort and heat map | 7 | 7, 15 | [results/pricing_grid.csv](results/pricing_grid.csv) |
+| Table 3. Raw returns and spread | 8 | 7 | [results/table3.csv](results/table3.csv) |
+| Table 4. Risk-adjusted returns and t-statistics | 9 | 8 | [results/table4.csv](results/table4.csv) |
+| Table 5. Funded portfolios and market | 10–11 | 9–10, 16 | [results/table5.csv](results/table5.csv) |
+| Robustness, attribution and matched risk | 12–13 | 11, 17–18 | [results/course_evaluation.csv](results/course_evaluation.csv) |
+| PairMask | 14–15 | 12–13, 19 | [results/ai_summary.csv](results/ai_summary.csv) |
+| Conclusions, sources and limits | 16–17 | 14 | [research/sector_protocol.md](research/sector_protocol.md) |
+| 12-row excerpt, contributions and code | 18–19 | — | [results/snapshot.csv](results/snapshot.csv) |
 
-## Findings
+Report p. 18 reserves space for actual names, student IDs, work, programming responsibility and contribution percentages totaling 100%. The instructor asks for the roster by Dec 10, 2026 and the printed report on presentation day.
 
-The funded portfolio holds the middle three co-distress quintiles in the lowest volatility band, weights by square-root capitalization and waits one month to execute. Over 287 months (Feb 2001–Dec 2024), net CAGR at 10 bp per unit traded was 10.84% versus 9.73% for the matched full band. Terminal wealth was 11.73 versus 9.21. The strategy drew down 59.93%. A 15% risk budget reduced drawdown to 39.21% and CAGR to 9.13%. The middle-three rule was explored after examining quintile returns. It earned 12.40% annualized in 2013–24, slightly below the full band’s 12.59%.
+## Evidence and interpretation
 
-Over 288 holding months from January 2001 through December 2024, the high-exposure endpoint out-earned the low-exposure endpoint in all five own-volatility bands. Q1 through Q5 returned 0.51%, 0.71%, 0.80%, 0.87% and 0.97% per month. The spread averaged 0.46 percentage points (t = 1.73). Its local three-factor alpha was −0.02% (t = −0.12), versus +0.40% (t = 2.06) under CH-3. The report examines size matching, equal weighting, trading costs and subperiods.
+Across volatility bands, CD1 and CD5 average 0.51% and 0.97% per month. The spread has a six-lag HAC t-statistic of 1.73. Every heat-map row ends higher than it starts, although the cells in between can move either way.
 
-The sector extension uses the project’s PairMask model's 256 joint states over eight sectors. For each sector we estimate the average fraction of other sectors under stress conditional on its own stress and form next-month portfolios. The matched conditional Bernoulli benchmark shares its predicted count distribution. The intraday experiment defines stress as high volatility, while the historical stock-level sort defines a bad day by downside returns.
+One unit grows to 11.72 in the middle three and 9.21 in the full band. The strategy has a maximum drawdown of -59.90% and loses more than the band in stress months. Higher final wealth coexists with substantial downside risk.
 
-## Volatility and joint risk
+Adding the low-minus-high volatility return reduces monthly alpha from 0.295% to 0.076%, with t=0.82. In 2013–24, the strategy and band compounded at 12.40% and 12.59%. The historical comparison helps interpret the rule but was already seen during its design.
 
-Report pp. 12–13; slides 16–17. Adding the low-minus-high volatility return to FF3 reduces monthly alpha from 0.295% to 0.076% (t = 0.82) over 287 months. For 23 overlapping months we additionally examine the lagged probability of at least four stressed sectors and the realized high-minus-low sector-stress spread. This short regression is descriptive.
+All four methods start with inverse sector volatility. B tilts on marginal stress, C on conditional Bernoulli co-stress and D on PairMask co-stress. Each panel receives half the capital. At full equity, D minus C earns -0.35 bp per month, with a 95% interval of [-1.19, 0.49] bp. The panels share 23 calendar months.
 
-## Coverage and course evaluation
+## Replication
 
-The pricing universe contains 5,333 distinct tickers (median 1,864 per month). The 287-month funded simulation held 3,174 distinct names, ranging from 99 to 603 per month with a median of 219. The sector exercise uses 32 separate panel constituents in total. Report Appendix C (pages 18–19) and backup slides 19–20 give the details. At equal benchmark risk the strategy earned 0.056 percentage points more per month using Lecture 4, page 47.
-
-## Rebuild
-
-With Python 3.10, run from the repository root. The published result tables suffice to rebuild both language editions and all eight figures per language. The Chinese edition uses Microsoft YaHei and SimSun.
+Install requirements.txt from the repository root. The public result tables support checks of group means, wealth, fee identities and sector performance, and regenerate DOCX and PPTX. Licensed-input reconstruction and PDF export are described in the [data guide](data/README.md).
 
 ```shell
-python -m pip install -r requirements.txt
 python src/verify_results.py
 python src/publish.py
+python src/project_notes.py
 ```
 
-Export DOCX to A4 PDF and PPTX to widescreen PDF with Word/PowerPoint or LibreOffice. See the [bilingual data guide](data/README.md) for input formats and the full analysis workflow, and the [reference list](literature/sources.json) for the paper titles, journals, years and DOIs.
+[Findings](research/findings.md) · [Changes and independent reconstruction](research/audit.md) · [Frozen sector design](research/sector_protocol.md)

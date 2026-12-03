@@ -31,13 +31,13 @@ def make(lang):
     keys=['Q1','Q2','Q3','Q4','Q5'];y=np.arange(5)
     ax.hlines(y,desc.loc[keys,'p10']*100,desc.loc[keys,'p90']*100,color=PALE,lw=10)
     ax.scatter(desc.loc[keys,'median']*100,y,color=INK,s=36,label=L('中位数','Median'));ax.scatter(desc.loc[keys,'mean']*100,y,color=RED,s=50,marker='D',label=L('均值','Mean'))
-    ax.axvline(0,color=GRAY,lw=.7);ax.set_yticks(y,keys);ax.invert_yaxis();ax.set_xlabel(L('持有月收益（%），线段为第 10 至 90 分位','Holding-month return (%), bar spans 10th to 90th percentile'));ax.legend(loc='lower right',frameon=False,ncol=2);finish(fig,'range')
+    ax.axvline(0,color=GRAY,lw=.7);ax.set_yticks(y,[k.replace("Q","CD") for k in keys]);ax.invert_yaxis();ax.set_xlabel(L('持有月收益（%），线段为第 10 至 90 分位','Holding-month return (%), bar spans 10th to 90th percentile'));ax.legend(loc='lower right',frameon=False,ncol=2);finish(fig,'range')
     grid=read('grid')*100
     fig,ax=plt.subplots(figsize=(7.8,3.65),layout='constrained')
     im=ax.imshow(grid,cmap=colors.LinearSegmentedColormap.from_list('sea',['#fcf6e7','#b7d8ce','#006a65']),aspect='auto',vmin=0,vmax=grid.to_numpy().max())
     for i in range(5):
         for j in range(5):ax.text(j,i,f'{grid.iloc[i,j]:.2f}',ha='center',va='center',fontsize=14,color='white' if grid.iloc[i,j]>.89 else INK)
-    ax.set_xticks(np.arange(5),keys);ax.set_yticks(np.arange(5),[f'V{i}' for i in range(1,6)]);ax.set_xlabel(L('联合下跌暴露　低 → 高','Co-distress exposure   low → high'));ax.set_ylabel(L('自身波动　低 → 高','Own volatility   low → high'));finish(fig,'grid')
+    ax.set_xticks(np.arange(5),[k.replace("Q","CD") for k in keys]);ax.set_yticks(np.arange(5),[f'V{i}' for i in range(1,6)]);ax.set_xlabel(L('联合下跌暴露　低 → 高','Co-distress exposure   low → high'));ax.set_ylabel(L('自身波动　低 → 高','Own volatility   low → high'));finish(fig,'grid')
     e=read('regressions');fig,ax=plt.subplots(figsize=(8.2,3.0),layout='constrained')
     for w,shift,col,marker in [('vw',-.1,GREEN,'o'),('ew',.1,RED,'s')]:
         a=e[(e.weight==w)&(e.portfolio=='H-L')];ax.errorbar(a.estimate*100,np.arange(4)+shift,xerr=1.96*a.se*100,fmt=marker,color=col,ms=7,capsize=4,label=({'vw':L('层内市值加权','Value weighted'),'ew':L('层内等权','Equal weighted')})[w])
@@ -45,7 +45,7 @@ def make(lang):
     m=read('monthly').iloc[:288]
     trades=pd.read_csv(RES/'implementation_monthly.csv')
     trades=trades.loc[trades.month<='2024-12'].copy()
-    trades['net']=trades.gross - .001 * trades.trade
+    trades['net']=trades.net10
     monthly=trades.pivot(index='month',columns=['portfolio','rule'],values='net')
     nav=(1+monthly).cumprod()
     nav.loc['2001-01']=1.0

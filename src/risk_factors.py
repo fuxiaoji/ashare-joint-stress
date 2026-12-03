@@ -103,13 +103,13 @@ def run(archive=None):
     joint.index.name = 'month'
     joint.to_csv(R/'joint_risk_factors.csv')
     traded = pd.read_csv(R/'implementation_monthly.csv').query("rule=='sqrt' and portfolio=='middle'").set_index('month')
-    returns = traded.gross - .001 * traded.trade - factors.rf.reindex(traded.index)
+    returns = traded.net10 - factors.rf.reindex(traded.index)
     design = factors.join(vol[['LVOL']]).join(joint)
     # Coefficient is the change per ten percentage points in the prior alert probability.
     design['A10'] = design.alert / .1
     base = ['MKT','SMB','HML']
     fits = []
-    for window, names in [('2001-02:2024-12', [base,base+['LVOL']]),
+    for window, names in [('2001-02:2024-12', [['MKT'],base,base+['LVOL'],['CH_MKT','CH_SMB','VMG']]),
                           ('2024-02:2025-12', [base,base+['LVOL'],base+['LVOL','A10','sector_HL']])]:
         begin,end = window.split(':')
         for cols in names:

@@ -50,18 +50,21 @@ def audit_sample(trades):
 def evaluate(trades):
     f = pd.read_csv(D/'factors.csv', index_col=0)
     history = trades.query("rule == 'sqrt' and month <= '2024-12'").copy()
-    history['net'] = history.gross - .001 * history.trade
+    history['net'] = history.net10
     net = history.pivot(index='month',columns='portfolio',values='net')
     gross = history.pivot(index='month',columns='portfolio',values='gross')
+    from execution import spread_series
+    spreads = spread_series(history)
     for frame in [gross, net]:
-        frame['H-L'] = frame.Q5 - frame.Q1
+        frame['net_long_difference'] = frame.Q5 - frame.Q1
+        frame['theoretical_HL'] = spreads.theoretical_HL if frame is net else spreads.gross_HL
         frame['middle-band'] = frame.middle - frame.band
     f = f.loc[net.index]
     results = []
-    for k in ['Q1','Q2','Q3','Q4','Q5','H-L','middle','band','middle-band']:
+    for k in ['Q1','Q2','Q3','Q4','Q5','net_long_difference','theoretical_HL','middle','band','middle-band']:
         raw = gross[k]
         y = net[k]
-        spread = k in ['H-L','middle-band']
+        spread = k in ['net_long_difference','theoretical_HL','middle-band']
         excess = y if spread else y - f.rf
         row = dict(portfolio=k, gross_mean=raw.mean(), gross_t=fit(raw)[1][0],
                    net_mean=y.mean(), net_t=fit(y)[1][0])

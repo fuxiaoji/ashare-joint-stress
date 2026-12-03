@@ -15,9 +15,9 @@ python src/extract_months.py PATH_TO_DAILY_ZIP
 python src/daily_cache.py PATH_TO_DAILY_ZIP data/daily_cache
 python src/daily_signal.py data/daily_cache
 python src/prepare_factors.py
+python -c "import sys; sys.path.insert(0, 'src'); from portfolios import build; build()"
 python src/implementation.py
 python src/course_evaluation.py
-python -c "import sys; sys.path.insert(0, 'src'); from portfolios import build; build()"
 ```
 
 ## 行业压力模型 / Sector model
@@ -28,10 +28,14 @@ The model replay requires PyTorch and the sector research archive, including the
 
 ```shell
 python src/paper_replay.py PATH_TO_SECTOR_MODEL_ARCHIVE
-python src/risk_factors.py --archive PATH_TO_SECTOR_MODEL_ARCHIVE
 python src/portfolios.py
+python src/risk_factors.py --archive PATH_TO_SECTOR_MODEL_ARCHIVE
+python src/sector_allocation.py
+python src/course_tables.py
+python src/independent_audit.py --private
 python src/verify_results.py
 python src/publish.py
+python src/project_notes.py
 ```
 
 ## 汇总表 / Result tables
@@ -54,3 +58,29 @@ python src/publish.py
 | snapshot.csv | 2023 年 12 月形成、2024 年 1 月持有的 12 行真实样本 / twelve formation records with subsequent realized returns |
 
 CSV 收益率、概率、波动率和权重均用小数；报告和课件将收益换算为百分数。主样本 2001–2024，扩展单列 2025 年。Returns, probabilities, volatility and weights are decimals in CSV. The main sample is 2001–2024. Calendar 2025 is reported separately.
+
+## 组合与表格 / Portfolio and table keys
+
+正式图表统一用 CD1–CD5 表示全市场定价组合；在早期数据接口 `monthly`、`wealth_inputs`、`regressions` 中，对应 vw1–vw5 或 Q1–Q5。资金回测文件 `implementation_*` 中的 Q1–Q5 对应 LV-CD1–LV-CD5；band 为最低波动整层，middle 为该层中间三组。The legacy keys are retained for existing scripts. Table 1, Table 3 and Table 4 export canonical CD labels. Pricing and funded returns have different formation-to-holding lags.
+
+| Results CSV | 定义 / Contents |
+|---|---|
+| table1, pricing_grid, table3, table4 | 课程表 1–4；原始小数、双排、HAC 与模型名 / decimal descriptive, sort, raw and pricing estimates |
+| table5, table5_monthly | 课程表 5 及每月净值输入，市场为毛收益参考 / funded performance and monthly returns; market shown gross |
+| funded_spreads | 最低层毛价差、两个净多头之差、两腿均扣费的理论价差 / three distinct spread definitions |
+| implementation_monthly | trade = 零费率成交权重；trade10、trade20 为扣费目标下成交比例，net10、net20 含期初费用 / traded fraction and self-financing net returns |
+| course_evaluation, risk_exposures | 同波动率 RAP、主动 α、CAPM、FF3、FF3+LVOL、CH-3 和短期压力归因 / matched-risk and factor diagnostics |
+| volatility_factor, joint_risk_factors, sector_risk_signals | LVOL、SEC 实现收益，事前行业条件压力与市场广度 / realized style returns and prior-month predictions |
+| ai_weights, ai_returns, ai_summary, ai_paired | 逐月行业权重、资金收益、绩效和同月份 D−C 对比 / sector weights, funded returns, performance and paired contrasts |
+| network_example | 原始面板 2024 年 28 个行业对的边际、联合概率 / 2024 original-panel joint and marginal probabilities |
+
+SEC 在 `joint_risk_factors.csv` 中名为 `sector_HL`。其中 `market_stress` 是平均行业边际压力，`alert` 是至少四个行业承压的概率，`A10` 在回归时把 alert 除以 0.1。SEC is an ex-post return. The prior-month alert and expected stress breadth are forecasts.
+
+公开汇总表已经附在仓库。仅复核结果、重排课件时直接运行根目录 README 中的三条命令。完整流水线从头运行需要受许可的行情、CH3 工作簿及行业模型归档。不要将这些输入加入 Git。文献目录见 `literature/sources.json`。
+
+For PDF export, run LibreOffice on the generated DOCX and PPTX in each language directory. For example, from the repository root:
+
+```shell
+soffice --headless --convert-to pdf --outdir deliverables/en "deliverables/en/Co-distress and asset pricing.docx" "deliverables/en/Class presentation.pptx"
+soffice --headless --convert-to pdf --outdir deliverables/zh "deliverables/zh/联合下跌与资产定价.docx" "deliverables/zh/课堂展示.pptx"
+```

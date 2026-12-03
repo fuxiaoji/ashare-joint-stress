@@ -1,28 +1,91 @@
-"""Parallel Chinese and English copy for the course report and speakers' notes."""
-def chapter(zh,en):
-    return {'zh':zh,'en':en}
-text=[
-chapter(
-['共同下跌风险与 A 股组合构建','低波动股票的选股、仓位与行业压力','两只股票自身的日波动率几乎一样，放进组合后，它们能提供的保护却可能很不一样。2023 年 12 月，000001.SZ 和 000008.SZ 同属最低波动层，日收益标准差分别为 1.37% 和 1.29%。第一只股票落入自身最差一成交易日时，其他股票平均有 14.25% 也在经历各自的坏日子；第二只对应的比例是 26.31%。','投资者最需要流动性的日子，往往也是其他持仓亏损的日子。若这时连一只平日走势温和的股票也频繁下跌，风险厌恶者可能要求更高收益才愿意持有它。我们据此预测，高联合下跌暴露减低暴露的收益差 H−L 应为正。也可能只是高暴露公司更偏向某种已知风格，控制因子后收益差便消失。','我们先用五组收益估计共同下跌的价格，再从多头投资者的角度选择愿意承担的风险。最终组合在低波动股票中持有中间三个暴露组，以市值平方根分配资金。按每笔成交额扣除 10 个基点后，2001 年 2 月至 2024 年 12 月的年化收益为 10.84%，同权重低波动基准为 9.73%。我们还用 PairMask 估计八个行业同时承压的概率，观察行业配置中的分散化机会。'],
-['Co-distress and portfolio construction in China','Stock selection, portfolio weights and sector stress','Two stocks can swing by similar amounts yet offer different protection. In December 2023, 000001.SZ and 000008.SZ both belonged to the lowest volatility band. Their daily standard deviations were 1.37% and 1.29%. On the first stock’s worst-decile days, 14.25% of peers were also in their own bottom decile. For the second stock the share was 26.31%.','A loss hurts more when an investor’s other holdings also lose money. Someone holding a stock exposed to these episodes might demand compensation. This predicts a positive high-minus-low return spread. An alternative explanation is that the sort loads on familiar equity styles and earns their premia.','We first measure the price of co-distress across five portfolios. For a funded long-only portfolio we hold the three middle exposure groups among low-volatility stocks, weighted by the square root of market cap. After ten basis points per unit traded, it earned 10.84% annualized from February 2001 through December 2024, versus 9.73% for the full low-volatility band with identical weighting. Our PairMask model measures how often sectors may come under stress together.']),
-chapter(
-['文献综述与竞争性假说','分散化何时失灵','Markowitz（1952）说明，组合方差取决于持仓之间的协方差。Longin 与 Solnik（2001）在国际股指中发现，下尾和上尾的极端相关性并不对称。这提出了比“波动大不大”更具体的问题：损失是否恰好出现在其他持仓也难以提供保险的日子？本研究把这一问题落实到一只股票与众多同伴的关系。','谁的左尾决定观察窗口','Ang、Chen 与 Xing（2006）研究股票在市场下行时的协动及其收益补偿。Bali、Cakici 与 Whitelaw（2014）转而以个股自身的左尾作为观察窗口。Chabi-Yo、Ruenzi 与 Weigert（2018）用 copula 刻画股票与市场的下尾依赖。Kelly 与 Jiang（2014）从股票横截面估计共同尾部风险。我们的指标接近第二种观察方式：先找个股的坏日子，再数有多少同伴也落在坏日子。有限样本中的条件频率直接对应一个投资组合问题。','为什么还要控制波动率、规模和价值','Frazzini 与 Pedersen（2014）从融资约束解释低 β 策略，Blitz、Hanauer 与 van Vliet（2021）直接记录中国 A 股低波动效应。我们先按自身波动分层，再在层内比较联合暴露。Fama 与 French（1993）以及 Liu、Stambaugh 与 Yuan（2019）给出两套不同的风险调整基准。若 H−L 随规模载荷消失，应优先考虑风格暴露这一解释。','个股与行业检验有同一个出发点：在自己承压的时候，还有多少持仓可能一起承压？在个股上，我们从交易日计算这个比例。在行业上，PairMask 给出未来一小时的状态概率，可以计算哪些行业最难互相分散风险。'],
-['Literature and competing explanations','When diversification weakens','Markowitz (1952) makes covariance central to portfolio choice. Longin and Solnik (2001) find asymmetric extreme dependence in international equity indices. For a holder of many stocks, the economically relevant question is whether a loss arrives when other holdings also offer little insurance. We ask that question for one stock relative to a broad peer universe.','Whose left tail defines a bad day?','Ang, Chen and Xing (2006) study compensation for covariance in declining markets. Bali, Cakici and Whitelaw (2014) condition instead on the individual stock’s left tail. Chabi-Yo, Ruenzi and Weigert (2018) estimate stock–market lower-tail dependence with copulas. Kelly and Jiang (2014) use the cross section to infer common tail risk. Our measure starts with the stock’s own bad days and counts the fraction of peers also in distress. This finite-threshold frequency has a direct portfolio interpretation.','Why control for volatility, size and value?','Frazzini and Pedersen (2014) relate low-beta returns to funding constraints. Blitz, Hanauer and van Vliet (2021) document a volatility effect in Chinese A shares. We compare stocks within volatility bands. Fama and French (1993) and Liu, Stambaugh and Yuan (2019) motivate two pricing benchmarks. If size absorbs the spread, style exposure provides a competing explanation.','Both analyses ask what fraction of peers come under stress when an asset does. For stocks we count joint downside days. For sectors our PairMask model assigns probabilities to combinations of next-hour volatility events. These are separate measurements of the diversification available across holdings.']),
-chapter(
-['从日收益到可持有的组合','在月末 t，回看 252 个市场交易日。股票需有至少 200 个相邻交易日有效复权收益，形成日也要有有效收益和正市值。对每只股票，把日收益不高于其窗口内第 10 百分位最近秩阈值的日期记为坏日。阈值并列时全部计入。每个坏日，数出其余有报价的合格股票中同样处于自身坏日的比例，再对该股票所有坏日取平均，得到 Sᵢ。','例如 Sᵢ = 0.40 表示，在这只股票的坏日，平均每十只其他股票有四只也落入自己的坏日。每月重估阈值，分母逐日更新并剔除股票自身。日波动 σᵢ 使用同一窗口的收益标准差。','每月按 σᵢ 升序分五层，每层再按 Sᵢ 升序分五组。每个 Q 组合向五层各配 20%，层内按当月末总市值加权，并以代码顺序打破并列。Q5−Q1 是高减低的双边价差。12 月末形成的持仓计入次年 1 月，按复权价之比取得月简单收益。形成与计价采用月末收盘近似。','股票来自沪深 A 股日线档案（收盘价、复权因子、成交量及总市值）。按代码范围取样，保留符合条件的历史证券；历史 ST/PT 标记和退市结算未独立核验。持有月内有报价取最后有效成交价，整月收益缺失的权重按当月 RF 情景计价。主样本共 644,307 个形成记录，其中 459 个缺少下一月价格。','多头以 Rₚ−RF 回归，价差直接以 Q5−Q1 回归。CAPM 使用市场超额收益。自建 FF3 风格因子采用 6 月市值与前一年底正市净率倒数独立 2×3 排序。外部 CH-3 使用明汯作者月度 MKT、SMB、VMG 和 RF。三因子回归截距即月度 α，所有长期 t 值采用 Newey–West（1987）六阶标准误。'],
-['From daily observations to investable groups','At month-end t, look back 252 market sessions. Require at least 200 valid adjacent-session adjusted returns, a valid return on the formation date and positive capitalization. For each stock, flag returns at or below its nearest-rank 10th percentile in that window. Include all ties. On each flagged day, calculate the fraction of other eligible, observed stocks also in their own lower tail. Average these fractions across the stock’s bad days to obtain Sᵢ.','An Sᵢ of 0.40 means that, on this stock’s bad days, four peers in ten are also in distress on average. Thresholds reset monthly. The daily denominator excludes the stock itself. Own volatility σᵢ is the daily standard deviation over the same window.','Sort into five volatility bands, then into five Sᵢ groups within each band. Each Q portfolio assigns 20% to every volatility band and weights stocks by formation-month capitalization within each cell. Break ties by ticker. Q5−Q1 is the high-minus-low spread. December weights earn January simple adjusted-price returns. Formation and execution use a month-end close approximation.','The local Shanghai and Shenzhen archive contains closes, adjustment factors, volume and total capitalization. Historical ticker prefixes define the universe. Historical ST status and delisting settlements are unverified. Use the last valid quote within the holding month. A missing monthly return earns RF as a valuation assumption. Of 644,307 formation records, 459 lack next-month returns.','Regress Rₚ−RF for long portfolios and Q5−Q1 for the spread. CAPM uses the market excess return. Local FF3-style factors use independent June size and preceding December positive inverse-P/B 2×3 sorts. External CH-3 factors and RF come from the Mingshi author database. Monthly alpha is the intercept. Long-sample inference uses six-lag Newey–West (1987) standard errors.']),
-chapter(
-['典型股票在坏日遇到多少同伴？','联合下跌暴露的中位数为 35.37%。第 10 分位股票的坏日通常伴随约两成同伴下跌，第 90 分位股票则超过五成。这个比例可以在自身波动率相近的股票中继续拉开差距。','股票层面的统计按股票—月计算，组合及因子按持有月等权。主样本为 2001.01–2024.12，共 288 个月。S 为条件比例，σ 为日标准差；其他变量均为月收益。数值列以百分数表示。'],
-['How many peers share a typical stock’s bad days?','The median stock-month has co-distress exposure of 35.37%. At the tenth percentile, about one peer in five shares the stock’s bad days. At the ninetieth percentile, more than half do. Stocks with similar stand-alone volatility can therefore have quite different exposure.','Stock-level statistics pool stock-months. Portfolio and factor statistics give each holding month equal weight. The main sample covers January 2001 to December 2024, or 288 months. S is a conditional share and σ a daily standard deviation. The remaining variables are monthly returns. Numeric entries are percentages.']),
-chapter(
-['五层之内，收益差方向一致','表中市值加权组合在每个波动层的配置相同。Q1 至 Q5 的月均收益依次上升，高减低约 0.46 个百分点。行业或个股层面的例外仍可很多：尤其在低波动层内，五个单元格并非严格单调。','市场超额收益最差的一成月份中，Q5、Q1 的平均收益分别为 −13.32% 和 −13.00%。其余月份 H−L 平均为 +0.55%。坏市场与其他月份的价差之差 t = −0.76。方向符合保险成本的直觉，样本尚难精确识别状态差异。'],
-['The endpoint spread is positive in every volatility band','The value-weighted portfolios have identical allocations across volatility bands. Mean monthly returns rise from Q1 to Q5, producing a high-minus-low spread of about 0.46 percentage points. The individual cells within a band need not rise monotonically; the lowest volatility band is one example.','In the worst decile of months for market excess returns, Q5 and Q1 average −13.32% and −13.00%. In the other months H−L averages +0.55%. The difference between states has t = −0.76. Its direction is consistent with an insurance cost, but the sample estimates the contrast imprecisely.']),
-chapter(
-['规模暴露解释了多少价差？','在自建 FF3 下，0.46 个百分点的月均价差可分解为：规模约 +0.413、价值 +0.058、市场 +0.008、截距 −0.021 个百分点。规模项等于 H−L 的 SMB 载荷 0.869 乘以该因子的月均收益。会计分解提示，按联合下跌暴露买入的公司更像小盘股。','使用中国 CH-3 时，H−L 的 α 为每月 0.40%（t = 2.06）。CH-3 同时改变股票筛选、规模因子与价值定义，价值按盈利价格比衡量。这是课程第 2 讲的联合假设问题：同一策略的异常收益判断随基准改变。','进一步在每个波动层内先按市值分三层，再排联合暴露，对 15 个波动×市值层等权。H−L 月均仍有 0.35%（t = 2.56），自建三因子 α 为 0.14%（t = 1.13）。可观察市值差异解释一部分收益，但在排序时匹配市值和在回归时匹配风格载荷是两项不同检验。'],
-['How much of the spread is size exposure?','The local FF3 decomposition assigns +0.413 percentage points per month to size, +0.058 to value, +0.008 to the market and −0.021 to the intercept. The size contribution equals the spread’s SMB loading of 0.869 times the average size-factor return. Much of the portfolio’s return behaves like small-cap exposure.','Using China CH-3, H−L earns monthly alpha of 0.40% (t = 2.06). CH-3 changes the universe, size construction and value definition together; its value factor uses earnings-to-price. This is the joint-hypothesis problem from Lecture 2: the same strategy yields different abnormal-return estimates across benchmarks.','A stricter sort divides each volatility band into three size strata before ranking co-distress. Equally weighting the 15 volatility–size strata gives a spread of 0.35% per month (t = 2.56); its local FF3 alpha is 0.14% (t = 1.13). Matching observed market caps and matching estimated style loadings answer different questions.']),
-chapter(
-['实盘规则的历史模拟','低波动层内，最低暴露的股票可提供一定的坏日保险，最高组在市场压力下又容易失去分散化。我们考察中间三组形成的宽篮子，对每一只股票按市值平方根加权。市值相差一百倍的两家公司，在组合中的权重相差十倍。对照组合使用完全相同的交易时点、权重函数与成本。','每成交 1 元计费 10 bp，覆盖 287 个持有月。中间三组净终值 11.73，整层为 9.21，高暴露同权重为 9.07。策略的单股最大权重平均 3.52%，典型月份持有 219 只股票。','中间三组是比较五组历史结果后提出的对称取舍。月均净收益比整层高 0.115 个百分点，配对 t = 1.83。后半段两者分别年化 12.40% 和 12.59%；全样本的优势主要来自较早时期。'],
-['A funded long-only portfolio','The least exposed calm stocks offer some bad-day insurance. The most exposed surrender diversification under stress. We hold the three middle groups together and weight each name by the square root of capitalization. A hundredfold difference in market value becomes a tenfold difference in position size. Benchmarks use the same trade dates, weighting rule and costs.','Over 287 months at ten basis points per unit traded, terminal wealth was 11.73 for the middle three groups, 9.21 for the full band and 9.07 for the high group with identical weighting. The largest stock averaged 3.52% of capital and the median portfolio held 219 stocks.','The symmetric middle-three rule was explored after comparing the five groups. Its mean monthly net advantage over the full band was 0.115 percentage points (paired t = 1.83). In the later half it earned 12.40% annualized versus 12.59% for the band. Most of the full-period advantage accrued earlier.']),
-chapter(
-['行业配置：哪些行业可能一起承压？','我们的 PairMask 模型为八个行业下一小时的 256 种压力组合分别赋予概率。在 14:00 的预测时点，对每个行业 i 汇总七个配对概率 P(i,j)。在形成月内用它们的总和除以 7 倍行业 i 边际概率之和。所得比例回答：如果该行业进入高波动状态，其他七个行业平均有多大比例也会承压？即使预计承压的行业数相同，具体是哪些行业仍会改变组合的风险。','三种子全用；原始和替换面板各 16 只股票，行业相同、成分不重叠，分别用 2019–2022 年训练、2023 年验证选定的双块模型。2024–2025 年每面板共 484 个 14:00 时点，逐点重建联合分布并核对已归档的真实状态对数评分。每月按新指标排序，低、中、高分别持有 2、4、2 个行业，两只成分等权、行业等权，持有下一月。','相同面板与股票池内，低联合压力行业在两个面板都获得较高的次月均值。保持压力行业数分布相同、简化行业组合分配的条件伯努利模型也能取得相近结果。PairMask 低组相对它的月均差在原始面板为 +0.10 个百分点，在替换面板为 −0.02 个百分点。23 个持有月不足以判定稳定增量。','股票的坏日由负向尾部收益定义。行业压力由高波动定义，也能包含大涨。因此这张行业表检验的是高共同波动能否帮助配置，不能用它来估算个股共同下跌的风险价格。'],
-['Which sectors can come under stress together?','At 14:00 PairMask assigns probabilities to 256 possible next-hour stress patterns across eight sectors. For each sector i we sum its seven pair probabilities P(i,j). Across the formation month, divide their sum by seven times the sum of i’s marginal probabilities. This estimates the expected share of other sectors under stress conditional on i being stressed. The calculation uses the model’s allocation across sector identities.','We average all three fitted seeds. Each panel contains sixteen different stocks in the same eight industries. Models were separately fitted on 2019–22, with two blocks selected on 2023 validation data. Each panel contributes 484 forecasts at 14:00 in 2024–25. The reconstructed joint law reproduces the archived log score at each origin. Each month, assign two, four and two sectors to low, middle and high exposure. Equally weight constituents and sectors and hold for the next month.','The low group has a higher mean next-month return than the high group in both panels. A conditional Bernoulli model with identical count probabilities and simpler allocation across sectors gives similar results. PairMask’s low group beats its matched low group by 0.10 percentage points per month in the original panel and trails it by 0.02 in the replacement panel. Twenty-three holding months per panel provide limited precision.','The stock sort counts downside days. The sector event is high volatility and can include large gains. The sector sort therefore tests the portfolio implications of joint volatility. It measures a different risk from joint downside returns.'])]
+"""Economic interpretation shared between the report and speaker notes."""
+prose = {'lit': {'zh': ['文献综述与竞争性假说',
+                '分散化何时失灵',
+                'Markowitz（1952）说明，组合方差取决于持仓之间的协方差。Longin 与 '
+                'Solnik（2001）在国际股指中发现，下尾和上尾的极端相关性并不对称。这提出了比“波动大不大”更具体的问题：损失是否恰好出现在其他持仓也难以提供保险的日子？本研究把这一问题落实到一只股票与众多同伴的关系。',
+                '谁的左尾决定观察窗口',
+                'Ang、Chen 与 Xing（2006）研究股票在市场下行时的协动及其收益补偿。Bali、Cakici 与 '
+                'Whitelaw（2014）转而以个股自身的左尾作为观察窗口。Chabi-Yo、Ruenzi 与 Weigert（2018）用 copula 刻画股票与市场的下尾依赖。Kelly 与 '
+                'Jiang（2014）从股票横截面估计共同尾部风险。我们的指标接近第二种观察方式：先找个股的坏日子，再数有多少同伴也落在坏日子。有限样本中的条件频率直接对应一个投资组合问题。',
+                '为什么还要控制波动率、规模和价值',
+                'Frazzini 与 Pedersen（2014）从融资约束解释低 β 策略，Blitz、Hanauer 与 van Vliet（2021）直接记录中国 A '
+                '股低波动效应。我们先按自身波动分层，再在层内比较联合暴露。Fama 与 French（1993）以及 Liu、Stambaugh 与 '
+                'Yuan（2019）给出两套不同的风险调整基准。若 H−L 随规模载荷消失，应优先考虑风格暴露这一解释。',
+                '个股与行业检验有同一个出发点：在自己承压的时候，还有多少持仓可能一起承压？在个股上，我们从交易日计算这个比例。在行业上，PairMask '
+                '给出未来一小时的状态概率，可以计算哪些行业最难互相分散风险。'],
+         'en': ['Literature and competing explanations',
+                'When diversification weakens',
+                'Markowitz (1952) makes covariance central to portfolio choice. Longin and Solnik (2001) '
+                'find asymmetric extreme dependence in international equity indices. For a holder of many '
+                'stocks, the economically relevant question is whether a loss arrives when other holdings '
+                'also offer little insurance. We ask that question for one stock relative to a broad peer '
+                'universe.',
+                'Whose left tail defines a bad day?',
+                'Ang, Chen and Xing (2006) study compensation for covariance in declining markets. Bali, '
+                'Cakici and Whitelaw (2014) condition instead on the individual stock’s left tail. Chabi-Yo, '
+                'Ruenzi and Weigert (2018) estimate stock–market lower-tail dependence with copulas. Kelly '
+                'and Jiang (2014) use the cross section to infer common tail risk. Our measure starts with '
+                'the stock’s own bad days and counts the fraction of peers also in distress. This '
+                'finite-threshold frequency has a direct portfolio interpretation.',
+                'Why control for volatility, size and value?',
+                'Frazzini and Pedersen (2014) relate low-beta returns to funding constraints. Blitz, Hanauer '
+                'and van Vliet (2021) document a volatility effect in Chinese A shares. We compare stocks '
+                'within volatility bands. Fama and French (1993) and Liu, Stambaugh and Yuan (2019) motivate '
+                'two pricing benchmarks. If size absorbs the spread, style exposure provides a competing '
+                'explanation.',
+                'Both analyses ask what fraction of peers come under stress when an asset does. For stocks '
+                'we count joint downside days. For sectors our PairMask model assigns probabilities to '
+                'combinations of next-hour volatility events. These are separate measurements of the '
+                'diversification available across holdings.']},
+ 'data': {'zh': ['多头以 Rₚ−RF 回归，价差直接以 Q5−Q1 回归。CAPM 使用市场超额收益。自建 FF3 风格因子采用 6 月市值与前一年底正市净率倒数独立 2×3 排序。外部 CH-3 '
+                 '使用明汯作者月度 MKT、SMB、VMG 和 RF。三因子回归截距即月度 α，所有长期 t 值采用 Newey–West（1987）六阶标准误。'],
+          'en': ['Regress Rₚ−RF for long portfolios and Q5−Q1 for the spread. CAPM uses the market excess '
+                 'return. Local FF3-style factors use independent June size and preceding December positive '
+                 'inverse-P/B 2×3 sorts. External CH-3 factors and RF come from the Mingshi author database. '
+                 'Monthly alpha is the intercept. Long-sample inference uses six-lag Newey–West (1987) '
+                 'standard errors.']},
+ 'units': {'zh': '股票层面的统计按股票—月计算，组合及因子按持有月等权。主样本为 2001.01–2024.12，共 288 个月。S 为条件比例，σ '
+                 '为日标准差；其他变量均为月收益。数值列以百分数表示。',
+           'en': 'Stock-level statistics pool stock-months. Portfolio and factor statistics give each '
+                 'holding month equal weight. The main sample covers January 2001 to December 2024, or 288 '
+                 'months. S is a conditional share and σ a daily standard deviation. The remaining variables '
+                 'are monthly returns. Numeric entries are percentages.'},
+ 'tradeoff': {'zh': '低波动层内，最低暴露的股票可提供一定的坏日保险，最高组在市场压力下又容易失去分散化。我们考察中间三组形成的宽篮子，对每一只股票按市值平方根加权。市值相差一百倍的两家公司，在组合中的权重相差十倍。对照组合使用完全相同的交易时点、权重函数与成本。',
+              'en': 'The least exposed calm stocks offer some bad-day insurance. The most exposed surrender '
+                    'diversification under stress. We hold the three middle groups together and weight each '
+                    'name by the square root of capitalization. A hundredfold difference in market value '
+                    'becomes a tenfold difference in position size. Benchmarks use the same trade dates, '
+                    'weighting rule and costs.'},
+ 'sectors': {'zh': ['我们的 PairMask 模型为八个行业下一小时的 256 种压力组合分别赋予概率。在 14:00 的预测时点，对每个行业 i 汇总七个配对概率 '
+                    'P(i,j)。在形成月内用它们的总和除以 7 倍行业 i '
+                    '边际概率之和。所得比例回答：如果该行业进入高波动状态，其他七个行业平均有多大比例也会承压？即使预计承压的行业数相同，具体是哪些行业仍会改变组合的风险。',
+                    '股票的坏日由负向尾部收益定义。行业压力由高波动定义，也能包含大涨。因此这张行业表检验的是高共同波动能否帮助配置，不能用它来估算个股共同下跌的风险价格。'],
+             'en': ['At 14:00 PairMask assigns probabilities to 256 possible next-hour stress patterns '
+                    'across eight sectors. For each sector i we sum its seven pair probabilities P(i,j). '
+                    'Across the formation month, divide their sum by seven times the sum of i’s marginal '
+                    'probabilities. This estimates the expected share of other sectors under stress '
+                    'conditional on i being stressed. The calculation uses the model’s allocation across '
+                    'sector identities.',
+                    'The stock sort counts downside days. The sector event is high volatility and can '
+                    'include large gains. The sector sort therefore tests the portfolio implications of '
+                    'joint volatility. It measures a different risk from joint downside returns.']}}
+
+def evidence(lang):
+    from classroom import read
+    L=lambda z,e:z if lang=='zh' else e
+    diag=read('pricing_diagnostics').set_index('measure').estimate
+    des=read('table1').set_index('variable')
+    score=des.loc['score']
+    n=int(score.N); missing=n-int(des.loc['raw','N'])
+    states=read('market_states').set_index('group')
+    hi,lo,delta=[states.loc[k] for k in ['Q5','Q1','H-L']]
+    fit=read('table4').query("portfolio=='H-L'").set_index('model')
+    ch=fit.loc['CH3']
+    return {
+        'median':L(f'典型股票在自己的坏日，平均有 {score["median"]:.2%} 的同伴也遇到坏日。跨股票月观察，第 10 与第 90 分位为 {score.p10:.2%} 和 {score.p90:.2%}。在自身波动相近时，这个差异仍可能改变组合在坏日的损失。',f'For the median stock-month, {score["median"]:.2%} of peers share the stock’s own bad days. The 10th and 90th percentiles are {score.p10:.2%} and {score.p90:.2%}. Even among similarly volatile stocks this difference can affect portfolio losses.'),
+        'sample':L(f'行情包含沪深普通 A 股的价格、复权因子、成交量和形成月市值。按历史代码前缀纳入可观测股票，未核实历史 ST/PT 身份及退市清算价。持有月按当月末次有效报价估值，{n:,} 条定价股票月中有 {missing:,} 条缺少次月收益，在组合中以 RF 估值。',f'Historical Shanghai and Shenzhen quotes supply prices, adjustment factors, volume and formation-month market cap. Eligibility follows ticker prefixes. Historical ST/PT status and delisting proceeds are unverified. Holdings use the month’s last valid quote. Of {n:,} pricing stock-months, {missing:,} lack next-month returns and are valued at RF in portfolios.'),
+        'states':L(f'在 MKT 最弱的一成月份，CD5 和 CD1 月均收益为 {hi.bad:.2%}、{lo.bad:.2%}。其他月份价差为 {delta.other:.2%}。两种状态的价差对比 t={delta.t:.2f}，难以精确断定补偿是否集中在特定市场状态。',f'In the bottom market decile, CD5 and CD1 average {hi.bad:.2%} and {lo.bad:.2%}. The spread averages {delta.other:.2%} in other months. The state contrast has t={delta.t:.2f}, leaving its magnitude imprecisely estimated.'),
+        'attribution':L(f'把每个载荷乘以相应因子的平均收益，自建 FF3 的规模、价值、市场三项分别贡献每月 {100*diag.size_contribution:+.3f}、{100*diag.value_contribution:+.3f}、{100*diag.market_contribution:+.3f} 个百分点。规模载荷为 {diag.size_loading:.3f}。CH-3 改变股票筛选、规模构造与价值度量，以盈利价格比衡量价值；月截距为 {ch.monthly_alpha:.3%}（t={ch.t:.2f}）。按第 2 讲的联合假设检验，同一组收益是否异常，取决于正常收益基准。',f'Multiplying each exposure by its mean factor return, size, value and market contribute {100*diag.size_contribution:+.3f}, {100*diag.value_contribution:+.3f} and {100*diag.market_contribution:+.3f} percentage points per month under local FF3. The size loading is {diag.size_loading:.3f}. CH-3 changes the universe, size construction and value metric, using earnings-to-price. Its monthly intercept is {ch.monthly_alpha:.3%} (t={ch.t:.2f}). This illustrates Lecture 2’s joint-hypothesis problem: abnormal performance depends on the normal-return benchmark.'),
+        'match':L(f'在五个波动层中再各分三个市值层，对 15 层等权后，高减低月均 {diag.matched_raw:.2%}（t={diag.matched_raw_t:.2f}），自建 FF3 α 为 {diag.matched_FF3:.2%}（t={diag.matched_FF3_t:.2f}）。在形成时匹配市值和在收益回归中控制风格载荷，回答两个不同问题。',f'Splitting each volatility band again into three size strata yields 15 equally weighted strata. The spread averages {diag.matched_raw:.2%} (t={diag.matched_raw_t:.2f}) and earns local FF3 alpha of {diag.matched_FF3:.2%} (t={diag.matched_FF3_t:.2f}). Matching firm size at formation and controlling return loadings answer different questions.'),
+        'train':L('同八个行业构建原始与替换两套互不重叠的股票面板，各 16 只。各面板用 2019–2022 年训练、2023 年验证选定两步模型。2024–2025 年每面板有 484 个 14:00 预测时点；按归档核对逐种子的已实现状态评分，三种子全部用于回放。','The original and replacement panels cover the same eight sectors with sixteen nonoverlapping stocks each. Each model trains in 2019–22 and selects two steps on 2023 validation data. In 2024–25 each panel supplies 484 forecasts at 14:00. The replay checks archived realized-state scores by seed and uses all three seeds.')
+    }

@@ -1,5 +1,6 @@
 """Portfolio formation, HAC time-series inference and archived model portfolio replay."""
 from pathlib import Path
+from execution import settle
 import numpy as np
 import pandas as pd
 ROOT=Path(__file__).resolve().parents[1]; D=ROOT/'data'; R=ROOT/'results'
@@ -40,7 +41,11 @@ def build():
                 assert np.isclose(w.sum(),1)
                 r=(w*part.book).sum()
                 traded=w.sub(prev.get(label,pd.Series(dtype=float)),fill_value=0).abs().sum()
-                row[label]=r;row[label+'_trade']=traded;prev[label]=w*(1+part.book)/(1+r)
+                row[label]=r
+                row[label+'_trade']=traded
+                if weight=='vw' and int(g) in (1,3,5):
+                    _,row[label+'_net10']=settle(w,prev.get(label,pd.Series(dtype=float)),r,10)
+                prev[label]=w*(1+part.book)/(1+r)
         d['sizeband']=d.groupby('vbin').cap.transform(lambda x: bins(x,3))
         d['within_size']=d.groupby(['vbin','sizeband']).score.transform(bins)
         neutral=d.groupby(['vbin','sizeband','within_size']).apply(lambda z: np.average(z.book,weights=z.cap),include_groups=False).groupby(level=2).mean()
@@ -74,13 +79,19 @@ def build():
                 estimates.append([kind,name,model,a[0],t[0],se[0],*list(a[1:]),*([np.nan]*(3-len(cols)))])
     write(pd.DataFrame(estimates,columns=['weight','portfolio','model','estimate','t','se','beta','size','value']),'regressions')
     g=pd.DataFrame(grid,columns=['month','vol','group','ret']);write(g[g.month<='2024-12'].pivot_table(index='vol',columns='group',values='ret'),'grid')
+    cells = g[g.month <= '2024-12'].pivot(index='month',columns=['vol','group'],values='ret')
+    cell_results=[]
+    for level in range(1,6):
+        diff=cells[level,5]-cells[level,1]
+        cell_results.append([level,*cells[level].mean().tolist(),diff.mean(),fit(diff)[1][0]])
+    pd.DataFrame(cell_results,columns=['band','CD1','CD2','CD3','CD4','CD5','H-L','t']).to_csv(R/'pricing_grid.csv',index=False)
     ref=pd.read_csv(D/'portfolios_vw.csv',index_col=0).reindex(main.index)
     performance=[]
     def one(label,y):
         wealth=(1+y).cumprod(); draw=wealth/wealth.cummax().clip(lower=1)-1
         performance.append([label,len(y),y.mean(),y.std(),(wealth.iloc[-1]**(12/len(y))-1),draw.min(),wealth.iloc[-1],y.min()])
     for k in ['Q1','Q3','Q5']:
-        one(k,q[k]);one(k+' net',q[k]-.001*main['vw'+k[-1]+'_trade'])
+        one(k,q[k]);one(k+' net',main['vw'+k[-1]+'_net10'])
     one('low volatility',ref.Q1);one('market',fac.MKT+fac.rf)
     write(pd.DataFrame(performance,columns=['strategy','N','mean','sd','CAGR','MDD','wealth','worst']).set_index('strategy'),'performance')
     q['low volatility']=ref.Q1;q['market']=fac.MKT+fac.rf;write(q,'wealth_inputs')
