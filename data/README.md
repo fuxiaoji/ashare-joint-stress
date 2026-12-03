@@ -15,17 +15,18 @@ python src/extract_months.py PATH_TO_DAILY_ZIP
 python src/daily_cache.py PATH_TO_DAILY_ZIP data/daily_cache
 python src/daily_signal.py data/daily_cache
 python src/prepare_factors.py
+python src/implementation.py
 python -c "import sys; sys.path.insert(0, 'src'); from portfolios import build; build()"
 ```
 
-## 原论文模型 / Paper model
+## 行业压力模型 / Sector model
 
-该部分另需 PyTorch 和本机原论文实验归档。归档包含 evaluate、interactions、run_breadth 模块、两套面板特征、样本划分、模型权重、验证选择和原预测评分。程序回放所有三个种子，每个面板每日取 14:00 一个预测时点；逐条对照归档中的已实现状态对数评分。八个行业有 28 对，两套面板各 16 只股票、成分不重叠。
+该部分另需 PyTorch 和小组行业压力实验归档。归档包含 evaluate、interactions、run_breadth 模块、两套面板特征、样本划分、模型权重、验证选择和原预测评分。程序回放所有三个种子，每个面板每日取 14:00 一个预测时点；逐条对照归档中的已实现状态对数评分。八个行业有 28 对，两套面板各 16 只股票、成分不重叠。
 
-The model replay requires PyTorch and the original research archive, including the two panel feature sets, archived Python modules, validation lock, checkpoints and outcome scores. Use the archive's own Python environment and data paths. Per-seed likelihoods are checked against the stored scores before joint and marginal probabilities are averaged. The private archive and licensed quotes stay outside version control. The published sector tables allow independent inspection of the monthly portfolio results.
+The model replay requires PyTorch and the sector research archive, including the two panel feature sets, archived Python modules, validation lock, checkpoints and outcome scores. Use the archive's own Python environment and data paths. Per-seed likelihoods are checked against the stored scores before joint and marginal probabilities are averaged. The private archive and licensed quotes stay outside version control. The published sector tables allow independent inspection of the monthly portfolio results.
 
 ```shell
-python src/paper_replay.py PATH_TO_ORIGINAL_MODEL_ARCHIVE
+python src/paper_replay.py PATH_TO_SECTOR_MODEL_ARCHIVE
 python src/portfolios.py
 python src/verify_results.py
 python src/publish.py
@@ -35,6 +36,8 @@ python src/publish.py
 
 | File in results/ | 含义 / Contents |
 |---|---|
+| implementation_monthly.csv, implementation_summary.csv | 延迟交易、资金曲线、交易成本、风险预算和分期 / delayed trades, returns, costs, risk budget and subperiods |
+| implementation_pricing.csv, cross_section.csv | 扣费后策略定价与逐月个股横截面斜率 / net strategy pricing and monthly stock-level slopes |
 | monthly.csv | 月度组合收益、双向成交额、缺失权重及匹配市值后的价差 / monthly returns, gross traded weights, missing weights and size-matched spread |
 | wealth_inputs.csv | 主样本 Q1–Q5、H−L、市场和传统低波对照 / main-period portfolio and benchmark returns |
 | descriptive.csv | 指标、收益及因子的分布 / signal, stock, portfolio and factor distributions |

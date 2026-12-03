@@ -44,6 +44,24 @@ def check_results():
     assert (sectors.groupby(['panel', 'model']).month.nunique() == 23).all()
     np.testing.assert_allclose((2 * sectors.low + 4 * sectors.middle + 2 * sectors.high) / 8,
                                sectors.universe, atol=1e-9)
+    trades = pd.read_csv(RESULTS / 'implementation_monthly.csv')
+    summary = pd.read_csv(RESULTS / 'implementation_summary.csv')
+    assert trades[['month','portfolio','rule']].duplicated().sum() == 0
+    assert trades.cash.between(-1e-10, 1+1e-10).all()
+    for row in summary.query("period == 'full'").itertuples():
+        data = trades.loc[(trades.month <= '2024-12') & (trades.portfolio == row.portfolio)
+                          & (trades.rule == row.rule)].sort_values('month')
+        assert len(data) == row.n == 287
+        net = data.gross - row.bp / 10000 * data.trade
+        values = np.r_[1., (1 + net).cumprod().to_numpy()]
+        np.testing.assert_allclose([values[-1], values[-1] ** (12 / row.n)-1,
+                                    (values / np.maximum.accumulate(values)-1).min()],
+                                   [row.wealth, row.cagr, row.drawdown], atol=1e-8)
+    windows = summary.query("portfolio == 'middle' and rule == 'sqrt' and bp == 10").set_index('period')
+    np.testing.assert_allclose(windows.loc['early','wealth']*windows.loc['late','wealth'],
+                               windows.loc['full','wealth'])
+    assert windows.loc['extension','n'] == 12
+    assert len(pd.read_csv(RESULTS/'cross_section.csv').set_index('month').loc['2001-01':'2024-12']) == 288
     print('Verified 288 months, 25 cells, six means and HAC errors, 12 snapshot rows, and 92 sector records.')
 
 

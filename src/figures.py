@@ -42,13 +42,23 @@ def make(lang):
     for w,shift,col,marker in [('vw',-.1,GREEN,'o'),('ew',.1,RED,'s')]:
         a=e[(e.weight==w)&(e.portfolio=='H-L')];ax.errorbar(a.estimate*100,np.arange(4)+shift,xerr=1.96*a.se*100,fmt=marker,color=col,ms=7,capsize=4,label=({'vw':L('层内市值加权','Value weighted'),'ew':L('层内等权','Equal weighted')})[w])
     ax.axvline(0,color=GRAY,lw=.9,ls='--');ax.set_yticks(np.arange(4),[L('原始价差','Raw spread'),'CAPM',L('自建 FF3','Local FF3'),'CH-3']);ax.invert_yaxis();ax.set_xlabel(L('月收益或截距（%）及 95% HAC 区间','Monthly return or intercept (%) and 95% HAC interval'));ax.legend(frameon=False,ncol=2,fontsize=9);finish(fig,'forest')
-    m=read('monthly').iloc[:288];w=read('wealth_inputs')
-    wealth=pd.DataFrame({L('低波动层内高暴露','High exposure in calm stocks'):m.quiet_high,L('整个低波动层','All calm stocks'):m.quiet,L('市场组合','Market'):w.market},index=m.index)
-    wealth=(1+wealth).cumprod();dates=pd.to_datetime(wealth.index)
-    fig,(ax,dd)=plt.subplots(2,1,figsize=(9.0,4.25),sharex=True,gridspec_kw={'height_ratios':[2.4,1]},layout='constrained')
-    for (name,s),col,ls in zip(wealth.items(),[GREEN,INK,GOLD],['-','--',':']):
-        ax.plot(dates,s,lw=1.9,color=col,ls=ls,label=name);dd.plot(dates,(s/s.cummax().clip(lower=1)-1)*100,color=col,ls=ls,lw=1)
-    ax.set_ylabel(L('净值（初始 1）','Wealth (start = 1)'));dd.set_ylabel(L('回撤 %','Drawdown %'));ax.legend(frameon=False,fontsize=9,ncol=3,loc='upper left');ax.grid(axis='y',alpha=.17);dd.grid(axis='y',alpha=.17);finish(fig,'wealth')
+    m=read('monthly').iloc[:288]
+    trades=pd.read_csv(RES/'implementation_monthly.csv')
+    trades=trades.loc[trades.month<='2024-12'].copy()
+    trades['net']=trades.gross - .001 * trades.trade
+    monthly=trades.pivot(index='month',columns=['portfolio','rule'],values='net')
+    nav=(1+monthly).cumprod()
+    nav.loc['2001-01']=1.0
+    nav=nav.sort_index()
+    fig,(ax,dd)=plt.subplots(2,1,figsize=(8.4,4.25),sharex=True,gridspec_kw={'height_ratios':[2.4,1]},layout='constrained')
+    for key,name,col,ls in [(('middle','sqrt'),L('中间三组','Middle three'),GREEN,'-'),
+                            (('band','sqrt'),L('整个低波动层','Full low-vol band'),INK,'--'),
+                            (('middle','budget'),L('中间三组 · 控仓','Middle three · risk cap'),GOLD,'-.')]:
+        line=nav[key];dates=pd.to_datetime(line.index)
+        ax.plot(dates,line,lw=1.7,ls=ls,color=col,label=name)
+        dd.plot(dates,100*(line/line.cummax()-1),lw=1,ls=ls,color=col)
+    ax.set_ylabel(L('扣费后净值','Net wealth'));dd.set_ylabel(L('回撤 %','Drawdown %'))
+    ax.legend(frameon=False,fontsize=9,ncol=3);ax.grid(axis='y',alpha=.2);dd.grid(axis='y',alpha=.2);finish(fig,'wealth')
     a=m.vw5-m.vw1;yr=a.groupby(a.index.str[:4]).mean()*100;v=yr.to_numpy().reshape(4,6)
     fig,ax=plt.subplots(figsize=(9,2.8),layout='constrained');bound=np.abs(v).max();ax.imshow(v,cmap='BrBG',norm=colors.CenteredNorm(halfrange=bound),aspect='auto')
     for i in range(4):

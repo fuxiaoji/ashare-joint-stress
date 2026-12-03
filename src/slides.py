@@ -4,10 +4,12 @@ from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN,MSO_ANCHOR
 from figures import read
+from strategy_exhibit import exhibits
 from PIL import Image
 INK='173541';GREEN='006F65';RUST='A8482F';MUT='506774';PALE='ECF3EE';WHITE='FFFFFF'
-def slides(lang,out,P,sh,stats,hist,factors,rh,raw,ah,alpha,ch,cost,seh,sr):
+def slides(lang,out,P,sh,stats,hist,factors,rh,raw,ah,alpha,seh,sr):
     zh=lang=='zh';L=lambda a,b:a if zh else b
+    ex=exhibits(zh)
     d=Presentation();d.slide_width=Inches(13.333);d.slide_height=Inches(7.5)
     def shape(s,x,y,w,h,c):
         v=s.shapes.add_shape(MSO_SHAPE.RECTANGLE,Inches(x),Inches(y),Inches(w),Inches(h));v.fill.solid();v.fill.fore_color.rgb=RGBColor.from_string(c);v.line.fill.background()
@@ -43,6 +45,10 @@ def slides(lang,out,P,sh,stats,hist,factors,rh,raw,ah,alpha,ch,cost,seh,sr):
     s=base(L('2　策略构建','2   Strategy construction'),L('每次调仓只使用当月末已知数据','Each rebalance uses information available at month-end'),P[2][1]+'\n'+P[2][3]+'\n'+P[2][5])
     for x,h,b in [(.68,L('过去 252 天','Prior 252 days'),L('用个股最差 10% 的日期，计算其同伴也在坏日的平均比例 S。至少有 200 个有效日收益。','On each stock’s worst 10% of days, measure its peers’ distress share. Require 200 valid returns.')),(4.83,L('形成月末','Formation close'),L('先按自身波动分五层，再在层内按 S 划五组。每层占 20%，层内市值加权。','Sort on volatility, then on S within each band. Give each band 20%; use cap weights within cells.')),(8.98,L('持有下一月','Following month'),L('记录 Q1–Q5 与 H−L，之后再平衡。用 CAPM、自建 FF3 和 CH-3 估计月度 α。','Record Q1–Q5 and H−L. Rebalance monthly. Estimate CAPM, local FF3 and CH-3 alphas.'))]:panel(s,x,2.03,3.66,3.58,h,b)
     takeaway(s,L('沪深 A 股，2001.01–2024.12，288 个持有月；H−L = Q5−Q1。','Shanghai and Shenzhen A shares, Jan 2001–Dec 2024, 288 months; H−L = Q5−Q1.'))
+    s=base(L('2.2　策略实施','2.2   Portfolio execution'),L('一张名单，隔月成交，持有一个月','Freeze the list, wait one month, then invest'),P[6][1])
+    for pos,head,body in [(.68,L('12 月末 · 选股','Dec · Select'),L('最低波动层内取共同下跌暴露 Q2、Q3、Q4。合并股票，按市值平方根给权重。','Pool the middle three exposure quintiles in the calmest band. Weight each stock by square-root cap.')),(4.83,L('1 月末 · 调仓','Jan · Trade'),L('按已知名单在月末收盘调仓。无有效报价的目标资金留现金。每一笔买卖支付 10 bp。','Trade the frozen weights at the next month-end close. Unfilled targets stay in cash. Charge 10 bp per unit traded.')),(8.98,L('2 月 · 持有','Feb · Hold'),L('现金按 RF 计息。与同一日期、同一加权方法的整个低波动层逐月比较。','Cash earns RF. Compare each month with the full low-volatility band under the same weighting rule.'))]:
+        panel(s,pos,2.04,3.66,3.58,head,body)
+    takeaway(s,L('定价排序有 288 个月；多等一个月执行的持仓回测有 287 个月。','The pricing sort spans 288 months. The delayed execution backtest spans 287.'))
     s=base(L('3　描述性统计','3   Summary statistics'),P[3][0],P[3][1]+'\n'+P[3][2])
     tab(s,sh,stats(hist),.6,1.95,7.4,3.55,14);img(s,'range',8.05,2.48,4.82,2.52)
     takeaway(s,L('644,307 条股票—月排序记录；S 为条件百分比，σ 为日波动，组合统计按月计算。','644,307 stock-month signals. S is a conditional share, σ is daily volatility, portfolio returns are monthly.'))
@@ -55,14 +61,24 @@ def slides(lang,out,P,sh,stats,hist,factors,rh,raw,ah,alpha,ch,cost,seh,sr):
     takeaway(s,L('自建 FF3 的规模项贡献 +0.413 个百分点/月，H−L 剩余 α 为 −0.021%。','Local FF3 assigns +0.413 percentage points/month to size. The remaining H−L alpha is −0.021%.'))
     s=base(L('6　进一步分析 · 暴露匹配','6   Further analysis · Exposure controls'),L('先匹配规模，再比较共同下跌','Match on size before comparing co-distress'),P[5][3]);img(s,'forest',.62,1.97,7.45,3.65);panel(s,8.35,2.03,4.24,3.37,L('15 个层','15 strata'),L('5 个波动层 × 3 个市值层。月均 H−L 为 0.35%（t = 2.56）；自建 FF3 α 为 0.14%（t = 1.13）。','Five volatility bands × three size bands. Mean H−L is 0.35% (t = 2.56); local FF3 alpha is 0.14% (t = 1.13).'))
     takeaway(s,L('图中为主排序的月收益或截距及 95% HAC 区间，点形分别表示市值与等权。','Intervals show 95% HAC uncertainty for baseline sorts; marker shapes distinguish weighting schemes.'))
-    s=base(L('6　进一步分析 · 多头配置','6   Further analysis · Long-only implementation'),L('低波动层内增加共同下跌暴露','Taking co-distress exposure inside the calmest band'),P[6][1]+'\n'+P[6][2]+'\n'+P[6][3]);img(s,'wealth',.63,1.85,7.75,3.93)
-    tx(s,8.66,2.1,3.93,1.08,'8.60  /  6.16',32,GREEN,True);tx(s,8.7,3.18,3.72,1.82,L('1 元起投，24 年毛终值。按每成交 1 元计 10 bp 后，终值降为 6.99 / 5.82。','Gross terminal wealth per unit over 24 years. At 10 bp per unit traded, the values fall to 6.99 / 5.82.'),17)
-    takeaway(s,L('探索性倾斜策略的最大回撤为 68.47%，同层基准为 65.75%。','The exploratory tilt suffers a 68.47% maximum drawdown versus 65.75% for its own band.'))
-    s=base(L('6　进一步分析 · 论文模型','6   Further analysis · Paper model'),L('联合概率如何进入持仓？','How do joint probabilities enter the portfolio?'),P[7][1]+'\n'+P[7][2]);img(s,'network',.62,2.0,7.30,3.0)
+    s=base(L('6.1　Fama–MacBeth 横截面','6.1   Cross-sectional pricing'),L('个股之间也能看到共同下跌的价格','Pricing co-distress across individual stocks'),L('逐月回归次月个股收益。解释变量全是形成月排名。三项变量同时进入，斜率乘以 0.8 表示横跨第 10 到第 90 百分位。对月斜率做六阶 HAC 推断。','Regress stock returns each month on three formation-date ranks. Scale each slope by 0.8 to compare the 10th and 90th percentiles. Average monthly slopes with six-lag HAC inference.'))
+    tab(s,[L('形成月变量','Formation variable'),L('次月差异 %','Next-month gap %'),'HAC t'],ex['fm'],.75,2.05,7.1,3.12,18,[.47,.32,.21])
+    panel(s,8.25,2.05,4.28,3.12,L('控制规模与波动','Size and volatility'),L('暴露由 P10 升到 P90，次月收益相差 +0.24 个百分点。','Moving from P10 to P90 exposure predicts +0.24 percentage points next month.'))
+    takeaway(s,L('控制两项股票特征后方向仍为正，估计的 t 值为 1.85。','The estimated co-distress slope remains positive after both controls (t = 1.85).'))
+    s=base(L('6.2　多头策略','6.2   Long-only portfolio'),L('中间三组扣费后，1 元增至 11.73 元','One unit grew to 11.73 after trading costs'),P[6][2]+'\n'+P[6][3]);img(s,'wealth',.60,1.83,7.70,3.93)
+    tx(s,8.55,2.02,4.10,.78,'10.84%  /  9.73%',27,GREEN,True);tx(s,8.56,3.05,3.90,1.96,L('策略与整层的年化净收益。两者使用相同的平方根权重、入场时点与 10 bp 成本。','Net CAGR for the strategy and full band. Both use square-root weights, identical entry dates and 10 bp costs.'),18)
+    takeaway(s,L('典型月份持有 219 只股票；成交成本加倍至 20 bp 后年化仍为 10.24%。','Median holdings: 219 stocks. Net CAGR was 10.24% when the cost doubled to 20 bp.'))
+    s=base(L('6.3　稳健性与风险预算','6.3   Robustness and risk budget'),L('分期表现与回撤的代价','Subperiod returns and the cost of limiting losses'),P[6][3]+'\n'+L('风险预算把股票仓位限制在 15% 除以历史年化波动，上限一。资金暂留 RF。','The risk budget scales stock exposure by 15% divided by trailing annualized volatility, capped at one. Cash earns RF.'))
+    tab(s,[L('持有期','Window'),'N',L('策略 %','Strategy %'),L('整层 %','Band %'),L('回撤 %','Max DD %')],ex['windows'],.62,2.08,7.54,2.75,15,[.32,.08,.19,.19,.22]);panel(s,8.40,1.96,4.25,3.48,L('15% 风险预算','15% risk budget'),L('最大回撤从 59.93% 降至 39.21%。年化收益由 10.84% 降至 9.13%。','Maximum drawdown falls from 59.93% to 39.21%. Annualized return falls from 10.84% to 9.13%.'))
+    takeaway(s,L('前段贡献较大。2013–2024 年策略年化 12.40%，整层为 12.59%。','Most of the advantage accrued earlier. In 2013–24 net CAGR was 12.40% versus 12.59%.'))
+    s=base(L('6.3　净收益归因','6.3   Net return attribution'),L('对照组合解释了多少收益？','How much return survives the matched benchmark?'),L('平方根加权、相同延迟成交和相同交易费。中间三组单独对自建三因子的截距显著，减去整层后的增量要小得多。','Holding weighting, execution lag and costs fixed, the middle-three portfolio earns a positive local three-factor intercept. Much of that intercept is shared with the full low-volatility band.'))
+    tab(s,[L('组合','Portfolio'),L('净月均 %','Net %'),'t','FF3 α %','t','CH-3 α %','t'],ex['prices'],.70,1.83,11.95,3.87,14,[.24,.13,.10,.16,.10,.17,.10])
+    takeaway(s,L('策略的 FF3 月 α 为 +0.30%（t = 2.76）；相对整层的 FF3 月 α 为 +0.07%（t = 1.15）。','Local FF3 alpha is +0.30% per month (t = 2.76), or +0.07% relative to the full band (t = 1.15).'))
+    s=base(L('6.4　行业联合压力','6.4   Sector stress'),L('联合概率如何进入持仓？','How do joint probabilities enter the portfolio?'),P[7][1]+'\n'+P[7][2]);img(s,'network',.62,2.0,7.30,3.0)
     tx(s,8.10,1.95,4.42,2.95,L('每天 14:00 枚举 256 个状态。按月汇总每个行业的七个配对概率，再以自身边际概率归一化。按暴露将八个行业分成 2 / 4 / 2。','At 14:00 enumerate 256 states. Aggregate seven pair probabilities per sector over the month and normalize by its own marginal probability. Sort eight sectors into 2 / 4 / 2.'),19)
     takeaway(s,L('原始与替换面板分别训练，共享八个行业类别，各用 16 只不同股票。','The two separately trained panels span the same eight sectors with disjoint sets of sixteen stocks.'))
     s=base(L('6　进一步分析 · 样本外组合','6   Further analysis · Sector portfolios'),L('行业排序能区分收益，模型增量因面板而异','Sector returns separate; model increments depend on the panel'),P[7][3]+'\n'+P[7][4]);img(s,'sector',.65,1.9,7.03,3.3);tab(s,seh,sr,7.7,2.18,5.08,2.55,12)
     takeaway(s,L('每面板 23 个持有月。相对同广度对照，PairMask 低组月均差为 +0.10 / −0.02 个百分点。','23 months per panel. PairMask’s low group gains +0.10 / −0.02 percentage points per month versus matched count.'))
-    s=base(L('6　讨论','6   Discussion'),L('投资者承受的，是别人也要用钱时的损失','The relevant loss arrives when peers also need liquidity'),L('主排序来自长期个股数据，行业检验来自原论文预测。长期价差大多可以被规模暴露解释。行业联合概率可以生成可交易的排序，稳定择时和模型附加收益仍需更长记录。','The long stock sort and the sector forecasts use different information. Size absorbs most of the long-sample spread. The industry joint law yields a feasible ranking; incremental model returns need longer records.'));img(s,'years',.65,1.9,7.49,3.36);panel(s,8.38,1.95,4.22,3.5,L('经济含义','Interpretation'),L('同样波动的股票，可能在完全不同的时刻损失。所有者能要求多大补偿，取决于这些损失与已有持仓、规模及价值风格的关系。','Equally volatile stocks can lose money at different times. Compensation depends on how those losses align with existing holdings, size and value.'))
-    takeaway(s,L('日历格为各年度 H−L 月均值，颜色与数值共用同一对称色标。','Calendar cells show each year’s mean monthly H−L, using one symmetric color scale.'))
+    s=base(L('7　结论','7   Conclusions'),L('共同下跌有价格，投资还要考虑集中度','Shared downside and concentration both matter'),L('个股分析使用长期共同下跌数据，行业检验使用小组 PairMask 的联合波动预测。长期价差大多可以被规模暴露解释。行业联合概率可以生成可交易的排序，稳定择时和模型附加收益仍需更长记录。','The long stock sort and the sector forecasts use different information. Size absorbs most of the long-sample spread. The industry joint law yields a feasible ranking; incremental model returns need longer records.'));img(s,'years',.65,1.9,7.49,3.36);panel(s,8.38,1.95,4.22,3.5,L('经济含义','Interpretation'),L('同样波动的股票，可能在完全不同的时刻损失。所有者能要求多大补偿，取决于这些损失与已有持仓、规模及价值风格的关系。','Equally volatile stocks can lose money at different times. Compensation depends on how those losses align with existing holdings, size and value.'))
+    takeaway(s,L('按风险暴露要补偿，按实际复利选持仓。中间三组全样本年化 10.84%，最大回撤 59.93%。','The middle-three portfolio compounded at 10.84% annually with a 59.93% maximum drawdown.'))
     d.save(out/L('课堂展示.pptx','Class presentation.pptx'))

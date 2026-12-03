@@ -75,5 +75,19 @@
     "authors": "Newey, West",
     "year": 1987,
     "journal": "Econometrica"
+  },
+  {
+    "doi": "10.1086/260061",
+    "title": "Risk, Return, and Equilibrium: Empirical Tests",
+    "authors": "Fama, MacBeth",
+    "year": 1973,
+    "journal": "Journal of Political Economy"
+  },
+  {
+    "doi": "10.1111/jofi.12513",
+    "title": "Volatility-Managed Portfolios",
+    "authors": "Moreira, Muir",
+    "year": 2017,
+    "journal": "The Journal of Finance"
   }
 ]
