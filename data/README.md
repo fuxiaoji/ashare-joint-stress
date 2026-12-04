@@ -35,6 +35,7 @@ python src/course_tables.py
 python src/independent_audit.py --private
 python src/verify_results.py
 python src/publish.py
+# Convert DOCX and PPTX to PDF as shown below, then generate the verified page references.
 python src/project_notes.py
 ```
 

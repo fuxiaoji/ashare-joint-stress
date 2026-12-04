@@ -1,49 +1,49 @@
 # Co-distress Risk and Low-Volatility Investment Strategies: Evidence from the Chinese A-Share Market
 
-[中文版](README.zh-CN.md)
+[中文](README.zh-CN.md)
 
-Consider two A shares with similar volatility. If one loses money exactly when the rest of a portfolio does, what compensation does its owner receive? We ask this of stocks first, then portfolios and finally sectors. The pricing spread averaged 0.46% per month. In the funded comparison, the middle groups compounded at 10.84% against 9.73% for the whole low-volatility band.
+At end-2023 two stocks in the calmest volatility band had markedly different shares of distressed peers on their own bad days. Starting from this investment choice, we examine pricing, losses in bad months and long-only allocation, then explore forward-looking risk pairings across sectors.
 
 [Print PDF](deliverables/en/Co-distress%20and%20asset%20pricing.pdf) · [Word](deliverables/en/Co-distress%20and%20asset%20pricing.docx) · [PowerPoint](deliverables/en/Class%20presentation.pptx) · [Projection PDF](deliverables/en/Class%20presentation.pdf) · [Speaker notes](deliverables/en/Speaker%20notes.md)
 
-## Course requirements and page map
+## Course requirements and locations
 
-Both editions use the same page numbers. Slides 1–14 are the main talk and slides 15–21 are backups.
+The English report runs to 12 pages. Slides 1–16 form the main talk; 17–20 are backups.
 
-|Requirement | Report | Slides | File|
+|Requirement | Report page | Slide | Evidence|
 |---|---:|---:|---|
-| Motivation, question and literature | 1–2 | 1–2 | [literature/sources.json](literature/sources.json) |
-| Sample, signal and formation | 3–5 | 3–5 | [results/coverage_summary.csv](results/coverage_summary.csv) |
-| Table 1. Descriptive statistics | 6 | 6, 20–21 | [results/table1.csv](results/table1.csv) |
-| Table 2. Double sort and heat map | 7 | 7, 15 | [results/pricing_grid.csv](results/pricing_grid.csv) |
-| Table 3. Raw returns and spread | 8 | 7 | [results/table3.csv](results/table3.csv) |
-| Table 4. Risk-adjusted returns and t-statistics | 9 | 8 | [results/table4.csv](results/table4.csv) |
-| Table 5. Funded portfolios and market | 10–11 | 9–10, 16 | [results/table5.csv](results/table5.csv) |
-| Robustness, attribution and matched risk | 12–13 | 11, 17–18 | [results/course_evaluation.csv](results/course_evaluation.csv) |
-| PairMask | 14–15 | 12–13, 19 | [results/ai_summary.csv](results/ai_summary.csv) |
-| Conclusions, sources and limits | 16–17 | 14 | [research/sector_protocol.md](research/sector_protocol.md) |
-| 12-row excerpt, contributions and code | 18–19 | — | [results/snapshot.csv](results/snapshot.csv) |
+| Motivation, opening pair and literature | 1–2 | 1–3 | [results/snapshot.csv](results/snapshot.csv) |
+| Universe, exposure and double sort | 1–3 | 3–6 | [results/coverage_summary.csv](results/coverage_summary.csv) |
+| Table 1. Descriptive statistics | 2 | 5 | [results/table1.csv](results/table1.csv) |
+| Table 2. Double sort and heat map | 3 | 6, 9, 17 | [results/pricing_grid.csv](results/pricing_grid.csv) |
+| Table 3. Raw returns and spread | 3 | 7 | [results/table3.csv](results/table3.csv) |
+| Table 4. Alpha, t-statistics and size attribution | 4 | 8 | [results/table4.csv](results/table4.csv) |
+| Stress and ordinary months | 5 | 9 | [results/table5.csv](results/table5.csv) |
+| Traditional and enhanced strategy performance | 5–6 | 10–11, 18 | [results/table5_monthly.csv](results/table5_monthly.csv) |
+| Active returns, matched risk and subperiods | 6–7 | 12, 19 | [results/course_evaluation.csv](results/course_evaluation.csv) |
+| Historical measurement to sector forecasts | 7–8 | 13–14 | [results/network_example.csv](results/network_example.csv) |
+| Allocation, breadth and limitations | 8–9 | 15–16, 20 | [results/ai_paired.csv](results/ai_paired.csv) |
+| Twelve real rows, contributions and code | 11–12 | — | [results/snapshot.csv](results/snapshot.csv) |
 
-Report p. 18 reserves space for actual names, student IDs, work, programming responsibility and contribution percentages totaling 100%. The instructor asks for the roster by Dec 10, 2026 and the printed report on presentation day.
+Before printing, complete names, student IDs, responsibilities, programming lead and contribution shares totaling 100% on p. 11. The class roster is due to the TA by Dec 10, 2026. Submit the printed report on presentation day.
 
-## Evidence and interpretation
+## Findings
 
-Across volatility bands, CD1 and CD5 average 0.51% and 0.97% per month. The spread has a six-lag HAC t-statistic of 1.73. Every heat-map row ends higher than it starts, although the cells in between can move either way.
+After combining the bands, monthly means rise from 0.51% for CD1 to 0.97% for CD5. The gross high-minus-low spread is 0.458%, with a serial-dependence-adjusted t of 1.73. The direction fits compensation, but the estimate is imprecise. Perhaps the endpoints simply hold different size or value stocks.
 
-One unit grows to 11.72 in the middle three and 9.21 in the full band. The strategy has a maximum drawdown of -59.90% and loses more than the band in stress months. Higher final wealth coexists with substantial downside risk.
+Read wealth above and drawdowns from running peaks below. Enhanced and traditional portfolios end at 11.72 and 9.21, compounding net at 10.84% and 9.73%. Enhanced volatility is higher and its drawdown reaches -59.90%. The gross market line gives context. The two calm portfolios isolate the selection change. How much of the full-period result reflects low-volatility style?
 
-Adding the low-minus-high volatility return reduces monthly alpha from 0.295% to 0.076%, with t=0.82. In 2013–24, the strategy and band compounded at 12.40% and 12.59%. The historical comparison helps interpret the rule but was already seen during its design.
+A allocates by inverse sector volatility; B tilts it by marginal stress. C tilts by conditional Bernoulli co-stress, D by PairMask. C and D share the stress-count distribution, universe, fees and full equity budget. D has slightly lower volatility and drawdown. Its net monthly edge is -0.35 bp, with a 95% interval of [-1.19, 0.49]. Both panels share 23 months. The joint structure describes risk pairings; its incremental payoff is imprecise.
 
-All four methods start with inverse sector volatility. B tilts on marginal stress, C on conditional Bernoulli co-stress and D on PairMask co-stress. Each panel receives half the capital. At full equity, D minus C earns -0.35 bp per month, with a 95% interval of [-1.19, 0.49] bp. The panels share 23 calendar months.
+## Replication and version history
 
-## Replication
-
-Install requirements.txt from the repository root. The public result tables support checks of group means, wealth, fee identities and sector performance, and regenerate DOCX and PPTX. Licensed-input reconstruction and PDF export are described in the [data guide](data/README.md).
+The build uses verified monthly returns, forecasts and observed stock records. Run the public checks, rebuild DOCX, PPTX, charts and notes, then export PDFs using the data guide before rebuilding the page map.
 
 ```shell
 python src/verify_results.py
 python src/publish.py
+# Export both DOCX and PPTX to PDF (data/README.md)
 python src/project_notes.py
 ```
 
-[Findings](research/findings.md) · [Changes and independent reconstruction](research/audit.md) · [Frozen sector design](research/sector_protocol.md)
+[Old and new order](research/sequence-crosswalk.md) · [Independent reconstruction](research/audit.md) · [Data guide](data/README.md) · [Findings](research/findings.md)

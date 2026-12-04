@@ -33,65 +33,91 @@ def slides(lang,out,S,T):
                 for r in p.runs:r.font.name=L('微软雅黑','Calibri');r.font.size=Pt(sz);r.font.bold=i==0;r.font.color.rgb=RGBColor.from_string(WHITE if i==0 else INK)
     def takeaway(s,t):
         shape(s,.68,6.04,.055,.62,GREEN);tx(s,.89,6.05,11.7,.69,t,17,GREEN,True)
-    def panel(s,x,y,w,h,headline,body):
-        shape(s,x,y,w,h,PALE);tx(s,x+.20,y+.22,w-.40,.55,headline,20,GREEN,True);tx(s,x+.20,y+.92,w-.40,h-1.03,body,17)
-    def exhibit(s,key,rows=None,y=1.95,h=3.52):
-        headers,all_rows=T[key]
-        tab(s,headers,all_rows if rows is None else rows,.71,y,11.91,h,15)
-    def three(s,items):
-        for j,(heading,detail) in enumerate(items):
-            panel(s,.72+4.05*j,2.06,3.82,3.32,heading,detail)
+    def picture(s,key,x=.7,y=1.72,w=11.95,h=4.18):
+        img(s,key,x,y,w,h)
+    def table(s,key,x,y,w,h,size=15,rows=None):
+        header,data=T[key]
+        tab(s,header,data if rows is None else rows,x,y,w,h,size)
+    def margin(s,x,y,w,title,body):
+        tx(s,x,y,w,.48,title,19,GREEN,True)
+        tx(s,x,y+.52,w,1.57,body,18,INK)
     notes=[]
-    for i,(heading,speech,line) in enumerate(S):
-        s=base(L('金融经济学  /  中国 A 股','Financial Economics  /  Chinese A shares'),heading,speech)
-        context={
-            2:L('股票数按代码去重；定价 2001.01–2024.12，多头 2001.02–2024.12。','Distinct tickers across Jan 2001–Dec 2024 (pricing) and Feb 2001–Dec 2024 (funded).'),
-            5:L('2001–2024　｜　S 为比例、σ 为日波动、其他为月收益，均以 % 表示。','2001–24   |   S is a share, σ daily volatility and other rows monthly returns, all in %.'),
-            7:L('2001.01–2024.12　｜　各模型月 α（%）和六阶 HAC t。','Jan 2001–Dec 2024   |   Monthly alpha (%) and six-lag HAC t-statistics.'),
-            8:L('2001.02–2024.12　｜　市场列为毛收益；组合按每元成交额扣费 10 bp。','Feb 2001–Dec 2024   |   Market shown gross. Portfolios pay 10 bp per unit traded.'),
-            10:L('左：2001.02–2024.12 月 α（%）；右：中间三组与整层的净年化（%）。','Left: monthly alpha (%) in Feb 2001–Dec 2024. Right: net annual growth (%) by period.'),
-            12:L('2024.02–2025.12　｜　满仓、10 bp；A 低波动、B 边际、C 条件伯努利、D PairMask。','Feb 2024–Dec 2025 | Full equity, 10 bp. A inverse vol, B marginal, C conditional Bernoulli, D PairMask.')}
-        if i in context:tx(s,.74,1.59,11.9,.30,context[i],12,MUT)
+    for idx,(heading,speech,line) in enumerate(S,1):
+        kicker=L('金融经济学   /   中国 A 股','Financial Economics   /   Chinese A shares')
+        if idx==1:kicker=L('共同下跌风险与低波动投资策略——基于中国 A 股的实证研究','Co-distress Risk and Low-Volatility Investment Strategies: Evidence from the Chinese A-Share Market')
+        s=base(kicker,heading,speech)
         notes.append((heading,speech))
-        if i==0:
-            three(s,[('H1',L('同样波动率的股票，共同下跌有无收益补偿？','Does shared downside earn compensation at similar volatility?')),('H2',L('最低波动层内，持有中间三组能否改善表现？','Can a middle-exposure portfolio improve on the whole calm band?')),('H3',L('预测行业组合的压力，能否改善下一月配置？','Can joint stress forecasts improve the following month’s allocation?'))])
-        elif i==1:
-            three(s,[(L('单股','One stock'),L('自身波动率衡量损失幅度的分散程度。','Own volatility measures dispersion of individual returns.')),(L('已有持仓','Other holdings'),L('目标股亏损时，还有几只股票也处于自己的坏日？','On its bad days, how many peers also reach their own lower tail?')),(L('投资者','Investor'),L('当组合一起亏损，额外损失的边际效用成本更高。','When the portfolio is already down, another loss costs more in marginal utility.'))])
-        elif i==2:exhibit(s,'coverage',h=2.65)
-        elif i==3:img(s,'signal_example',.72,1.88,11.85,3.85)
-        elif i==4:
-            three(s,[(L('①　形成月末','1   Formation'),L('252 日历史 → 自身波动五层 → 各层按 S 再分五组。','252-day history → five volatility bands → five co-distress groups per band.')),(L('②　定价组合','2   Pricing'),L('各层同号组等比例汇总，层内市值加权，持有次月。','Combine like-ranked groups across bands. Use value weights inside cells and hold next month.')),(L('③　资金组合','3   Funded sleeve'),L('最低波动层保留中间三组，市值平方根加权，间隔一个月入场。','Pool the middle three groups in the calm band. Weight by square-root cap and wait one month to enter.'))])
-        elif i==5:exhibit(s,'stats',T['stats'][1][:3]+T['stats'][1][8:10],h=3.4)
-        elif i==6:img(s,'pricing_bars',.67,2.0,7.15,3.52);tab(s,*T['raw'],8.02,2.0,4.60,3.52,14)
-        elif i==7:exhibit(s,'alpha')
-        elif i==8:exhibit(s,'perf')
-        elif i==9:img(s,'funded_nav',.66,1.83,12.0,4.0)
-        elif i==10:
-            tab(s,*T['models'],.65,2.05,6.18,3.2,14)
-            tab(s,T['robust'][0],T['robust'][1][:3],7.03,2.05,5.64,3.2,14)
-        elif i==11:img(s,'joint_network',.65,1.87,7.0,3.83);panel(s,7.77,2.08,4.82,3.33,L('八个行业，256 种状态','8 sectors, 256 states'),L('每个 14:00 预测未来一小时。先累加共同承压概率，再除以目标行业各日边际概率之和的七倍。','At 14:00 forecast the next hour. Sum pair probabilities over peers and dates, then divide by seven times the sum of target-sector marginals.'))
-        elif i==12:exhibit(s,'ai')
+        if idx==1:
+            margin(s,.78,2.36,3.65,L('投资者的选择','The investor’s choice'),L('已有一篮子股票。现在可以增加 A 或 B，哪只股票能在坏日分担损失？','You hold a portfolio and can add A or B. Which helps when existing holdings lose?'))
+            picture(s,'loss_timing',4.5,1.76,8.0,3.98)
+        elif idx==2:picture(s,'stock_pair')
+        elif idx==3:
+            picture(s,'signal_example',.68,1.78,8.35,4.15)
+            margin(s,9.24,2.35,3.25,L('252 日窗口','252-day window'),L('各股自己的 10% 门槛。至少 200 个有效收益，窗口末日可观察。','Stock-specific 10% threshold. At least 200 valid returns and an observed final day.'))
+        elif idx==4:
+            row=T['coverage'][1][0]
+            tx(s,.83,1.95,5.8,.95,row[2],50,INK,True,True)
+            tx(s,6.64,1.95,5.8,.95,row[3],50,GREEN,True,True)
+            tx(s,.86,3.02,5.4,.5,L('不同股票代码','Distinct stock tickers'),21)
+            tx(s,6.69,3.02,5.4,.5,L('可排序股票月','Eligible stock-months'),21)
+            tx(s,.86,4.32,11.4,1.06,L('沪深历史复权报价和形成月市值决定股票池；定价回归使用自建市场、规模、价值因子及外部中国 CH-3。','Historical adjusted prices and formation caps define the universe. Pricing uses local market, size and value factors and external China CH-3.'),21)
+        elif idx==5:
+            table(s,'stats',.67,1.92,5.97,3.92,12,T['stats'][1][:9])
+            table(s,'stats',6.83,1.92,5.78,3.92,12,T['stats'][1][9:])
+        elif idx==6:
+            margin(s,.83,1.97,3.46,L('每个月末','At month-end'),L('按波动率分五层。层内按 S 分五组，各单元格市值加权。','Sort into five volatility bands. Rank S inside each band. Use cap weights inside cells.'))
+            tx(s,.84,4.22,3.49,1.38,L('同列五层各占 20%，持有次月。','Each band gets 20% in a column portfolio. Hold for the following month.'),17,GREEN,True)
+            picture(s,'grid_base',4.4,1.68,8.15,4.25)
+        elif idx==7:
+            picture(s,'pricing_bars',.66,1.78,7.22,4.08);table(s,'raw',8.06,2.01,4.56,3.43)
+        elif idx==8:
+            table(s,'alpha',.61,2.13,6.03,3.32,13)
+            picture(s,'ff3_waterfall',6.78,1.79,5.91,3.86)
+            tx(s,.65,1.65,6.0,.4,L('2001–2024　月 α（%）与六阶 HAC t','2001–24   Monthly alpha (%) and six-lag HAC t'),13,MUT)
+        elif idx==9:
+            picture(s,'v1_highlight',.62,2.02,4.3,3.50)
+            picture(s,'state_tradeoff',4.98,1.79,7.73,4.13)
+        elif idx==10:
+            picture(s,'formation',.7,1.79,11.96,3.09)
+            tx(s,.9,5.0,11.45,.76,L('月末形成 → 间隔一个月成交 → 持有一个月。每元买卖额均计费 10 bp。','Form at month-end → wait one month to trade → hold for one month. Charge 10 bp on buys and sells.'),18,MUT)
+        elif idx==11:
+            picture(s,'funded_nav',.55,1.72,7.55,4.2)
+            perf=T['perf'][1];cost=T['cost'][1]
+            rows=[[label,perf[0][i],perf[3][i]] for label,i in [(L('净年化 %','Net CAGR %'),2),(L('年波动 %','Ann. SD %'),3),('Sharpe',4),(L('回撤 %','Max DD %'),5)]]
+            rows.append([L('终值','Wealth'),cost[0][3],cost[3][3]])
+            tab(s,[L('指标','Measure'),'1.0','2.0'],rows,8.22,2.08,4.42,3.43,15)
+        elif idx==12:
+            table(s,'models',.63,1.95,6.64,2.72,14)
+            active=read('course_evaluation')
+            q=active.loc['middle-band'];r=active.loc['middle']
+            tab(s,[L('整层对照','Matched band'),L('月差 %','Monthly %')],[[L('主动 FF3 α','Active FF3 α'),f'{q.FF3*100:.3f}'],[L('同风险 RAP 差','Matched-risk RAP'),f'{r.rap_minus_band*100:.3f}']],7.52,1.95,5.11,1.75,15)
+            tx(s,7.61,4.05,4.95,1.28,'2013–2024  |  '+L('净年化','Net CAGR')+'\n2.0   '+T['robust'][1][1][1]+'%       1.0   '+T['robust'][1][1][2]+'%',20,INK,True)
+        elif idx==13:
+            tx(s,.83,1.82,4.72,.41,L('过去一年 · 个股','Look back · stocks'),18,GREEN,True)
+            tx(s,.84,2.34,4.65,.9,L('用已经发生的共同坏日，决定月末股票排序。','Observed joint bad days determine a stock’s monthly rank.'),18)
+            tx(s,.83,3.52,4.72,.41,L('未来一小时 · 行业','Look ahead · sectors'),18,GREEN,True)
+            tx(s,.84,4.06,4.65,1.35,L('14:00 预测哪些行业会同时大幅波动，月内汇总后调整次月配置。','Forecast joint high volatility at 14:00 and aggregate the probabilities for next month’s allocation.'),18)
+            picture(s,'three_sectors',5.78,1.86,6.94,3.88)
+        elif idx==14:
+            picture(s,'joint_network',.68,1.68,8.05,4.22)
+            margin(s,8.97,2.03,3.64,L('256 种状态','256 possible states'),L('每个行业有承压和未承压两种状态。把包含同一行业对的状态概率相加。','Each sector has two possible states. Sum all state probabilities containing a given pair.'))
+            tx(s,9.0,4.67,3.54,.77,L('月内汇总 → 下月配置','Pool within month → allocate next month'),16,GREEN,True)
+        elif idx==15:
+            picture(s,'sector_compare',.64,1.77,6.25,3.59)
+            ai=T['ai'][1];tab(s,[L('配置','Rule'),'Sharpe',L('回撤 %','DD %'),L('压力月 %','Stress %')],[[r[0],r[3],r[4],r[5]] for r in ai],7.02,1.96,5.6,2.95,15)
+            tx(s,.74,5.34,11.94,.51,L('A 历史低波动　　B 边际压力　　C 条件伯努利联合压力　　D PairMask 联合压力','A inverse volatility     B marginal risk     C conditional Bernoulli joint risk     D PairMask joint risk'),15,MUT)
         else:
-            three(s,[('H1',L('端点价差方向一致，规模暴露与定价基准影响结论。','Endpoint spreads agree in sign. Size and the benchmark affect pricing inference.')),('H2',L('全期净值较高，后半段整层略占优。','Higher full-period wealth. The full band leads slightly in the later half.')),('H3',L('可区分行业风险搭配，额外投资收益仍待检验。','Joint stress distinguishes sector pairs. Incremental investment gains remain unresolved.'))])
-        if i==0:
-            line=L('全市场高减低月均 '+T['raw'][1][-1][1]+'%；多头净年化 '+T['perf'][1][3][2]+'%，整层 '+T['perf'][1][0][2]+'%。','Monthly pricing spread '+T['raw'][1][-1][1]+'%. Net funded CAGR '+T['perf'][1][3][2]+'% vs '+T['perf'][1][0][2]+'% for the full band.')
-        if i==10:
-            tx(s,.75,5.41,11.82,.40,L('定价组合再匹配市值：15 层全市场排序的 FF3 α 仍不精确，见报告第 9 页。','Pricing control: matching on size within each volatility band still leaves imprecise FF3 alpha (report p. 9).'),13,MUT)
+            picture(s,'stock_pair',.65,1.94,6.4,3.76)
+            tx(s,7.23,2.13,5.1,3.35,L('单只股票有多稳？\n\n整个账户亏损时，它与谁一起跌？\n\n未来的压力是否仍会落在同一组持仓？','How calm is the stock?\n\nWho loses alongside it when the account is down?\n\nWill the next stress event hit the same holdings?'),21,INK,True,True)
         takeaway(s,line)
-    backups=[
-        ('grid',L('五个波动层 × 五个同跌暴露组','Five volatility bands × five co-distress groups'),L('表内是 2001–2024 年月均收益率（%）。看每一行的端点，再看中间组；最后一列为六阶 HAC t。','Cells are mean monthly returns (%) in 2001–24. Compare the endpoints and then the intermediate cells. The last column gives six-lag HAC t-statistics.')),
-        ('cost',L('成交额、净值与定价模型','Trading, wealth and alpha'),S[9][1]),
-        ('stress',L('同一批压力月份中的损失','Losses in the same stress months'),L('压力月份是按市场超额收益事后划出的最弱十分位数。各列用同一批 29 个压力月份和其余月份计算月均收益率。','Stress months are the bottom market decile ex post. Every portfolio is compared in the same 29 stress months and in all other months. Values are mean monthly returns in percent.')),
-        ('robust',L('成本、权重和分期','Fees, weighting and subperiods'),S[10][1]),
-        ('budget',L('动态告警与恒定仓位','Dynamic alerts and constant equity'),L('满仓、告警减仓和同平均仓位三组均使用 D 的行业权重。恒定仓位用整段期间的均值，是帮助理解择时效应的事后检验。','All three portfolios use D sector weights. Constant exposure uses the sample mean of the alert allocation. Treat it as an ex-post timing diagnostic.'))]
-    for key,heading,speech in backups:
-        s=base(L('备用页','Backup'),heading,speech);notes.append((heading,speech))
-        if key=='grid':
-            tab(s,*T[key],.65,1.96,6.58,3.28,12);img(s,'grid',7.37,1.92,5.22,3.43)
-        else:exhibit(s,key)
-        takeaway(s,L('详细定义与完整统计见纸质报告。','Definitions and full estimates are in the printed report.'))
-    for part,rows in enumerate([T['stats'][1][:9],T['stats'][1][9:]],1):
-        heading=L('表 1　描述性统计','Table 1. Descriptive statistics')+f' ({part}/2)'
-        speech=S[5][1]+' '+S[5][2];s=base(L('备用页','Backup'),heading,speech);exhibit(s,'stats',rows,h=4.00);notes.append((heading,speech))
+    more=[
+        ('grid',L('逐层端点价差的精度','Precision of the within-band spreads'),L('如果大家想核对热力图，最后两列把每一行左右端点相减并报告六阶 HAC t。五行同向，但每行精度不同。把这个定价排序带到持仓时，还得看费用。','To check the heat map, read the final two columns as the endpoint difference and its six-lag HAC t. The five signs agree but precision varies. Implementing the sort then raises the question of costs.')),
+        ('cost',L('成交额和扣费后的财富','Trading and wealth after fees'),L('从交易的角度看，同样的 10 bp 对成交多的组合影响更大。按买卖绝对成交额计费，再计算期末财富。市场行是毛参考；持有哪只组合的答案还要看分期。','At 10 bp a portfolio that trades more pays more. Read traded value as buys plus sells and wealth after the fee. The market row is gross. We can also check whether performance survives changes in period and weighting.')),
+        ('robust',L('改变时期、费用或权重','Change the period, fees or weighting'),L('每行比较同一条件下增强策略与整层的年化。后半段是观察过的历史时期，2025 年单列。费用增加时优势缩小，因此应按相同收费规则解释收益差。接下来还可问行业实验是否仅靠减仓。','Each row compares enhanced and traditional annual growth under the same specification. The later half had been seen during strategy design; 2025 is separate. Higher fees shrink the gain. A related question in sectors is whether less equity explains the result.')),
+        ('budget',L('市场广度告警与恒定仓位','Breadth alerts versus constant equity'),L('这三行都用 D 的行业权重。动态组把至少四行业承压的概率转为减仓比例，恒定组只匹配同一期间的平均股票仓位。比较后两行有助于区分市场择时与单纯少持股票。它是短样本诊断，也是我们对投资增量保持谨慎的理由。','All rows use D’s sector weights. Dynamic exposure reduces equity by the chance of four or more stressed sectors. Constant exposure matches its sample-average equity. Compare those rows to distinguish timing from simply holding less stock. This short-window diagnostic qualifies the investment interpretation.'))]
+    for key,heading,speech in more:
+        s=base(L('备用页','Backup'),heading,speech)
+        table(s,key,.72,1.9,11.88,4.65,15)
+        notes.append((heading,speech))
     d.save(out/L('课堂展示.pptx','Class presentation.pptx'))
-    (out/L('逐页讲稿.md','Speaker notes.md')).write_text('\n\n'.join(f'## {i}. {t}\n\n{speech}' for i,(t,speech) in enumerate(notes,1))+'\n',encoding='utf8')
+    (out/L('逐页讲稿.md','Speaker notes.md')).write_text('\n\n'.join(f'## {i}. {t}\n\n{n}' for i,(t,n) in enumerate(notes,1))+'\n',encoding='utf8')

@@ -1,37 +1,33 @@
 # Co-distress Risk and Low-Volatility Investment Strategies: Evidence from the Chinese A-Share Market
 
-Among similarly volatile stocks, does the timing of losses affect returns and diversification?
+## Two stocks from the same low-volatility band
 
-## The endpoint spread is positive in all five bands
+At end-December 2023 the two tickers in the left panel had daily volatility of 1.37% and 1.29%. Both belonged to V1. On their own bad days the mean fraction of peers also in distress was 14.25% and 26.31%. The calmer stock faced more shared distress. This pair illustrates what a volatility screen can miss. A market-wide test needs one consistent definition of a bad day.
 
-Across volatility bands, CD1 and CD5 average 0.51% and 0.97% per month. The spread has a six-lag HAC t-statistic of 1.73. Every heat-map row ends higher than it starts, although the cells in between can move either way.
+## How much does high co-distress earn?
 
-## How much of the spread loads on size?
+After combining the bands, monthly means rise from 0.51% for CD1 to 0.97% for CD5. The gross high-minus-low spread is 0.458%, with a serial-dependence-adjusted t of 1.73. The direction fits compensation, but the estimate is imprecise. Perhaps the endpoints simply hold different size or value stocks.
 
-Multiplying each exposure by its mean factor return, size, value and market contribute +0.413, +0.058 and +0.008 percentage points per month under local FF3. The size loading is 0.869. CH-3 changes the universe, size construction and value metric, using earnings-to-price. Its monthly intercept is 0.405% (t=2.06). This illustrates Lecture 2’s joint-hypothesis problem: abnormal performance depends on the normal-return benchmark.
+## Size absorbs most of the raw spread
 
-## Which calm stocks do we hold?
+First price familiar style exposures, then read the intercept. The waterfall starts with size, which contributes 0.413 percentage points per month. Local FF3 leaves -0.021% alpha; China CH-3 changes the universe and uses earnings-to-price, leaving 0.405%. Judging abnormal returns requires a normal-return model. Even with uncertainty about a separate premium, an investor must choose how much shared downside to hold.
 
-The least exposed calm stocks offer some bad-day insurance. The most exposed surrender diversification under stress. We hold the three middle groups together and weight each name by the square root of capitalization. A hundredfold difference in market value becomes a tenfold difference in position size. Benchmarks use the same trade dates, weighting rule and costs. We proposed this compromise after examining historical portfolios. We freeze the list, wait a month to trade, and compare it with the whole band.
+## Back to the calmest band: the price of compensation
 
-## What remains after trading costs?
+Focus on V1 in the outline. Inside this calmest fifth, use the same funded execution and fees. In the 29 weakest market months, low and high exposure returned -8.82% and -11.63%; in other months they earned 1.71% and 2.54%. The middle groups also lost more than the entire band in stress. These states are labeled after the fact. They illuminate the trade-off behind exploring an interior allocation.
 
-One unit grows to 11.72 in the middle three and 9.21 in the full band. The strategy has a maximum drawdown of -59.90% and loses more than the band in stress months. Higher final wealth coexists with substantial downside risk.
+## One unit of capital, two wealth paths
 
-## Low-volatility exposure accounts for part of the return
+Read wealth above and drawdowns from running peaks below. Enhanced and traditional portfolios end at 11.72 and 9.21, compounding net at 10.84% and 9.73%. Enhanced volatility is higher and its drawdown reaches -59.90%. The gross market line gives context. The two calm portfolios isolate the selection change. How much of the full-period result reflects low-volatility style?
 
-Adding the low-minus-high volatility return reduces monthly alpha from 0.295% to 0.076%, with t=0.82. In 2013–24, the strategy and band compounded at 12.40% and 12.59%. The historical comparison helps interpret the rule but was already seen during its design.
+## Separate the style return from the selection return
 
-## Which sectors may be stressed in the same hour?
+Adding low-minus-high volatility, LVOL, cuts the strategy’s monthly alpha from 0.295% to 0.076%. Subtracting the full band directly leaves active FF3 alpha of 0.067%. The lecture’s volatility-matched RAP difference is 0.056% per month. In 2013–24 annual growth was 12.40% versus 12.59%, with the full band slightly ahead. Past bad days carry information, but the fixed rule cannot respond to tomorrow’s stress. Could we anticipate which holdings will be stressed together?
 
-At 14:00 PairMask assigns probabilities to 256 possible next-hour stress patterns across eight sectors. For each sector i we sum its seven pair probabilities P(i,j). Across the formation month, divide their sum by seven times the sum of i’s marginal probabilities. This estimates the expected share of other sectors under stress conditional on i being stressed. The calculation uses the model’s allocation across sector identities. The stock sort counts downside days. The sector event is high volatility and can include large gains. The sector sort therefore tests the portfolio implications of joint volatility. It measures a different risk from joint downside returns.
+## Does the joint forecast improve allocation?
 
-## Does the joint forecast improve sector allocation?
+A allocates by inverse sector volatility; B tilts it by marginal stress. C tilts by conditional Bernoulli co-stress, D by PairMask. C and D share the stress-count distribution, universe, fees and full equity budget. D has slightly lower volatility and drawdown. Its net monthly edge is -0.35 bp, with a 95% interval of [-1.19, 0.49]. Both panels share 23 months. The joint structure describes risk pairings; its incremental payoff is imprecise.
 
-All four methods start with inverse sector volatility. B tilts on marginal stress, C on conditional Bernoulli co-stress and D on PairMask co-stress. Each panel receives half the capital. At full equity, D minus C earns -0.35 bp per month, with a 95% interval of [-1.19, 0.49] bp. The panels share 23 calendar months.
+## Return to the original stock choice
 
-## Compensation and portfolio choice answer different questions
-
-First, the endpoint spreads agree in sign, but the pricing conclusion depends on the benchmark. Second, the middle groups do better over the full funded history, with weaker evidence after style and period controls. Third, sector forecasts locate shared stress; their incremental investment value needs more independent market months. Historical stock signals drive the long portfolio.
-
-In the weakest market decile the middle groups returned -10.66% on average against -10.09% for the full band. The middle-exposure filter did not improve protection in those months.
+Asked again to choose between the opening stocks, I would look at how each behaves when the existing portfolio loses. S makes that difference measurable. In the full market, the return spread depends on the pricing benchmark. Inside the calm band, endpoints exchange ordinary returns for stress losses, and the middle groups produced higher full-history wealth. Sector forecasts extend the same question to which holdings may be stressed together. The added information concerns when risk arrives and with whom. Persistent investment gains need fresh market months.

@@ -27,7 +27,7 @@ The former net H−L subtracted two cost-bearing long returns. The revised two-l
 4. **因子 / Factors.** 独立读作者工作簿的 300 个持有月，逐列比较本地 RF、CH_MKT、CH_SMB、VMG。原始单位为小数，报告乘 100，未再次换算。自建 MKT 使用滞后市值，SMB/HML 来源于六月独立 2×3 排序与上年十二月正 B/M 代理。External factors and RF matched the workbook for Jan 2001–Dec 2025.
 5. **覆盖 / Coverage.** 月末档内有 284 个代码的最后报价早于 2024 年 12 月，说明历史股票池包含已经停止报价的记录。停报原因未独立核实，不能认定这些全部退市，也不能证明覆盖所有退市。历史 ST/PT、退市回收值、停牌退出的实际成交均未获确认。The archive includes discontinued series, but historical flags, complete delisting coverage and liquidation receipts remain unverified.
 6. **行业增量 / Incremental value.** 同仓位 D 对 C 的月均差 -0.353 bp，六阶 HAC t=-0.82，正态近似 95% 区间 [-1.19, 0.49] bp。D/C 年化波动 16.78%/16.83%，最大回撤 -9.13%/-9.18%。Only 23 distinct holding months; panels share calendar shocks.
-7. **资料与排版 / Sources and layout.** 13 条文献的 Crossref DOI 元数据与收录标题逐条匹配。双语各 19 页纸质报告与 21 页投影片（14 页主体）按 PDF 实际渲染检查；每页演讲备注另有文本版。Each report includes twelve actual stock rows, code excerpts and the blank contribution table.
+7. **资料与排版 / Sources and layout.** 13 条文献的 Crossref DOI 元数据与收录标题逐条匹配。2026-12-03 版双语各 19 页纸质报告与 21 页投影片（14 页主体）按 PDF 实际渲染检查；每页演讲备注另有文本版。Each report includes twelve actual stock rows, code excerpts and the blank contribution table.
 
 ## 运行 / Reproduce
 
