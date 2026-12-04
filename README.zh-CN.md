@@ -1,6 +1,18 @@
-# 共同下跌风险与低波动投资策略——基于中国 A 股的实证研究
+# 超越个体波动率：联合风险的资产定价与投资组合管理——基于中国 A 股的实证研究
 
 [English](README.md)
+
+## 最新版（2026年12月4日）
+
+从投资组合理论出发，连接历史共同下跌暴露、资产定价检验和完整联合风险预测。日线主样本覆盖2001–2024年5,333只不同股票，新增同标签预测比较覆盖968个面板日，并在23个共同持有月检验联合风险配置。
+
+[中英文完整项目包](deliverables/Joint_Risk_Course_Project_Bilingual.zip) · [打印 PDF](deliverables/zh/joint_risk/Joint_Risk_Report.pdf) · [Word](deliverables/zh/joint_risk/Joint_Risk_Report.docx) · [PowerPoint](deliverables/zh/joint_risk/Joint_Risk_Presentation.pptx) · [放映 PDF](deliverables/zh/joint_risk/Joint_Risk_Presentation.pdf) · [逐页讲稿](deliverables/zh/joint_risk/Speaker_Notes.md)
+
+中英文报告各16页，PPT各21页主体和12页备用页。组员真实贡献表位于报告第15页。
+
+[修改与复现说明](research/joint_theory_revision.md) · [预测实验结果](results/bridge_scores.csv) · [行业配置结果](results/bridge_allocation.csv) · [逐年股票覆盖](results/universe_inventory_annual.csv)
+
+## 旧版材料
 
 2023 年末，两只同在最低波动层的股票，在自己的坏日却有截然不同的同跌同伴比例。项目从这笔选股决定出发，检验同跌暴露的价格、坏月损失和多头配置，再用行业共同压力预测研究未来的风险搭配。
 

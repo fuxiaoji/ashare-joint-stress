@@ -1,6 +1,18 @@
-# Co-distress Risk and Low-Volatility Investment Strategies: Evidence from the Chinese A-Share Market
+# Beyond Volatility: Joint Risk, Asset Pricing and Portfolio Allocation in the Chinese A-Share Market
 
 [中文](README.zh-CN.md)
+
+## Latest edition (December 4, 2026)
+
+The course project connects portfolio theory, historical co-distress, asset pricing and complete joint risk forecasts. The stock study spans 2001–2024 (5,333 distinct stocks); the new same-event comparison evaluates four joint laws across 968 panel-days and 23 common holding months.
+
+[Bilingual project package](deliverables/Joint_Risk_Course_Project_Bilingual.zip) · [Report PDF](deliverables/en/joint_risk/Joint_Risk_Report.pdf) · [Word](deliverables/en/joint_risk/Joint_Risk_Report.docx) · [PowerPoint](deliverables/en/joint_risk/Joint_Risk_Presentation.pptx) · [Slides PDF](deliverables/en/joint_risk/Joint_Risk_Presentation.pdf) · [Speaker notes](deliverables/en/joint_risk/Speaker_Notes.md)
+
+Both reports have 16 pages; each presentation has 21 main slides and 12 backups. The group contribution table is on report page 15.
+
+[Revision and reproduction notes](research/joint_theory_revision.md) · [Forecast comparison](results/bridge_scores.csv) · [Allocation comparison](results/bridge_allocation.csv) · [Annual universe coverage](results/universe_inventory_annual.csv)
+
+## Previous edition
 
 At end-2023 two stocks in the calmest volatility band had markedly different shares of distressed peers on their own bad days. Starting from this investment choice, we examine pricing, losses in bad months and long-only allocation, then explore forward-looking risk pairings across sectors.
 
