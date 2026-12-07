@@ -1,0 +1,98 @@
+{
+  "sh600583": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600688": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600282": {
+    "matched": 964,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600010": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sz000528": {
+    "matched": 959,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sz000157": {
+    "matched": 969,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600060": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600839": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sz000568": {
+    "matched": 969,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600809": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600085": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600521": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sz002281": {
+    "matched": 969,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sz002194": {
+    "matched": 969,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600011": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  },
+  "sh600795": {
+    "matched": 968,
+    "max_relative_close_error": 0.0,
+    "different_gt_0.1pct": 0,
+    "missing_daily_factors": 0
+  }
+}
