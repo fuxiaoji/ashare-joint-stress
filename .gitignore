@@ -3,3 +3,4 @@ data/*
 __pycache__/
 *.pyc
 .qa/
+results/strategy_daily_net*.csv
