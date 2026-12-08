@@ -17,7 +17,7 @@ TITLE = ('共同下跌风险与投资组合风险管理——基于中国 A 股�
 def build(results, lang):
     zh = lang == 'zh'
     L = lambda a, b: a if zh else b
-    N, T = numbers(results), tables(results, lang)
+    N, T = numbers(results, lang), tables(results, lang)
     out = ROOT / 'deliverables' / lang / 'course_final'
     name = '共同下跌风险与投资组合风险管理_课堂展示' if zh else 'Co-distress_Risk_and_Portfolio_Risk_Management_Presentation'
     deck = Presentation()
@@ -193,13 +193,13 @@ def build(results, lang):
     takeaway(s, L('只用形成月已知的信息确定名单与权重，持有下一月', 'Names and weights use formation-month information only; hold for the next month'))
 
     # 8 raw returns
-    s = base(kicker, L('五组原始月收益及 H−L（市值加权，2001–2024）', 'Raw monthly returns of the five groups and H−L (value weighted, 2001–2024)'),
+    s = base(kicker, L('五组原始月收益及 H−L：市值加权与等权', 'Raw monthly returns of the five groups and H−L: value weighted versus equal weighted'),
              L(f'结果是这张表和这张图。深色柱子是市值加权的主结果：Q1 到 Q5 的平均月收益分别是 {N["q1"]}、{N["q2"]}、{N["q3"]}、{N["q4"]} 和 {N["q5"]}，一组比一组高，是单调递增的。高减低价差是每月 {N["hl"]}，用 Newey–West 调整后的 t 值是 {N["hl_t"]}。灰色柱子是等权结果，价差更大，是每月 {N["ew_hl_raw"]}，t 值 {N["ew_hl_raw_t"]}。所以第一个结论是：S 高的股票平均收益确实更高，方向和我们讲的风险补偿是一致的。但市值加权的 t 值只有 1.4 左右，还达不到通常的显著水平，这一点我们要如实说明。',
                f'Here are the results. The dark bars are the value-weighted main result: mean monthly returns from Q1 to Q5 are {N["q1"]}, {N["q2"]}, {N["q3"]}, {N["q4"]} and {N["q5"]}, rising group by group. The high-minus-low spread is {N["hl"]} a month with a Newey–West t-statistic of {N["hl_t"]}. The grey bars are the equal-weighted results, with a larger spread of {N["ew_hl_raw"]} and a t-statistic of {N["ew_hl_raw_t"]}. So the first conclusion is that high-S stocks do earn more on average, in the direction predicted by risk compensation. But the value-weighted t-statistic is only about 1.4, below the usual significance level, and we state that honestly.'))
-    picture(s, 'quintile_bars', .6, 1.8, 7.6, 4.3)
+    picture(s, 'quintile_bars_weights', .55, 1.8, 7.75, 4.3)
     table(s, *T['t2'], x=8.4, y=2.15, w=4.3, h=3.3, size=14, first=.3, highlight=(5,))
-    takeaway(s, L(f'收益随 S 单调上升：{N["q1"]} → {N["q5"]}；H−L {N["hl"]}（t = {N["hl_t"]}）',
-                  f'Returns rise with S: {N["q1"]} → {N["q5"]}; H−L {N["hl"]} (t = {N["hl_t"]})'))
+    takeaway(s, L(f'收益随 S 单调上升：H−L 市值加权 {N["hl"]}（t = {N["hl_t"]}），等权 {N["ew_hl_raw"]}（t = {N["ew_hl_raw_t"]}）',
+                  f'Returns rise with S: H−L {N["hl"]} value weighted (t = {N["hl_t"]}), {N["ew_hl_raw"]} equal weighted (t = {N["ew_hl_raw_t"]})'))
 
     # 9 abnormal returns
     s = base(kicker, L('CAPM、FF3 和 CH-3 异常收益与 t 值', 'CAPM, FF3 and CH-3 abnormal returns and t-statistics'),
@@ -214,10 +214,9 @@ def build(results, lang):
     s = base(kicker, L('从资产定价到风险管理的经济学逻辑', 'From asset pricing to risk management: the economic logic'),
              L(f'关键在于每一组装的是什么股票。右边的上图：Q1 这一组，也就是 S 最低的股票，平均占了全市场 {N["q1_cap"]} 的市值，而 Q5 只占 {N["q5_cap"]}。低 S 的股票很多是银行、公用事业这类大盘股，高 S 的股票偏向中小市值。所以 H−L 实际上带有“买小盘、卖大盘”的暴露。左边的瀑布图把 {N["hl"]} 的价差拆开：仅规模因子一项就贡献了 {N["d_size"]}，比整个价差还大，所以 FF3 下 α 只能是负的。CH-3 的规模因子在构造时剔除了最小的 30% 股票，所以还留得下 α。右边的下图换了一个角度：在市场最差的 10% 月份里，Q1 平均跌 {N["q1_stress"]}，Q5 跌 {N["q5_stress"]}。高 S 的股票平时多赚一点，是因为市场下跌时它们亏得更多。那么，知道了这一点，能不能用来保护组合？这就是第二部分要回答的问题。',
                f'The key is what each group holds. In the upper-right chart, Q1, the lowest-S group, contains {N["q1_cap"]} of total market capitalization on average, while Q5 holds only {N["q5_cap"]}. Low-S stocks are often large firms such as banks and utilities; high-S stocks are smaller. So H−L carries a long-small, short-large exposure. The waterfall on the left splits the {N["hl"]} spread: the size factor alone contributes {N["d_size"]}, more than the whole spread, which is why the FF3 alpha has to be negative. The CH-3 size factor excludes the smallest 30% of stocks, so an alpha remains. The lower-right chart takes another angle: in the worst tenth of market months, Q1 loses {N["q1_stress"]} and Q5 {N["q5_stress"]}. High-S stocks earn a little more because they lose more when the market falls. Can we use that knowledge to protect a portfolio? That is the question for the second part.'))
-    picture(s, 'waterfall_slide', .55, 1.8, 6.3, 3.15)
-    picture(s, 'traits_slide', 6.95, 1.78, 5.9, 3.2)
-    bullets(s, .8, 5.05, 11.8, [(L('含义', 'Implication'), L(f'S 高 = 下跌时缺少同伴分担 = 需要收益补偿；市场最差 10% 月份（{N["stress_n"]} 个）Q1 {N["q1_stress"]} 对 Q5 {N["q5_stress"]}',
-                                                       f'High S = no one shares the loss = compensation required; worst tenth of market months ({N["stress_n"]}): Q1 {N["q1_stress"]} versus Q5 {N["q5_stress"]}'))], size=16, gap=.9)
+    picture(s, 'four_strategy', .5, 1.78, 12.3, 3.55)
+    bullets(s, .8, 5.42, 11.8, [(L('两张机制', 'Two mechanisms'), L(f'左：选股改变收益（B 高于 A）；右：预算改变回撤（虚线更浅）。2008 年满仓约 −62%，预算约 −25%。',
+                                                       f'Left: selection shifts the return (B above A); right: the budget shallows the drawdown (dashed). In 2008 about −62% fully invested versus −25% with the budget.'))], size=15.5, gap=.85)
     takeaway(s, L('被定价的风险 ≠ 可以直接规避的风险：规避它要放弃补偿', 'A priced risk is not a risk to simply avoid: avoiding it gives up the compensation'))
 
     # 11 strategy construction
@@ -231,7 +230,12 @@ def build(results, lang):
            [L('C S 风险倾斜', 'C S tilt'), L('整个股票池，不删除股票', 'Whole pool, no stock removed'), L('b × [1 + θ(1 − 2u)]，θ = 0.25 / 0.50', 'b × [1 + θ(1 − 2u)], θ = 0.25 / 0.50')],
            [L('+ 15% 风险预算', '+ 15% risk budget'), L('仓位 = min(1, 15% ÷ 事前波动率)', 'Equity = min(1, 15% ÷ ex-ante volatility)'), L('其余现金，不加杠杆', 'Rest in cash, no leverage')],
            [L('+ 恒定仓位对照', '+ Constant-share control'), L('仓位固定为研究期平均预算', 'Equity fixed at the research-period mean'), L('区分择时与单纯少持股', 'Separates timing from holding less')]],
-          x=.7, y=4.05, w=11.95, h=2.0, size=12.5, first=.24, highlight=(3,))
+          x=.62, y=4.12, w=7.85, h=1.98, size=10.5, first=.22, highlight=(3,))
+    rect(s, 8.62, 4.12, 4.1, 1.98, PALE)
+    text(s, 8.75, 4.16, 3.85, .32, L('例：100 万元如何分配', 'Example: allocating 1m CNY'), 12.5, TEAL, True)
+    text(s, 8.75, 4.5, 3.85, .8, L(f'事前波动率 20% → 仓位 15%÷20% = 75%', f'Volatility 20% → equity 15%÷20% = 75%'), 11.2, INK)
+    text(s, 8.75, 4.9, 3.85, .8, L('→ 75 万元股票 + 25 万元现金', '→ 750k in stocks + 250k in cash'), 11.2, INK)
+    text(s, 8.75, 5.45, 3.85, .6, L(f'波动率 19% → 79 万元股票；全期平均目标 {N["uni_target"]}', f'At 19% → 790k in stocks; average target {N["uni_target"]}'), 11.2, INK)
     takeaway(s, L('每个策略 10 bp 单边成本；月度单边换手率约 9%–23%', 'Each strategy pays 10 bp per side; one-sided monthly turnover is about 9%–23%'))
 
     # 12 long-run returns
@@ -268,7 +272,22 @@ def build(results, lang):
     takeaway(s, L(f'中间三组 + 风险预算：净年化 {N["brb_cagr"]}，回撤 {N["brb_mdd"]}，Sharpe {N["brb_sh"]}，Sortino {N["brb_so"]}，Calmar {N["brb_ca"]}',
                   f'Middle three + risk budget: net CAGR {N["brb_cagr"]}, drawdown {N["brb_mdd"]}, Sharpe {N["brb_sh"]}, Sortino {N["brb_so"]}, Calmar {N["brb_ca"]}'))
 
-    # 15 PairMask concept
+    # 15 unified position
+    s = base(kicker, L('统一仓位实验：把仓位路径固定后，S 还剩多少价值？', 'Unified position: what is left of S once the position is fixed?'),
+             L(f'前面的 A + 预算与 B + 预算仓位并不相同（{N["arb_eq"]} 对 {N["brb_eq"]}），差异不能只归给选股。这个实验把 A 的逐月 15% 预算仓位固定成共同路径，再分别投资四个股票池，目标仓位、时点、费用完全相同；另设统一 75% 恒定对照。左图是四条净值：B 在相同仓位下年化 {N["bu_cagr"]}，A 是 {N["au_cagr"]}，财富从 {N["au_wealth"]} 升到 {N["bu_wealth"]}，比值 {N["uni_wealth_ratio"]}。但 B 的 ES95 是 {N["bu_es"]}，比 A 的 {N["au_es"]} 更差，下行波动也更差。C 倾斜相反：收益略降，ES 改善到 {N["c50u_es"]}。右图两根柱子分别是回撤和 ES。结论是：S 在选股上能提高收益，但不是免费的，它同时放大了尾部风险；真正压低回撤的仍是仓位。恒定 75% 的对照比动态预算略差，说明动态减仓有一点价值。',
+               f'A + budget and B + budget do not hold the same position ({N["arb_eq"]} versus {N["brb_eq"]}), so their gap is not pure selection. This experiment fixes A’s monthly 15% budget as a common path and invests it in four stock pools with identical target equity, timing and costs, plus a constant 75% control. On the left, B earns {N["bu_cagr"]} at the same position against {N["au_cagr"]} for A, lifting wealth from {N["au_wealth"]} to {N["bu_wealth"]}, a ratio of {N["uni_wealth_ratio"]}. But B’s ES95 is {N["bu_es"]}, worse than A’s {N["au_es"]}, and its downside is worse too. The C tilt goes the other way: slightly lower return, ES improved to {N["c50u_es"]}. The right bars show drawdown and ES. S adds return through selection but not for free: it also enlarges tail risk, and the position still drives drawdowns. The constant 75% control is slightly worse than the dynamic budget, so de-risking adds a little value.'))
+    picture(s, 'unified', .5, 1.78, 8.7, 3.7)
+    rows15 = []
+    for label15, tag in [('A', 'a'), ('B', 'b'), ('C0.25', 'c25'), ('C0.50', 'c50')]:
+        rows15.append([label15, N[f'{tag}u_cagr'][:-1], N[f'{tag}u_mdd'][:-1], N[f'{tag}u_es'][:-1], N[f'{tag}u_so']])
+    table(s, [L('策略', 'Rule'), L('年化', 'CAGR'), L('回撤', 'MDD'), 'ES95', L('Sort.', 'Sort.')], rows15,
+          x=9.3, y=2.0, w=3.45, h=2.3, size=11.5, first=.22, widths=[.22, .19, .20, .20, .19])
+    text(s, 9.32, 4.5, 3.4, .35, L(f'目标仓位均值 {N["uni_target"]}', f'Target equity {N["uni_target"]}'), 11, GRAY)
+    text(s, 9.32, 4.85, 3.4, .35, L(f'实际仓位均值 {N["uni_realized"]}', f'Realized equity {N["uni_realized"]}'), 11, GRAY)
+    takeaway(s, L(f'同仓位下 B 年化 {N["bu_cagr"]} 但 ES 更差；C 倾斜 ES 改善 {N["c50_boot_es"]}',
+                  f'Same position: B earns {N["bu_cagr"]} with worse ES; the C tilt improves ES by {N["c50_boot_es"]}'))
+
+    # 16 PairMask concept
     s = base(kicker, L('PairMask 如何预测联合风险，以及与 CB 的区别', 'How PairMask forecasts joint risk, and how it differs from CB'),
              L(f'最后一部分是 PairMask，我们把它作为一个前瞻性的拓展。前面讲的 S 有一个局限：它只能统计过去一年已经发生的共同下跌，相当于看着后视镜开车。PairMask 是我们小组早先训练的一个模型，它想做的是往前看：预测未来一小时里，八个行业中有哪些会同时进入高波动。这里不需要理解神经网络细节，只需要知道三层意思。第一，边际概率，就是单个行业承压的可能性。第二，条件伯努利，简称 CB，它知道大概会有几个行业同时承压，再按每个行业自己的倾向去分配。第三，PairMask，它进一步考虑特定的行业组合，比如通信和家电是不是特别容易一起承压。右边的柱子图是预测误差，越低越好：历史经验法的误差是 {N["brier_hist"]}，PairMask 降到 {N["brier_pm"]}，改善很明显；但 CB 和独立边际也差不多，说明金融上有用的信息主要来自“有几个行业承压”。',
                f'The last part is PairMask, which we present as a forward-looking extension. S has a limitation: it only counts co-distress that has already happened over the past year, like driving by the rear-view mirror. PairMask is a model our group trained earlier. It looks ahead: it predicts which of eight sectors will enter a high-volatility state together within the next hour. You do not need the neural network details, only three ideas. First, marginal probabilities: the chance that a single sector is stressed. Second, conditional Bernoulli, or CB: it knows roughly how many sectors will be stressed and allocates by each sector’s own tendency. Third, PairMask: it further accounts for particular sector pairings, such as whether telecom and appliances tend to stress together. The bars on the right show forecast error, lower is better. The historical law has an error of {N["brier_hist"]}; PairMask brings it down to {N["brier_pm"]}, a clear improvement. But CB and independent marginals are about the same, so the financially useful information is mostly “how many sectors are stressed”.'))
@@ -296,10 +315,10 @@ def build(results, lang):
     cards = [
         (L('① 定价', '① Pricing'), L(f'Q1 {N["q1"]} → Q5 {N["q5"]}；H−L {N["hl"]}（t = {N["hl_t"]}）；FF3 α {N["hl_ff3"]}，CH-3 α {N["hl_ch3"]}',
                                  f'Q1 {N["q1"]} → Q5 {N["q5"]}; H−L {N["hl"]} (t = {N["hl_t"]}); FF3 α {N["hl_ff3"]}, CH-3 α {N["hl_ch3"]}')),
-        (L('② 选股', '② Selection'), L(f'同样预算下，中间三组年化高 {N["rb_vs_arb_cagr"]} 个百分点；倾斜本身几乎不改变回撤',
-                                    f'Under the same budget the middle three earns {N["rb_vs_arb_cagr"]} pp more; the tilt alone barely moves drawdown')),
-        (L('③ 仓位', '③ Position'), L(f'最终策略：年化 {N["brb_cagr"]}（保留 {N["ret_ratio"]}），回撤 {N["brb_mdd"]}（改善 {N["mdd_gain"]} 个百分点），ES 改善 {N["es_gain"]}',
-                                   f'Final rule: CAGR {N["brb_cagr"]} (keeps {N["ret_ratio"]}), drawdown {N["brb_mdd"]} ({N["mdd_gain"]} pp better), ES improved {N["es_gain"]}')),
+        (L('② 选股', '② Selection'), L(f'统一仓位下 B 年化高约 0.8 个百分点，但 ES 更差；C 倾斜 ES 改善 {N["c50_boot_es"]}',
+                                    f'At the same position B earns about 0.8 pp more but with worse ES; the C tilt improves ES by {N["c50_boot_es"]}')),
+        (L('③ 仓位', '③ Position'), L(f'最终候选：年化 {N["brb_cagr"]}（保留 {N["ret_ratio"]}），回撤 {N["brb_mdd"]}（改善 {N["mdd_gain"]} 个百分点），ES 改善 {N["es_gain"]}；累计财富 {N["wealth_final"]} 对 {N["wealth_a"]}（{N["wealth_ratio"]}）',
+                                   f'Final candidate: CAGR {N["brb_cagr"]} (keeps {N["ret_ratio"]}), drawdown {N["brb_mdd"]} ({N["mdd_gain"]} pp better), ES improved {N["es_gain"]}; wealth {N["wealth_final"]} versus {N["wealth_a"]} ({N["wealth_ratio"]})')),
         (L('④ PairMask', '④ PairMask'), L(f'承压集中度降 {N["z_gain"]}，收益未稳定改善；高频被成本抵消', f'Concentration down {N["z_gain"]}, no stable return gain; high frequency absorbed by costs'))]
     for i, (head, body) in enumerate(cards):
         x, y = .68 + (i % 2) * 6.08, 1.85 + (i // 2) * 2.12

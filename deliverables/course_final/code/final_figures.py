@@ -465,3 +465,106 @@ def slide_exhibits(results, lang, out):
         ax.tick_params(axis='x', labelsize=10.5)
     save(fig, 'tail_slide')
     return out
+
+
+def final_exhibits(results, lang, out):
+    """Four-strategy attribution, unified-position comparison and the weighting comparison."""
+    zh = lang == 'zh'
+    L = lambda a, b: a if zh else b
+    out.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({'font.family': 'Microsoft YaHei' if zh else 'Segoe UI', 'font.size': 11.5, 'axes.unicode_minus': False,
+                         'axes.labelcolor': INK, 'text.color': INK, 'xtick.color': GRAY, 'ytick.color': GRAY,
+                         'axes.edgecolor': '#C9D4D1', 'axes.spines.right': False, 'axes.spines.top': False, 'figure.facecolor': 'white'})
+    save = lambda fig, key: (fig.savefig(out / f'{key}.png', dpi=200, facecolor='white', bbox_inches='tight', pad_inches=.1), plt.close(fig))
+
+    def nav(key, bp=10):
+        series = results.series(*key, bp)
+        return pd.concat([pd.Series([1.], index=[series.index[0] - pd.Timedelta(days=1)]), (1 + series).cumprod()])
+
+    # Four strategies: selection changes returns, the budget changes drawdowns.
+    four = [('lowvol', 'full'), ('middle', 'full'), ('lowvol', 'budget'), ('middle', 'budget')]
+    names = {('lowvol', 'full'): L('A 传统低波动（满仓）', 'A Low-vol (full)'),
+             ('middle', 'full'): L('B 中间三组（满仓）', 'B Middle three (full)'),
+             ('lowvol', 'budget'): L('A + 15% 风险预算', 'A + 15% budget'),
+             ('middle', 'budget'): L('B + 15% 风险预算', 'B + 15% budget')}
+    colors = {('lowvol', 'full'): INK, ('middle', 'full'): TEAL, ('lowvol', 'budget'): BLUE, ('middle', 'budget'): RED}
+    styles = {('lowvol', 'full'): '-', ('middle', 'full'): '-', ('lowvol', 'budget'): '--', ('middle', 'budget'): '--'}
+    fig, axs = plt.subplots(1, 2, figsize=(11.4, 3.6), layout='constrained')
+    for key in four:
+        line = nav(key)
+        axs[0].plot(line.index, line.to_numpy(), color=colors[key], ls=styles[key], lw=2.1 if key[1] == 'budget' else 1.7, label=names[key])
+        axs[1].plot(line.index, 100 * (line / line.cummax() - 1).to_numpy(), color=colors[key], ls=styles[key], lw=1.3)
+    axs[0].set_yscale('log'); axs[0].set_yticks([1, 2, 5, 10], ['1', '2', '5', '10'])
+    axs[0].set_ylabel(L('1 元累计净值（对数）', 'Wealth of 1 unit (log)')); axs[0].legend(frameon=False, fontsize=9.5, loc='upper left')
+    axs[0].set_title(L('选股改变收益水平', 'Selection changes the return level'), loc='left', size=12)
+    axs[1].set_ylabel(L('回撤 %', 'Drawdown %')); axs[1].set_title(L('预算改变回撤深度', 'The budget changes drawdown depth'), loc='left', size=12)
+    axs[1].annotate(L('2008 年：满仓约 −62%\n预算约 −25%', '2008: about −62% fully invested\nabout −25% with the budget') if zh else
+                    ('2008: about -62% fully invested\nabout -25% with the budget'),
+                    xy=(pd.Timestamp('2008-10-01'), -60), xytext=(pd.Timestamp('2010-06-01'), -52), size=10, color=GRAY,
+                    arrowprops={'arrowstyle': '->', 'color': GRAY, 'lw': .9})
+    save(fig, 'four_strategy')
+
+    # Same equity path: the differences left are pure selection differences.
+    unified = [('lowvol', 'unified'), ('middle', 'unified'), ('tilt25', 'unified'), ('tilt50', 'unified')]
+    label = {('lowvol', 'unified'): L('A 传统低波动', 'A Low-vol'), ('middle', 'unified'): L('B 中间三组', 'B Middle three'),
+             ('tilt25', 'unified'): L('C 倾斜 0.25', 'C tilt 0.25'), ('tilt50', 'unified'): L('C 倾斜 0.50', 'C tilt 0.50')}
+    color = {('lowvol', 'unified'): INK, ('middle', 'unified'): TEAL, ('tilt25', 'unified'): GOLD, ('tilt50', 'unified'): RED}
+    fig, axs = plt.subplots(1, 3, figsize=(12.0, 3.5), layout='constrained')
+    for key in unified:
+        line = nav(key)
+        axs[0].plot(line.index, line.to_numpy(), color=color[key], lw=1.8, label=label[key])
+    axs[0].set_yscale('log'); axs[0].set_yticks([1, 2, 4, 8], ['1', '2', '4', '8'])
+    axs[0].set_ylabel(L('1 元累计净值（对数）', 'Wealth of 1 unit (log)')); axs[0].legend(frameon=False, fontsize=9, loc='upper left')
+    axs[0].set_title(L('同一仓位路径下的净值', 'Wealth on the same equity path'), loc='left', size=11.5)
+    for ax, metric, title, scale in [(axs[1], 'mdd', L('最大回撤 %', 'Max drawdown %'), 100), (axs[2], 'es95', L('日度 ES95 %', 'Daily ES95 %'), 100)]:
+        values = [results.perf(*key)[metric] * scale for key in unified]
+        bars = ax.bar([label[key].replace(' ', '\n', 1) for key in unified], values, color=[color[key] for key in unified], width=.62)
+        for bar, value in zip(bars, values):
+            ax.text(bar.get_x() + bar.get_width() / 2, value + (1.4 if metric == 'mdd' else .07),
+                    f'{value:.1f}' if metric == 'mdd' else f'{value:.2f}', ha='center', va='bottom', size=10, color='white', weight='bold')
+        if metric == 'es95':
+            ax.set_ylim(-3.1, 0)
+        ax.set_title(title, loc='left', size=11.5)
+        ax.tick_params(axis='x', labelsize=9.5)
+    save(fig, 'unified')
+
+    # Target versus realized equity under the unified path, and the size of the gaps.
+    months = results.monthly[(results.monthly.strategy == 'lowvol') & (results.monthly.rule == 'unified') &
+                             (results.monthly.month <= '2024-12')].copy()
+    months['date'] = pd.to_datetime(months.month + '-01')
+    fig, axs = plt.subplots(1, 2, figsize=(10.6, 3.1), layout='constrained')
+    axs[0].plot(months.date, 100 * months.budget, color=INK, lw=1.5, label=L('目标仓位', 'Target equity'))
+    axs[0].plot(months.date, 100 * months.equity, color=BLUE, lw=1.2, ls='--', label=L('实际仓位', 'Realized equity'))
+    axs[0].fill_between(months.date, 100 * months.equity, 100 * months.budget, color=RED, alpha=.18, lw=0)
+    axs[0].set_ylim(20, 105); axs[0].set_ylabel(L('股票仓位 %', 'Equity share %'))
+    axs[0].legend(frameon=False, fontsize=9.5, loc='lower right', ncol=2)
+    axs[0].set_title(L('统一路径：目标与实际仓位（阴影为成交缺口）', 'Unified path: target and realized equity (shaded gap)'), loc='left', size=11)
+    gap = 100 * months.shortfall
+    axs[1].hist(gap, bins=30, color=TEAL, alpha=.85)
+    axs[1].axvline(gap.mean(), color=RED, ls='--', lw=1.2)
+    axs[1].text(gap.mean() + .4, axs[1].get_ylim()[1] * .82, L(f'均值 {gap.mean():.1f} 个百分点', f'mean {gap.mean():.1f} pp'), size=10, color=RED)
+    axs[1].set_xlabel(L('实际仓位低于目标的百分点', 'Realized minus target, percentage points')); axs[1].set_ylabel(L('月份数', 'Months'))
+    axs[1].set_title(L('缺口分布：均来自入场日无可成交报价', 'Gap distribution: all from missing entry quotes'), loc='left', size=11)
+    save(fig, 'unified_equity')
+
+    # Value- versus equal-weighted quintiles, with the two spreads annotated.
+    fig, ax = plt.subplots(figsize=(8.6, 3.6), layout='constrained')
+    groups = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5']
+    x = np.arange(5)
+    vw = [100 * results.alpha('vw', g, 'raw').estimate for g in groups]
+    ew = [100 * results.alpha('ew', g, 'raw').estimate for g in groups]
+    ax.bar(x - .2, vw, width=.4, color=TEAL, label=L('市值加权（主结果）', 'Value weighted (main)'))
+    ax.bar(x + .2, ew, width=.4, color=GRAY, label=L('等权（稳健性）', 'Equal weighted (robustness)'))
+    for i, (a, b) in enumerate(zip(vw, ew)):
+        ax.text(i - .2, a + .03, f'{a:.2f}', ha='center', size=10, weight='bold')
+        ax.text(i + .2, b + .03, f'{b:.2f}', ha='center', size=10, color=GRAY)
+    ax.axhline(0, color=INK, lw=.8)
+    ax.set_xticks(x, groups); ax.set_ylabel(L('2001–2024 平均月收益 %', 'Mean monthly return 2001–2024 %'))
+    ax.set_ylim(0, 1.75); ax.legend(frameon=False, loc='upper left')
+    ax.text(2.30, 1.88, L('H−L：市值加权 0.45%（t = 1.42）', 'H−L: value weighted 0.45% (t = 1.42)'),
+            ha='left', size=10.5, color=INK)
+    ax.text(2.30, 1.70, L('等权 0.69%（t = 3.59）', 'Equal weighted 0.69% (t = 3.59)'),
+            ha='left', size=10.5, color=INK)
+    ax.set_ylim(0, 1.95)
+    save(fig, 'quintile_bars_weights')
+    return out

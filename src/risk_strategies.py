@@ -30,6 +30,7 @@ CACHE = Path(os.environ.get('ASHARE_DAILY_CACHE',
 PATTERN = re.compile(r'(?:(?:600|601|603|605|688)\d{3}\.SH|(?:000|001|002|003|300|301)\d{3}\.SZ)')
 TARGET, THETAS, COSTS = 0.15, (0.25, 0.5), (0, 10, 20)
 FIRST, RESEARCH_END, MAIN_END = (pd.Period(p, 'M') for p in ('2001-02', '2012-12', '2024-12'))
+FIXED_SHARE = 0.75
 number = lambda period: period.year * 100 + period.month
 PRICING = ['market', *[f'LV-CD{k}' for k in range(1, 6)]]
 
@@ -135,23 +136,28 @@ def form(prices, dates, codes):
     return months, factors
 
 
-def value(months, prices, constant=None):
+def value(months, prices, constant=None, shared=None, fixed=None):
     """Daily paths and monthly records for every strategy and rule.
 
-    `constant` maps a strategy to a fixed equity share; when it is None the
-    constant-share rule is skipped.  Fees are charged on the first session of
-    each holding month, so the daily path compounds to the monthly net return.
+    `constant` maps a strategy to a fixed equity share; `shared` maps a holding
+    month to the equity share of the traditional strategy's 15% budget, applied
+    to every stock pool; `fixed` is one constant share for all pools.  When an
+    argument is None the matching rule is skipped.  Fees are charged on the
+    first session of each holding month, so the daily path compounds to the
+    monthly net return.
     """
     n_days = prices.shape[0]
     paths, records = {}, []
     names = list(dict.fromkeys(m['strategy'] for m in months))
     for name in names:
-        rules = ['full'] if name in PRICING else ['full', 'budget'] + (['constant'] if constant else [])
+        rules = ['full'] if name in PRICING else ['full', 'budget'] + (['constant'] if constant else [])             + (['unified'] if shared else []) + (['fixed'] if fixed else [])
         for rule in rules:
             prior = pd.Series(dtype=float)
             path, first, investable = np.full(n_days, np.nan), [], []
             for m in (x for x in months if x['strategy'] == name):
-                share = {'full': lambda: 1., 'budget': lambda: m['budget'], 'constant': lambda: constant[name]}[rule]()
+                share = {'full': lambda: 1., 'budget': lambda: m['budget'], 'constant': lambda: constant[name],
+                         'unified': lambda: shared[str(m['month'])], 'fixed': lambda: fixed}[rule]()
+                target = share
                 exposure = m['stock'] * share
                 earned = exposure.to_numpy() @ m['outcome'] + (1 - exposure.sum()) * m['rf']
                 growth, silent = sleeve_growth(prices, m['entry'], m['sessions'], m['columns'], m['rf'])
@@ -167,8 +173,9 @@ def value(months, prices, constant=None):
                 if name == 'market':
                     net = {bp: earned for bp in COSTS}
                 investable.append([(1 + net[bp]) / (1 + earned) for bp in COSTS])
-                records.append(dict(strategy=name, rule=rule, month=str(m['month']), names=len(exposure), budget=m['budget'],
-                                    equity=exposure.sum(), turnover=traded / 2, gross=m['gross'], earned=earned,
+                records.append(dict(strategy=name, rule=rule, month=str(m['month']), names=len(exposure), budget=target,
+                                    equity=exposure.sum(), shortfall=target - exposure.sum(), turnover=traded / 2,
+                                    gross=m['gross'], earned=earned,
                                     silent=exposure.to_numpy()[silent].sum(), **{f'net{bp}': net[bp] for bp in COSTS}))
                 prior = exposure * (1 + m['outcome']) / (1 + earned)
             paths[name, rule] = (path, np.array(first), np.array(investable))
@@ -190,7 +197,9 @@ def run():
     _, records = value(months, prices)
     research = records[records.month <= str(RESEARCH_END)]
     constant = research.loc[research.rule == 'budget'].groupby('strategy').equity.mean().to_dict()
-    paths, records = value(months, prices, constant)
+    # The unified path is the traditional strategy's own 15% budget, month by month.
+    shared = records[(records.strategy == 'lowvol') & (records.rule == 'budget')].set_index('month').budget.to_dict()
+    paths, records = value(months, prices, constant, shared, FIXED_SHARE)
     records.to_csv(R / 'strategy_monthly.csv', index=False, float_format='%.10g')
     for bp in COSTS:
         table = pd.DataFrame({f'{name}|{rule}': net_returns(*path, bp) for (name, rule), path in paths.items()}, index=dates)

@@ -1,4 +1,4 @@
-"""Bilingual course report (DOCX) for the final edition: eight chapters plus appendices."""
+"""Bilingual course report, final edition: eight chapters, about eighteen pages."""
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -6,82 +6,77 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
-from final_data import EXAMPLES, FINAL, ROOT, STRATEGIES
+from final_data import FINAL, ROOT
 from final_story import numbers, snapshot_table, tables
 
 INK, TEAL, GRAY, GOLD, PALE = '183747', '007A71', '60737B', 'D28F37', 'F0F5F3'
 TITLE = ('共同下跌风险与投资组合风险管理', 'Co-distress Risk and Portfolio Risk Management')
 SUBTITLE = ('基于中国 A 股的实证研究', 'Evidence from the Chinese A-Share Market')
-SHORT = {('market', 'full'): ('市场', 'Market'), ('lowvol', 'full'): ('A 传统低波动', 'A Low-volatility'),
-         ('middle', 'full'): ('B 中间三组', 'B Middle three'), ('tilt25', 'full'): ('C 倾斜 θ=0.25', 'C Tilt θ=0.25'),
-         ('tilt50', 'full'): ('C 倾斜 θ=0.50', 'C Tilt θ=0.50'), ('lowvol', 'budget'): ('A + 风险预算', 'A + risk budget'),
-         ('middle', 'budget'): ('B + 风险预算', 'B + risk budget'), ('tilt25', 'budget'): ('C0.25 + 风险预算', 'C0.25 + risk budget'),
-         ('tilt50', 'budget'): ('C0.50 + 风险预算', 'C0.50 + risk budget'), ('lowvol', 'constant'): ('A + 恒定仓位', 'A + constant share'),
-         ('middle', 'constant'): ('B + 恒定仓位', 'B + constant share'), ('tilt25', 'constant'): ('C0.25 + 恒定仓位', 'C0.25 + constant share'),
-         ('tilt50', 'constant'): ('C0.50 + 恒定仓位', 'C0.50 + constant share')}
-METRIC_NAMES = [('cagr', '净年化收益 %', 'Net CAGR %'), ('vol', '年化波动率 %', 'Ann. volatility %'), ('downside', '下行波动率 %', 'Downside deviation %'),
-                ('mdd', '最大回撤 %', 'Max drawdown %'), ('es95', 'ES95%（日）', 'ES95% (daily)'), ('sharpe', 'Sharpe', 'Sharpe'),
-                ('sortino', 'Sortino', 'Sortino'), ('calmar', 'Calmar', 'Calmar'), ('equity', '平均股票仓位 %', 'Average equity %'),
-                ('turnover', '月换手率 %', 'Monthly turnover %')]
 
 
 def build(results, lang):
     zh = lang == 'zh'
     L = lambda a, b: a if zh else b
-    N, T = numbers(results), tables(results, lang)
+    N, T = numbers(results, lang), tables(results, lang)
     out = ROOT / 'deliverables' / lang / 'course_final'
     name = '共同下跌风险与投资组合风险管理_课程报告' if zh else 'Co-distress_Risk_and_Portfolio_Risk_Management_Report'
     doc = Document()
     section = doc.sections[0]
     section.page_width, section.page_height = Cm(21), Cm(29.7)
     section.left_margin = section.right_margin = Cm(2.0)
-    section.top_margin, section.bottom_margin = Cm(1.8), Cm(1.8)
+    section.top_margin, section.bottom_margin = Cm(1.7), Cm(1.7)
     normal = doc.styles['Normal']
     normal.paragraph_format.space_after = Pt(4)
-    normal.paragraph_format.line_spacing = 1.22
+    normal.paragraph_format.line_spacing = 1.18
 
-    def font(run, size=10.5, color=INK, bold=False, family=None):
+    def font(run, size=10.2, color=INK, bold=False, family=None):
         family = family or L('宋体', 'Cambria')
         run.font.name = family
         run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), family)
         run.font.size, run.font.bold = Pt(size), bold
         run.font.color.rgb = RGBColor.from_string(color)
 
-    def P(text, size=10.5, color=INK, bold=False, align=None, space=4, family=None):
+    def P(text, size=10.2, color=INK, bold=False, align=None, space=3):
         p = doc.add_paragraph()
-        font(p.add_run(text), size, color, bold, family)
+        font(p.add_run(text), size, color, bold)
         p.paragraph_format.space_after = Pt(space)
         if align is not None:
             p.alignment = align
         return p
 
     def H(text, level=1):
-        sizes = {0: 22, 1: 15, 2: 12, 3: 11}
-        p = P(text, sizes[level], TEAL, True, space=4)
+        sizes = {0: 21, 1: 14, 2: 11.5, 3: 10.6}
+        p = P(text, sizes[level], TEAL, True, space=3)
         p.paragraph_format.keep_with_next = True
-        p.paragraph_format.space_before = Pt(12 if level == 1 else 7)
+        p.paragraph_format.space_before = Pt(9 if level == 1 else 6)
         return p
 
     def BULLET(text):
         p = doc.add_paragraph(style='List Bullet')
         font(p.add_run(text))
-        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.space_after = Pt(1)
         return p
 
     def FORMULA(text):
-        return P(text, 11, TEAL, True, WD_ALIGN_PARAGRAPH.CENTER, space=6)
+        return P(text, 10.8, TEAL, True, WD_ALIGN_PARAGRAPH.CENTER, space=4)
 
-    def FIG(key, caption, width=15.8):
+    counter = {'fig': 0, 'tab': 0}
+
+    def FIG(key, caption, width=15.4):
+        counter['fig'] += 1
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.keep_with_next = True
-        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.space_after = Pt(1)
         p.add_run().add_picture(str(out / 'figures' / f'{key}.png'), width=Cm(width))
-        return P(caption, 9, GRAY, align=WD_ALIGN_PARAGRAPH.CENTER, space=9)
+        prefix = '图' if zh else 'Figure'
+        return P(f'{prefix} {counter["fig"]}  {caption}', 8.8, GRAY, align=WD_ALIGN_PARAGRAPH.CENTER, space=7)
 
-    def TAB(header, rows, caption=None, size=8.5, note=None, widths=None):
+    def TAB(header, rows, caption=None, size=8.2, note=None, widths=None, keep=None):
         if caption:
-            H(caption, 3)
+            counter['tab'] += 1
+            prefix = '表' if zh else 'Table'
+            H(f'{prefix} {counter["tab"]}  {caption}', 3)
         t = doc.add_table(rows=0, cols=len(header))
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         t.autofit = False
@@ -92,44 +87,55 @@ def build(results, lang):
             element.set(qn('w:type'), 'dxa')
             margins.append(element)
         t._tbl.tblPr.append(margins)
+        together = len(rows) <= 10 if keep is None else keep
         for i, row in enumerate([header] + rows):
             tr = t.add_row()
-            properties = tr._tr.get_or_add_trPr()
-            properties.append(OxmlElement('w:cantSplit'))
+            tr._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
             if i == 0:
-                properties.append(OxmlElement('w:tblHeader'))
+                tr._tr.get_or_add_trPr().append(OxmlElement('w:tblHeader'))
             for j, value in enumerate(row):
                 cell = tr.cells[j]
                 p = cell.paragraphs[0]
                 p.paragraph_format.space_after = Pt(1)
                 p.paragraph_format.space_before = Pt(1)
                 p.paragraph_format.line_spacing = 1
-                p.paragraph_format.keep_with_next = i < len(rows) and len(rows) <= 10
+                p.paragraph_format.keep_with_next = i < len(rows) and together
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT if j == 0 else WD_ALIGN_PARAGRAPH.CENTER
                 font(p.add_run(str(value)), size, 'FFFFFF' if i == 0 else INK, i == 0)
                 shade = OxmlElement('w:shd')
                 shade.set(qn('w:fill'), INK if i == 0 else (PALE if i % 2 else 'FFFFFF'))
                 cell._tc.get_or_add_tcPr().append(shade)
         if widths:
+            twips = [int(17.0 * 567 * share) for share in widths]
+            grid = t._tbl.tblGrid
+            for child in list(grid):
+                grid.remove(child)
+            for value in twips:
+                column = OxmlElement('w:gridCol')
+                column.set(qn('w:w'), str(value))
+                grid.append(column)
             for row in t.rows:
-                for cell, share in zip(row.cells, widths):
-                    cell.width = Cm(17.0 * share)
+                for cell, value in zip(row.cells, twips):
+                    cell.width = Cm(value / 567)
+            width = t._tbl.tblPr.find(qn('w:tblW'))
+            if width is None:
+                width = OxmlElement('w:tblW')
+                t._tbl.tblPr.append(width)
+            width.set(qn('w:w'), str(sum(twips)))
+            width.set(qn('w:type'), 'dxa')
         if note:
-            P(note, 8.5, GRAY, space=8)
+            P(note, 8.2, GRAY, space=7)
         else:
-            P('', 4, space=2)
+            P('', 3, space=1)
         return t
-
-    def gap(metric, left, right, period='full'):
-        return f'{100 * (results.perf(*left, period)[metric] - results.perf(*right, period)[metric]):+.2f}'
 
     def CODE(path, start, end):
         lines = (ROOT / 'src' / path).read_text(encoding='utf8').splitlines()
-        P(f'{path}', 9, TEAL, True, space=1)
+        P(f'{path}', 8.6, TEAL, True, space=0)
         p = doc.add_paragraph()
         p.paragraph_format.line_spacing = 1
-        font(p.add_run('\n'.join(lines[start - 1:end])), 7.4, INK, family='Consolas')
-        p.paragraph_format.space_after = Pt(8)
+        font(p.add_run('\n'.join(lines[start - 1:end])), 7.2, INK, family='Consolas')
+        p.paragraph_format.space_after = Pt(6)
 
     header = section.header.paragraphs[0]
     font(header.add_run(L('金融经济学课程项目   /   共同下跌风险与投资组合风险管理', 'Financial Economics   /   Co-distress Risk and Portfolio Risk Management')), 8, GRAY)
@@ -140,305 +146,318 @@ def build(results, lang):
     field.set(qn('w:instr'), 'PAGE')
     footer._p.append(field)
 
-    # ---- cover and abstract ---------------------------------------------------------------
-    P(L('金融经济学 · 实证研究报告', 'FINANCIAL ECONOMICS · EMPIRICAL REPORT'), 11, TEAL, True, space=8)
+    # ---- cover ------------------------------------------------------------------------------
+    P(L('金融经济学 · 实证研究报告', 'FINANCIAL ECONOMICS · EMPIRICAL REPORT'), 10.5, TEAL, True, space=6)
     H(L(*TITLE), 0)
-    P(L(*SUBTITLE), 15, GRAY, space=6)
+    P(L(*SUBTITLE), 14, GRAY, space=5)
     P(L(f'样本：2001 年 1 月–2024 年 12 月（288 个月）  ·  沪深 A 股 {N["n_stocks"]} 只  ·  股票月 {N["n_stock_months"]} 个  ·  2025 年单独报告',
-           f'Sample: January 2001 – December 2024 (288 months)  ·  {N["n_stocks"]} Shanghai and Shenzhen A shares  ·  {N["n_stock_months"]} stock-months  ·  2025 reported separately'), 9.5, GRAY, space=10)
+        f'Sample: January 2001 – December 2024 (288 months)  ·  {N["n_stocks"]} Shanghai and Shenzhen A shares  ·  {N["n_stock_months"]} stock-months  ·  2025 separate'), 9.2, GRAY, space=8)
     H(L('摘要', 'Abstract'), 2)
-    P(L(f'本文用 2001–2024 年沪深 A 股日线数据构建共同下跌风险指标 S——在一只股票自身的历史坏日里，其他股票同时处于坏日的平均比例——并沿着“资产定价检验 → 风险管理策略”的顺序研究它的经济价值。第一，Fama 风格五分组显示，按 S 排序的市值加权组合月均收益从 Q1 的 {N["q1"]} 单调升至 Q5 的 {N["q5"]}，高减低价差为 {N["hl"]}（Newey–West t = {N["hl_t"]}），方向与风险补偿一致；本地 FF3 的规模因子解释了全部价差（α = {N["hl_ff3"]}），CH-3 下仍留有 {N["hl_ch3"]}（t = {N["hl_ch3_t"]}），因此“异常收益”取决于定价基准。第二，在最低波动 20% 的股票池内，单纯按 S 倾斜权重几乎不改变回撤；“中间三组 + 15% 波动率预算”策略净年化 {N["brb_cagr"]}，保留传统低波动基准 {N["a_cagr"]} 的 {N["ret_ratio"]}，日度最大回撤由 {N["a_mdd"]} 降至 {N["brb_mdd"]}，ES95 改善 {N["es_gain"]}。回撤下降约 {N["share_of_dd_position"]}% 来自股票仓位下降，共同下跌信息的作用体现在同等仓位下约 {N["rb_vs_arb_cagr"]} 个百分点的年化增量，且主要集中在 2001–2012 年。第三，PairMask 联合预测把行业承压资金集中度降低 {N["z_gain"]}，但没有带来稳定的收益或回撤改善。本文的结论是：共同下跌风险有价格补偿，但靠选股难以抵御系统性下跌，仓位管理才是回撤保护的主要来源。',
-           f'Using daily data for Chinese A shares from 2001 to 2024, this report builds a co-distress score S—the average share of other stocks that are also in distress on a stock’s own historical bad days—and studies its economic value from asset pricing to risk management. First, a Fama-style quintile sort shows that value-weighted monthly returns rise monotonically from {N["q1"]} in Q1 to {N["q5"]} in Q5, with a high-minus-low spread of {N["hl"]} (Newey–West t = {N["hl_t"]}). The direction fits risk compensation. The size factor of the local FF3 model absorbs the whole spread (alpha = {N["hl_ff3"]}), whereas CH-3 leaves {N["hl_ch3"]} (t = {N["hl_ch3_t"]}), so what counts as an abnormal return depends on the benchmark. Second, inside the lowest-volatility fifth of stocks, tilting weights by S alone barely changes drawdowns. A “middle three S groups + 15% volatility budget” rule earns a net {N["brb_cagr"]} a year, keeps {N["ret_ratio"]} of the traditional low-volatility return of {N["a_cagr"]}, and cuts the daily maximum drawdown from {N["a_mdd"]} to {N["brb_mdd"]} while improving ES95 by {N["es_gain"]}. About {N["share_of_dd_position"]}% of the drawdown reduction comes from holding less equity; the co-distress information adds roughly {N["rb_vs_arb_cagr"]} percentage points of annual return at a comparable equity share, mainly in 2001–2012. Third, PairMask joint forecasts lower the concentration of stressed sector capital by {N["z_gain"]} but do not deliver a stable improvement in return or drawdown. Co-distress risk is compensated, yet stock selection alone cannot offset systemic declines; position sizing is the main source of drawdown protection.'))
+    P(L(f'本文用 2001–2024 年沪深 A 股日线数据构建共同下跌风险指标 S——在一只股票自身的历史坏日里，其他股票同时处于坏日的平均比例——并按“资产定价检验 → 风险管理策略”的顺序评估它的经济价值。第一，Fama 风格五分组显示，市值加权组合月均收益从 Q1 的 {N["q1"]} 单调升至 Q5 的 {N["q5"]}，H−L 为 {N["hl"]}（HAC t = {N["hl_t"]}）；等权价差更大更精确（{N["ew_hl_raw"]}，t = {N["ew_hl_raw_t"]}），因为高 S 股票偏小市值。本地 FF3 的规模因子吸收了市值加权价差（α = {N["hl_ff3"]}），CH-3 下仍留 {N["hl_ch3"]}（t = {N["hl_ch3_t"]}）。第二，最终候选策略“中间三组 + 15% 波动率预算”净年化 {N["brb_cagr"]}，保留传统低波动 {N["a_cagr"]} 的 {N["ret_ratio"]}，最大回撤由 {N["a_mdd"]} 降至 {N["brb_mdd"]}，日度 ES95 改善 {N["es_gain"]}。第三，统一仓位实验把 A 的预算路径固定给四个股票池：B 的年化高于 A，但下行波动与 ES 更差；C 倾斜只小幅改善 ES、收益略降。因此 S 的独立价值主要在选股收益，回撤保护主要来自仓位；PairMask 提供了联合承压信息，但未转化为稳定收益。',
+        f'Using daily Chinese A-share data from 2001 to 2024, this report builds a co-distress score S—the average share of other stocks also in distress on a stock’s own bad days—and evaluates it from asset pricing to risk management. First, a Fama-style quintile sort shows value-weighted monthly returns rising monotonically from {N["q1"]} in Q1 to {N["q5"]} in Q5, with H−L of {N["hl"]} (HAC t = {N["hl_t"]}). The equal-weighted spread is larger and more precise ({N["ew_hl_raw"]}, t = {N["ew_hl_raw_t"]}) because high-S stocks are smaller. The local FF3 size factor absorbs the value-weighted spread (alpha {N["hl_ff3"]}), while CH-3 leaves {N["hl_ch3"]} (t = {N["hl_ch3_t"]}). Second, the final candidate, middle three S groups plus a 15% volatility budget, earns {N["brb_cagr"]} net, keeps {N["ret_ratio"]} of the {N["a_cagr"]} traditional return, and cuts the maximum drawdown from {N["a_mdd"]} to {N["brb_mdd"]}, improving daily ES95 by {N["es_gain"]}. Third, a unified-position experiment applies the traditional budget path to four stock pools: B earns more than A but has worse downside and tail losses, while the C tilt slightly improves ES at a small cost in return. The independent value of S is mainly in selection, drawdown protection comes from position sizing, and PairMask delivers joint-stress information without a stable return gain.'))
     H(L('核心结果一览', 'Key results at a glance'), 3)
     TAB([L('问题', 'Question'), L('结果', 'Answer')],
-        [[L('高 S 股票是否获得更高收益？', 'Do high-S stocks earn more?'),
-          L(f'Q1 {N["q1"]} → Q5 {N["q5"]}（月均，市值加权）；H−L {N["hl"]}，t = {N["hl_t"]}', f'Q1 {N["q1"]} → Q5 {N["q5"]} monthly, value weighted; H−L {N["hl"]}, t = {N["hl_t"]}')],
-         [L('传统风险因子能解释多少？', 'How much do traditional factors explain?'),
-          L(f'FF3：规模因子 {N["d_size"]}，α = {N["hl_ff3"]}（t = {N["hl_ff3_t"]}）；CH-3 α = {N["hl_ch3"]}（t = {N["hl_ch3_t"]}）',
-            f'FF3: size {N["d_size"]}, alpha {N["hl_ff3"]} (t = {N["hl_ff3_t"]}); CH-3 alpha {N["hl_ch3"]} (t = {N["hl_ch3_t"]})')],
-         [L('最终策略表现如何？', 'How does the final strategy perform?'),
-          L(f'净年化 {N["brb_cagr"]}，最大回撤 {N["brb_mdd"]}，ES95 {N["brb_es"]}，Sortino {N["brb_so"]}',
-            f'Net CAGR {N["brb_cagr"]}, max drawdown {N["brb_mdd"]}, ES95 {N["brb_es"]}, Sortino {N["brb_so"]}')],
-         [L('风险改善来自哪里？', 'Where does the risk improvement come from?'),
-          L(f'约 {N["share_of_dd_position"]}% 来自降低股票仓位，{N["share_of_dd_selection"]}% 来自基于 S 的持仓调整',
-            f'About {N["share_of_dd_position"]}% from holding less equity, {N["share_of_dd_selection"]}% from the S-based holdings')],
+        [[L('高 S 股票是否获得补偿？', 'Are high-S stocks compensated?'),
+          L(f'Q1 {N["q1"]} → Q5 {N["q5"]}（月均，市值加权）；H−L {N["hl"]}（t = {N["hl_t"]}）；等权 {N["ew_hl_raw"]}（t = {N["ew_hl_raw_t"]}）',
+            f'Q1 {N["q1"]} → Q5 {N["q5"]} monthly, value weighted; H−L {N["hl"]} (t = {N["hl_t"]}); equal weighted {N["ew_hl_raw"]} (t = {N["ew_hl_raw_t"]})')],
+         [L('传统因子解释多少？', 'How much do traditional factors explain?'),
+          L(f'FF3：规模贡献 {N["d_size"]}，α = {N["hl_ff3"]}；CH-3 α = {N["hl_ch3"]}（t = {N["hl_ch3_t"]}）',
+            f'FF3: size contributes {N["d_size"]}, alpha {N["hl_ff3"]}; CH-3 alpha {N["hl_ch3"]} (t = {N["hl_ch3_t"]})')],
+         [L('最终候选策略', 'Final candidate'),
+          L(f'净年化 {N["brb_cagr"]}，回撤 {N["brb_mdd"]}，ES95 {N["brb_es"]}，Sortino {N["brb_so"]}，累计财富 {N["wealth_final"]}（A 为 {N["wealth_a"]}）',
+            f'Net CAGR {N["brb_cagr"]}, drawdown {N["brb_mdd"]}, ES95 {N["brb_es"]}, Sortino {N["brb_so"]}, final wealth {N["wealth_final"]} versus {N["wealth_a"]} for A')],
+         [L('风险改善来自哪里？', 'Where does the improvement come from?'),
+          L(f'先减仓再选股：回撤改善 {N["pos_first_a"]} 与 {N["pos_first_b"]} 个百分点；先选股再减仓：{N["sel_first_a"]} 与 {N["sel_first_b"]} 个百分点',
+            f'Position first: {N["pos_first_a"]} and {N["pos_first_b"]} points; selection first: {N["sel_first_a"]} and {N["sel_first_b"]} points')],
+         [L('统一仓位后 S 还有价值吗？', 'Does S still add value at the same position?'),
+          L(f'B 相对 A：年化差异 {N["b_boot_mean"]} 个百分点，下行波动更差；C 倾斜 ES 改善 {N["c50_boot_es"]} 个百分点',
+            f'B minus A: {N["b_boot_mean"]} points of return but worse downside; C tilt improves ES by {N["c50_boot_es"]} points')],
          [L('PairMask 提供了什么？', 'What does PairMask add?'),
-          L(f'承压资金集中度 Z² 由 {N["z_base"]} 降至 {N["z_pm"]}；23 个月年化 {N["law_pm_cagr"]}，低于历史法 {N["law_hist_cagr"]}',
-            f'Stressed-capital concentration Z² falls from {N["z_base"]} to {N["z_pm"]}; 23-month CAGR {N["law_pm_cagr"]} versus {N["law_hist_cagr"]} for the historical law')]],
-        size=9)
+          L(f'承压集中度 Z² {N["z_base"]} → {N["z_pm"]}（−{N["z_gain"]}）；23 个月年化 {N["law_pm_cagr"]}，低于历史法 {N["law_hist_cagr"]}',
+            f'Stressed-capital Z² {N["z_base"]} → {N["z_pm"]} (−{N["z_gain"]}); 23-month CAGR {N["law_pm_cagr"]} versus {N["law_hist_cagr"]}')]],
+        size=8.4, widths=[.22, .78])
     P(L('研究路线：组合分散化理论 → 共同下跌风险指标 → 五分组资产定价检验 → 风险管理策略 → 长期收益与下行保护 → PairMask 前瞻拓展。',
-        'Research path: portfolio theory → co-distress score → quintile pricing test → risk-management rules → long-run return and downside protection → PairMask outlook.'), 11, TEAL, True)
+        'Research path: portfolio theory → co-distress score → quintile pricing test → risk-management rules → long-run return and downside protection → PairMask outlook.'), 10.5, TEAL, True)
 
-    # ---- chapter 1 -------------------------------------------------------------------------
+    # ---- chapter 1 --------------------------------------------------------------------------
     doc.add_page_break()
     H(L('第一章  研究动机', 'Chapter 1  Motivation'), 1)
     H(L('1.1  多个低风险资产，为什么仍可能形成高风险组合', '1.1  Why can several low-risk assets form a risky portfolio?'), 2)
     P(L('投资组合理论（Markowitz，1952）的核心结论是：组合风险不仅取决于每项资产自身的波动，还取决于它们是否同时下跌。用方差表示：',
-        'The central lesson of portfolio theory (Markowitz, 1952) is that portfolio risk depends not only on how volatile each asset is on its own, but also on whether the assets fall together. In variance terms:'))
+        'The central lesson of portfolio theory (Markowitz, 1952) is that portfolio risk depends not only on how volatile each asset is, but also on whether the assets fall together. In variance terms:'))
     FORMULA('σₚ² = Σᵢ wᵢ²σᵢ² + 2 Σᵢ<ⱼ wᵢwⱼ Cov(rᵢ, rⱼ)')
-    P(L('第一项是各资产自身风险的加总，第二项是共同变动的部分。当资产之间的协方差很高时，第二项占主导，分散化几乎不起作用。图 2 是一个教学假设：钢铁、通信、医药、白酒四个行业各自的年化波动率都是 20%，等权持有的组合在相关系数为 0 时波动率只有 10.0%，在相关系数为 0.9 时升至 19.2%——每个行业都很“稳”，组合却几乎没有任何分散效果。',
-        'The first term adds up own risk; the second is the part that moves together. When covariances are high, the second term dominates and diversification fails. Figure 2 is a hypothetical teaching example: steel, telecom, pharmaceuticals and spirits each have 20% annual volatility. An equal-weighted portfolio has a volatility of only 10.0% when the pairwise correlation is zero, but 19.2% when it is 0.9—every sector is “calm”, yet the portfolio gains almost no diversification.'))
-    FIG('diversification', L('图 2  四个各占 25% 的低波动行业在不同相关系数下的组合波动率（教学假设，非真实数据）',
-                             'Figure 2  Portfolio volatility of four calm sectors at 25% each under different correlations (hypothetical teaching example, not real data)'), 15.2)
-    P(L('本文把“一只股票自己的坏日里，其他股票也在坏日”的现象称为共同下跌（co-distress）。如果大量股票在同一个交易日一起下跌，即使每只股票平时的波动率很低，投资组合也会遭受较大损失。',
+    P(L('第一项加总自身风险，第二项度量共同变动。图 1 是教学假设：钢铁、通信、医药、白酒四个行业各自年化波动率 20%，等权组合在相关系数为 0 时波动率 10.0%，相关系数 0.9 时升到 19.2%——每个行业都很“稳”，组合却几乎没有分散效果。',
+        'The first term adds up own risk; the second measures comovement. Figure 1 is a teaching example: steel, telecom, pharmaceuticals and spirits each have 20% annual volatility; an equal-weighted portfolio has 10.0% volatility at zero correlation and 19.2% at 0.9—every sector is calm, yet the portfolio is barely diversified.'))
+    FIG('diversification', L('四个各占 25% 的低波动行业在不同相关系数下的组合波动率（教学假设，非真实数据）',
+                             'Portfolio volatility of four calm sectors at 25% each under different correlations (hypothetical example, not real data)'), 14.6)
+    P(L('本文把“一只股票自己的坏日里，其他股票也在坏日”的现象称为共同下跌（co-distress）。若大量股票在同一天一起下跌，即使每只股票平时波动很低，组合也会遭受较大损失。',
         'This report calls the situation in which other stocks are also in distress on a stock’s own bad days co-distress. When many stocks fall on the same session, the portfolio suffers a large loss even if every stock is usually calm.'))
     H(L('1.2  低波动不等于低共同下跌风险：四个行业的真实例子', '1.2  Low volatility is not low co-distress risk: four real sectors'), 2)
-    P(L(f'表 1 列出 2024 年 11 月末的四只代表性股票：宝钢股份（钢铁）、中兴通讯（通信）、恒瑞医药（医药）和贵州茅台（白酒）。贵州茅台与宝钢股份的日波动率相近（{N["ex_600519_vol"]} 与 {N["ex_600019_vol"]}），共同下跌风险 S 也都很低（{N["ex_600519_s"]} 与 {N["ex_600019_s"]}）；中兴通讯的波动率更高（{N["ex_000063_vol"]}），S 也最高（{N["ex_000063_s"]}）——在它自己的坏日里，平均有 {N["ex_000063_s"]} 的其他股票也处于坏日。最后一列是下一个月的实际收益，它提醒我们单月收益噪声很大，判断 S 是否有用必须依靠全市场、长样本的统计检验。',
-        f'Table 1 lists four representative stocks at the end of November 2024: Baosteel (steel), ZTE (telecom), Hengrui Medicine (pharmaceuticals) and Kweichow Moutai (spirits). Moutai and Baosteel have similar daily volatility ({N["ex_600519_vol"]} and {N["ex_600019_vol"]}) and similarly low co-distress scores S ({N["ex_600519_s"]} and {N["ex_600019_s"]}). ZTE is more volatile ({N["ex_000063_vol"]}) and has the highest S ({N["ex_000063_s"]}): on its own bad days, {N["ex_000063_s"]} of the other stocks are in distress on average. The last column shows next-month returns, which reminds us that a single month is noisy; whether S is useful must be judged with a market-wide, long-sample test.'))
-    TAB(*T['example'], caption=L('表 1  贯穿全文的行业案例（2024 年 11 月末真实数据）', 'Table 1  Sector examples used throughout the report (real data, end of November 2024)'), size=9)
+    P(L(f'表 1 是 2024 年 11 月末的四只代表性股票。贵州茅台与宝钢股份日波动率相近（{N["ex_600519_vol"]} 与 {N["ex_600019_vol"]}），S 也都较低（{N["ex_600519_s"]} 与 {N["ex_600019_s"]}）；中兴通讯波动更高（{N["ex_000063_vol"]}），S 也最高（{N["ex_000063_s"]}）——在它自己的坏日里，平均有 {N["ex_000063_s"]} 的其他股票也在坏日。最后一列是次月实际收益，单月噪声很大，判断 S 是否有用必须依靠全市场、长样本的检验。',
+        f'Table 1 lists four representative stocks at the end of November 2024. Moutai and Baosteel have similar daily volatility ({N["ex_600519_vol"]} and {N["ex_600019_vol"]}) and similar low S ({N["ex_600519_s"]} and {N["ex_600019_s"]}). ZTE is more volatile ({N["ex_000063_vol"]}) and has the highest S ({N["ex_000063_s"]}): on its own bad days, {N["ex_000063_s"]} of other stocks are also in distress. The last column shows next-month returns; a single month is noisy, so whether S is useful needs a market-wide, long-sample test.'))
+    TAB(*T['example'], caption=L('贯穿全文的行业案例（2024 年 11 月末真实数据）', 'Sector examples used throughout the report (real data, end of November 2024)'), size=8.8)
     H(L('1.3  风险厌恶与风险—收益权衡', '1.3  Risk aversion and the risk–return trade-off'), 2)
-    P(L('风险厌恶的投资者在最缺钱的时刻——也就是其他资产也在下跌的时候——最不愿意再承受损失。因此，一只股票如果在“大家都跌”的日子里也跟着跌，投资者只有在获得更高预期收益作为补偿时才愿意持有它。这带来两种可能：若市场对共同下跌风险给予补偿，高 S 股票应有更高的平均收益，S 是一种被定价的风险；若没有补偿，理性的投资者应当降低高 S 股票的权重。无论哪种情况，S 都与投资决策有关。本文据此提出两个问题：',
-        'A risk-averse investor dislikes a loss most exactly when other assets are also falling. A stock that keeps falling on “everyone falls” days is therefore worth holding only if it offers a higher expected return. Two outcomes are possible. If the market compensates co-distress risk, high-S stocks should earn more and S is a priced risk. If it does not, a rational investor should underweight high-S stocks. Either way S matters for portfolio decisions. This leads to two questions:'))
-    BULLET(L('定价问题：高 S 股票是否获得更高的收益？传统风险因子能解释多少？（第三、四章）',
-              'Pricing: do high-S stocks earn higher returns, and how much of it do traditional factors explain? (Chapters 3 and 4)'))
-    BULLET(L('管理问题：在尽量保留长期收益的前提下，S 能否帮助减少组合的极端亏损？（第五、六章）',
-              'Management: can S help limit extreme portfolio losses while keeping long-run returns? (Chapters 5 and 6)'))
-    P(L('历史指标 S 只能统计已经发生的共同下跌。项目早期训练的 PairMask 模型尝试预测未来哪些行业会同时承压，作为第七章的前瞻性拓展。',
-        'The historical score S only counts co-distress that has already happened. The PairMask model trained earlier in the project tries to predict which sectors will fall under stress together; it serves as the forward-looking extension in Chapter 7.'))
+    P(L('风险厌恶的投资者在最缺钱的时刻——其他资产也在下跌时——最不愿再承受损失。因此，在“大家都跌”的日子里也跟着跌的股票，只有获得更高预期收益才值得持有。若市场对共同下跌风险给予补偿，高 S 股票应有更高平均收益；若没有，理性投资者应降低高 S 权重。无论哪种情况，S 都与投资决策有关。本文据此提出两个问题：',
+        'A risk-averse investor dislikes a loss most when other assets are falling too. A stock that keeps falling on such days is worth holding only if it offers a higher expected return. If the market compensates co-distress risk, high-S stocks should earn more; if not, a rational investor should underweight them. Either way S matters for portfolio decisions. Two questions follow:'))
+    BULLET(L('定价：高 S 股票是否获得更高收益，传统风险因子能解释多少？（第三、四章）', 'Pricing: do high-S stocks earn more, and how much do traditional factors explain? (Chapters 3–4)'))
+    BULLET(L('管理：在尽量保留长期收益的前提下，S 能否帮助减少极端亏损？（第五、六章）', 'Management: can S help limit extreme losses while keeping long-run returns? (Chapters 5–6)'))
+    P(L('历史指标 S 只能统计已经发生的共同下跌。PairMask 模型尝试预测未来哪些行业会同时承压，作为第七章的前瞻性拓展。',
+        'The historical score only counts co-distress that has already happened. PairMask forecasts which sectors may stress together and serves as the extension in Chapter 7.'))
 
-    # ---- chapter 2 -------------------------------------------------------------------------
+    # ---- chapter 2 --------------------------------------------------------------------------
     H(L('第二章  数据与核心指标', 'Chapter 2  Data and the core measure'), 1)
-    H(L('2.1  数据来源与样本', '2.1  Data and sample'), 2)
-    P(L(f'数据来自本地沪深 A 股日线行情档案，包括交易日、收盘价、成交量、复权因子和总市值。日收益用相邻两个交易日有效复权收盘价之比计算（收盘价为正且成交量大于零才视为有效）。股票池按代码前缀选取沪深普通 A 股（主板、中小板、创业板、科创板），并保留已停止交易的股票的历史记录。定价主样本的形成期为 2000 年 12 月至 2024 年 11 月，持有期为 2001 年 1 月至 2024 年 12 月共 {N["n_months"]} 个月；2025 年作为扩展单独报告。',
-        f'The data come from a local archive of daily Shanghai and Shenzhen A-share records: trading date, closing price, volume, adjustment factor and total market capitalization. A daily return is the ratio of adjusted closes on two consecutive trading sessions, and a price is valid only when it is positive and volume is above zero. The universe selects ordinary A shares on the main, SME, ChiNext and STAR boards by ticker prefix and keeps the records of stocks that later stopped trading. The pricing sample runs from formation months December 2000 to November 2024 and holding months January 2001 to December 2024, {N["n_months"]} months in total; calendar 2025 is reported separately as an extension.'))
+    P(L(f'数据来自本地沪深 A 股日线档案：交易日、收盘价、成交量、复权因子和总市值。日收益由相邻两个交易日有效复权收盘价之比计算（价格为正且成交量大于零）。股票池按代码前缀选取沪深普通 A 股，并保留已停止交易股票的历史记录。定价主样本的形成期为 2000 年 12 月至 2024 年 11 月，持有期为 2001 年 1 月至 2024 年 12 月共 {N["n_months"]} 个月；2025 年单独报告。',
+        f'The data are local daily A-share records: trading date, closing price, volume, adjustment factor and market capitalization. A daily return is the ratio of adjusted closes on two consecutive sessions, and a quote is valid only when the price is positive and volume above zero. The universe selects ordinary A shares by ticker prefix and keeps the records of stocks that stopped trading. The pricing sample runs from formation months December 2000–November 2024 to holding months January 2001–December 2024, {N["n_months"]} months; 2025 is reported separately.'))
     TAB([L('项目', 'Item'), L('设定', 'Setting')],
-        [[L('股票池', 'Universe'), L('沪深普通 A 股；252 日窗口内至少 200 个有效日收益且月末可交易；形成月总市值为正', 'Ordinary Shanghai and Shenzhen A shares; at least 200 valid daily returns in the 252-day window and tradable at month-end; positive market capitalization at formation')],
+        [[L('股票池', 'Universe'), L('沪深普通 A 股；252 日窗口内至少 200 个有效日收益且月末可交易；形成月总市值为正', 'Ordinary A shares; at least 200 valid daily returns in the 252-day window and tradable at month-end; positive capitalization at formation')],
          [L('时间范围', 'Sample'), L(f'形成期 2000-12 至 2024-11，持有期 2001-01 至 2024-12（{N["n_months"]} 个月）；2025 年单列', f'Formation 2000-12 to 2024-11, holding 2001-01 to 2024-12 ({N["n_months"]} months); 2025 separate')],
-         [L('规模', 'Size'), L(f'跨期去重 {N["n_stocks"]} 只股票，股票月 {N["n_stock_months"]} 个，每月 {N["month_min"]}–{N["month_max"]} 只', f'{N["n_stocks"]} distinct stocks, {N["n_stock_months"]} stock-months, {N["month_min"]}–{N["month_max"]} stocks per month')],
-         [L('定价因子', 'Pricing factors'), L('RF、市场、规模、价值由同一行情构建（六月规模 × 账面市值比代理的 2×3 排序）；外部 CH-3 因子来自 Liu、Stambaugh 和 Yuan（2019）的作者数据库', 'RF, market, size and value built from the same quotes (June size × book-to-market proxy 2×3 sorts); external CH-3 factors from the authors’ database of Liu, Stambaugh and Yuan (2019)')],
-         [L('观测频率', 'Frequency'), L('定价检验与风险预算用月度收益；组合风险指标用实际持仓的日度净值', 'Monthly returns for pricing and the risk budget; daily net value of actual holdings for portfolio risk statistics')]],
-        caption=L('表 2  样本与数据说明', 'Table 2  Sample and data'), size=8.5)
+         [L('规模', 'Size'), L(f'跨期去重 {N["n_stocks"]} 只股票，股票月 {N["n_stock_months"]} 个，每月 {N["month_min"]}–{N["month_max"]} 只', f'{N["n_stocks"]} distinct stocks, {N["n_stock_months"]} stock-months, {N["month_min"]}–{N["month_max"]} per month')],
+         [L('因子', 'Factors'), L('RF、市场、规模、价值由同一行情构建；外部 CH-3 来自 Liu、Stambaugh 和 Yuan（2019）数据库', 'RF, market, size and value from the same quotes; external CH-3 from the authors’ database of Liu, Stambaugh and Yuan (2019)')],
+         [L('频率', 'Frequency'), L('定价与预算用月度收益；组合风险指标用实际持仓的日度净值', 'Monthly returns for pricing and the budget; daily net value of actual holdings for portfolio risk')]],
+        caption=L('样本与数据说明', 'Sample and data'), size=8.2, widths=[.14, .86])
     H(L('2.2  共同下跌风险指标 S', '2.2  The co-distress score S'), 2)
-    P(L('每个月末，对每只合格股票：', 'At each month-end, for every eligible stock:'))
-    BULLET(L('取过去 252 个市场交易日的日收益，找出其中收益最低的 10% 的交易日，作为该股自己的“坏日”；',
-              'take daily returns over the past 252 market sessions and mark the worst 10% as the stock’s own “bad days”;'))
-    BULLET(L('在每个坏日，统计当时有有效收益的其他股票中，同样处于各自坏日的比例；',
-              'on each bad day, count the share of other stocks with valid returns that are also in one of their own bad days;'))
-    BULLET(L('对这些比例取平均，得到 S。S 越高，该股在下跌时越难得到其他股票的“分担”。',
-              'average these shares to obtain S. A higher S means less diversification from other stocks when this stock falls.'))
+    P(L('每个月末，对每只合格股票：取过去 252 个市场交易日的日收益，把其中最低的 10% 作为该股自己的坏日；在每个坏日，统计当时有有效收益的其他股票中同样处于各自坏日的比例；对这些比例取平均，得到 S。',
+        'At each month-end, for every eligible stock: take the past 252 daily returns and mark the worst 10% as its own bad days; on each bad day, count the share of other stocks with valid returns that are also in one of their own bad days; average these shares to obtain S.'))
     FORMULA('Sᵢ = (1 / |Dᵢ|) Σd∈Dᵢ [ Σⱼ≠ᵢ 1{d ∈ Dⱼ} / (N(d) − 1) ]')
-    P(L(f'其中 Dᵢ 为股票 i 在过去 252 日中的坏日集合，N(d) 为第 d 天有有效收益的股票数。同一窗口内的日收益标准差作为个股自身波动率。图 3 用 8 只股票、10 个交易日的假设数据演示计算：通信股有 3 个坏日，坏日中同伴同时承压的比例分别为 2/7、4/7 和 0/7，S = 28.6%。全样本 S 的均值为 {N["s_mean"]}、中位数 {N["s_median"]}，第 10 至 90 分位为 {N["s_p10"]} 至 {N["s_p90"]}。S 与自身波动率的横截面秩相关均值仅约 {N["corr_s_vol"]}，与市值的秩相关约 {N["corr_s_cap"]}：S 度量的主要是“与谁一起跌”，而不是“自身跌多少”，低 S 公司偏向大盘股。',
-        f'Here Dᵢ is the set of bad days of stock i over the past 252 sessions and N(d) is the number of stocks with valid returns on day d. The standard deviation of daily returns over the same window measures own volatility. Figure 3 illustrates the calculation with hypothetical data for eight stocks over ten sessions: the telecom stock has three bad days, and the shares of peers also in distress are 2/7, 4/7 and 0/7, so S = 28.6%. Over the full sample S averages {N["s_mean"]} with a median of {N["s_median"]} and a 10th–90th percentile range of {N["s_p10"]} to {N["s_p90"]}. The average cross-sectional rank correlation of S with own volatility is only about {N["corr_s_vol"]} and with market capitalization about {N["corr_s_cap"]}: S mainly measures who falls together with whom, not how much a stock falls, and low-S firms tend to be large.'))
-    FIG('signal_example', L('图 3  S 的计算示意（教学示意，假设数据）', 'Figure 3  Illustration of the score S (hypothetical data)'), 16)
+    P(L(f'其中 Dᵢ 为股票 i 的坏日集合，N(d) 为第 d 天有有效收益的股票数。图 2 是 8 只股票、10 个交易日的教学示意：通信股有 3 个坏日，坏日中同伴承压比例分别为 2/7、4/7、0/7，S = 28.6%。注意这 10 天只是为展示计算步骤而选取的子集，并不是把 10 天的 30% 定义为实际坏日；真实算法始终是 252 日窗口内最低 10% 收益阈值。全样本 S 均值 {N["s_mean"]}、中位数 {N["s_median"]}，第 10 至 90 分位 {N["s_p10"]} 至 {N["s_p90"]}；S 与自身波动率的横截面秩相关约 {N["corr_s_vol"]}，与市值约 {N["corr_s_cap"]}。',
+        f'Here Dᵢ is the set of bad days of stock i and N(d) the number of stocks with valid returns on day d. Figure 2 is a teaching illustration with eight stocks over ten sessions: telecom has three bad days, and the shares of peers in distress are 2/7, 4/7 and 0/7, so S = 28.6%. The ten days are a subset chosen to show the arithmetic; they are not a 30% definition of bad days. The real rule is always the worst 10% of returns in a 252-day window. Over the full sample S averages {N["s_mean"]} with median {N["s_median"]} and a 10th–90th range of {N["s_p10"]} to {N["s_p90"]}; its cross-sectional rank correlation is about {N["corr_s_vol"]} with own volatility and {N["corr_s_cap"]} with capitalization.'))
+    FIG('signal_example', L('S 的计算示意（教学示意，假设数据；10 天为展示用子集）', 'Illustration of the score S (hypothetical data; the ten days are a display subset)'), 14.8)
     H(L('2.3  三类排序的命名', '2.3  Names of the three sort families'), 2)
-    P(L('为避免混淆，全文严格区分三类组合：Q1–Q5 是全市场按 S 的单变量五分组（本文核心检验）；CD1–CD5 是先按自身波动率分五层、再在每层内按 S 分组，每层占五分之一资金的双重排序；LV-CD1–LV-CD5 是最低波动 20% 股票池内部的 S 五分组，用于可交易策略。',
-        'The report keeps three families strictly apart. Q1–Q5 is the whole-market univariate quintile sort on S and the core test. CD1–CD5 is the double sort that first splits stocks into five own-volatility bands and then by S inside each band, with one fifth of capital per band. LV-CD1–LV-CD5 are the S quintiles inside the lowest-volatility 20% of stocks, used for the tradable strategies.'))
+    P(L('全文严格区分：Q1–Q5 是全市场按 S 的单变量五分组（核心检验）；CD1–CD5 是先按自身波动率分五层、再在每层内按 S 分组、每层占五分之一资金的双重排序；LV-CD1–LV-CD5 是最低波动 20% 股票池内部的 S 五分组，用于可交易策略。',
+        'Three families are kept apart. Q1–Q5 is the whole-market univariate sort on S and the core test. CD1–CD5 is the double sort: five own-volatility bands first, then five S groups inside each band, one fifth of capital per band. LV-CD1–LV-CD5 are the S quintiles inside the lowest-volatility 20% of stocks, used by the tradable strategies.'))
 
-    # ---- chapter 3 -------------------------------------------------------------------------
+    # ---- chapter 3 --------------------------------------------------------------------------
     H(L('第三章  描述性统计', 'Chapter 3  Descriptive statistics'), 1)
-    P(L(f'表 3 报告排序指标、个股收益、组合收益与风险因子的分布，所有数值以百分数表示。前三行是股票月层面的观测（每只股票每个月一条记录），其余各行是月度观测（每个组合或因子每月一条收益）。个股月收益的均值（{N["firm_mean"]}）远高于中位数（{N["firm_median"]}），标准差达 {N["firm_sd"]}，说明 A 股个股收益右偏且波动很大；相比之下，五分组组合的波动率在 6.8%–9.3% 之间，分散化显著降低了波动。',
-        f'Table 3 reports the distributions of the sorting variable, stock returns, portfolio returns and risk factors; all values are in percent. The first three rows are stock-month observations (one record per stock per month); the remaining rows are monthly observations (one return per portfolio or factor per month). The mean firm monthly return ({N["firm_mean"]}) is far above its median ({N["firm_median"]}) with a standard deviation of {N["firm_sd"]}, so individual A-share returns are right-skewed and highly volatile. The quintile portfolios, by contrast, have monthly standard deviations of 6.8%–9.3%: diversification materially reduces volatility.'))
+    P(L(f'表 3 报告排序指标、个股收益、组合收益与风险因子的分布，全部以百分数表示。前三行是股票月观测（每只股票每月一条），其余是月度观测（每个组合或因子每月一条）。个股月收益均值 {N["firm_mean"]} 远高于中位数 {N["firm_median"]}，标准差 {N["firm_sd"]}，说明 A 股个股收益右偏且波动很大；五分组组合的月度标准差降到 6.8%–9.3%。',
+        f'Table 3 reports the distributions of the sorting variable, stock returns, portfolio returns and factors, all in percent. The first three rows are stock-month observations (one per stock per month); the rest are monthly observations (one per portfolio or factor). The mean firm return of {N["firm_mean"]} is far above its median of {N["firm_median"]} with a standard deviation of {N["firm_sd"]}, so individual returns are right-skewed and volatile; the monthly standard deviation of the quintile portfolios falls to 6.8%–9.3%.'))
     TAB(*T['t1'], widths=[.115, .275, .10, .085, .085, .085, .085, .085, .085],
-        caption=L('表 3  描述性统计（2001–2024，数值为百分数）', 'Table 3  Descriptive statistics (2001–2024, values in percent)'), size=8,
-        note=L('注：Q1–Q5 为全市场按 S 单变量排序的市值加权组合月收益；RF、MKT、SMB、HML 为月度收益，MKT、SMB、HML、CH_MKT、CH_SMB、VMG 为超额收益或因子收益；个股日波动率为 252 日窗口内日收益标准差。',
-               'Notes: Q1–Q5 are value-weighted monthly returns of the whole-market S sort; MKT, SMB, HML, CH_MKT, CH_SMB and VMG are excess or factor returns; own volatility is the standard deviation of daily returns over the 252-day window.'))
+        caption=L('描述性统计（2001–2024，数值为百分数）', 'Descriptive statistics (2001–2024, values in percent)'), size=7.8,
+        note=L('注：Q1–Q5 为全市场按 S 单变量排序的市值加权组合月收益；个股日波动率为 252 日窗口内日收益标准差。',
+               'Notes: Q1–Q5 are value-weighted monthly returns of the whole-market S sort; own volatility is the standard deviation of daily returns over the 252-day window.'))
 
-    # ---- chapter 4 -------------------------------------------------------------------------
+    # ---- chapter 4 --------------------------------------------------------------------------
     H(L('第四章  Fama 风格五分组资产定价检验', 'Chapter 4  Fama-style quintile asset-pricing tests'), 1)
-    H(L('4.1  排序流程', '4.1  Formation'), 2)
-    P(L('每个月重复以下步骤：（1）计算所有合格股票的 S；（2）按 S 从低到高排序；（3）等数量划分为 Q1 至 Q5 五组；（4）用形成月的信息确定名单和权重，主结果按形成月总市值加权，等权结果作为稳健性检验；（5）计算下一月的组合收益；（6）H−L = Q5 − Q1 为高减低组合的收益价差。图 4 展示了这一流程。',
-        'Every month: (1) compute S for all eligible stocks; (2) rank them from low to high; (3) split them into five equal-sized groups Q1–Q5; (4) fix names and weights using formation-month information, value weighted in the main test and equal weighted as robustness; (5) record next-month portfolio returns; (6) H−L = Q5 − Q1 is the high-minus-low return spread. Figure 4 shows the flow.'))
-    FIG('sort_flow', L('图 4  月度五分组流程', 'Figure 4  Monthly quintile formation'), 16)
-    H(L('4.2  五组原始月收益与 H−L', '4.2  Raw monthly returns and H−L'), 2)
-    P(L(f'表 4 与图 5 给出主结果。五组市值加权组合的平均月收益从 Q1 的 {N["q1"]} 单调上升到 Q5 的 {N["q5"]}，标准差也从 {N["q1_sd"]} 升到 {N["q5_sd"]}。H−L 的月均价差为 {N["hl"]}，Newey–West 六阶 HAC 调整后的 t 值为 {N["hl_t"]}。收益模式与“高共同下跌风险获得更高补偿”的解释一致，但价差的统计精度有限。',
-        f'Table 4 and Figure 5 present the main result. Mean monthly value-weighted returns rise monotonically from {N["q1"]} in Q1 to {N["q5"]} in Q5, and the standard deviation rises from {N["q1_sd"]} to {N["q5_sd"]}. The H−L spread averages {N["hl"]} a month with a Newey–West (six-lag HAC) t-statistic of {N["hl_t"]}. The pattern is consistent with compensation for higher co-distress risk, but the spread is estimated with limited precision.'))
-    TAB(*T['t2'], caption=L('表 4  五分组组合的平均月度原始收益（市值加权，2001–2024，%）',
-                            'Table 4  Mean monthly raw returns of quintile portfolios (value weighted, 2001–2024, %)'), size=9.5)
-    FIG('quintile_bars', L('图 5  Q1–Q5 与 H−L 的平均月收益', 'Figure 5  Mean monthly returns of Q1–Q5 and H−L'), 14.5)
-    H(L('4.3  CAPM、FF3 与 CH-3 异常收益', '4.3  CAPM, FF3 and CH-3 abnormal returns'), 2)
-    P(L('异常收益用多因子时间序列回归的截距衡量。多头组合以扣除无风险利率后的超额收益作为被解释变量，H−L 价差本身已是多头减空头、不再重复扣除无风险利率；标准误沿用六阶 Newey–West HAC。',
-        'Abnormal returns are the intercepts of factor time-series regressions. Long portfolios are regressed in excess of the risk-free rate; the H−L spread is already long minus short and does not subtract the risk-free rate again. Standard errors use six-lag Newey–West HAC correction.'))
+    P(L('每个月：计算所有合格股票的 S；按 S 从低到高排序；等数量分为 Q1–Q5；用形成月信息确定名单和权重（主结果市值加权，等权为稳健性）；计算下一月收益；H−L = Q5 − Q1。整个流程只使用形成月已知的信息。',
+        'Each month: compute S for all eligible stocks; rank from low to high; split into five equal groups Q1–Q5; fix names and weights with formation-month information (value weighted in the main test, equal weighted as robustness); record next-month returns; H−L = Q5 − Q1. Only information available at formation is used.'))
+    H(L('4.1  五组原始月收益与 H−L', '4.1  Raw monthly returns and H−L'), 2)
+    P(L(f'表 4 与图 3 给出主结果。市值加权组合的月均收益从 Q1 的 {N["q1"]} 单调升到 Q5 的 {N["q5"]}，H−L 为 {N["hl"]}，六阶 HAC 调整后的 t 值为 {N["hl_t"]}。方向与风险补偿一致，但统计精度有限。',
+        f'Table 4 and Figure 3 present the main result. Value-weighted monthly means rise from {N["q1"]} in Q1 to {N["q5"]} in Q5; H−L averages {N["hl"]} with a six-lag HAC t-statistic of {N["hl_t"]}. The direction fits risk compensation, with limited precision.'))
+    TAB(*T['t2'], caption=L('五分组组合的平均月度原始收益（市值加权，2001–2024，%）', 'Mean monthly raw returns of quintile portfolios (value weighted, 2001–2024, %)'), size=9.2)
+    FIG('quintile_bars_weights', L('Q1–Q5 平均月收益：市值加权（主结果）与等权（稳健性）', 'Mean monthly returns of Q1–Q5: value weighted (main) and equal weighted (robustness)'), 14.2)
+    H(L('4.2  CAPM、FF3 与 CH-3 异常收益', '4.2  CAPM, FF3 and CH-3 abnormal returns'), 2)
+    P(L('异常收益用多因子回归截距衡量。多头组合用超额收益回归，H−L 已是多空价差、不再重复扣除无风险利率；标准误为六阶 Newey–West HAC。',
+        'Abnormal returns are intercepts of factor regressions. Long portfolios are regressed in excess of the risk-free rate; H−L is already a long–short spread and does not subtract the risk-free rate again. Standard errors use six-lag Newey–West HAC.'))
     FORMULA('rₚ,ₜ − RFₜ = αₚ + βₘ MKTₜ + βₛ SMBₜ + βᵥ HMLₜ + εₚ,ₜ')
-    TAB(*T['t3'], caption=L('表 5  五分组组合的异常收益与 t 值（月度 %，市值加权，2001–2024）',
-                            'Table 5  Abnormal returns and t-statistics of quintile portfolios (monthly %, value weighted, 2001–2024)'), size=9.5)
-    P(L(f'CAPM 只调整市场风险，H−L 的 α 为 {N["hl_capm"]}（t = {N["hl_capm_t"]}）。加入规模与价值因子后，本地 FF3 的 α 变为 {N["hl_ff3"]}（t = {N["hl_ff3_t"]}）：价差被传统因子完全解释。改用针对中国市场的 CH-3 模型，α 为 {N["hl_ch3"]}（t = {N["hl_ch3_t"]}），在 5% 水平显著。等权排序的价差更大、更精确：H−L 为 {N["ew_hl_raw"]}（t = {N["ew_hl_raw_t"]}），FF3 α 为 {N["ew_hl_ff3"]}（t = {N["ew_hl_ff3_t"]}），CH-3 α 为 {N["ew_hl_ch3"]}（t = {N["ew_hl_ch3_t"]}）（附录 D）。',
-        f'Under the CAPM, which adjusts for market risk only, the H−L alpha is {N["hl_capm"]} (t = {N["hl_capm_t"]}). Adding size and value turns the local FF3 alpha into {N["hl_ff3"]} (t = {N["hl_ff3_t"]}): traditional factors fully explain the spread. Under the CH-3 model built for China, the alpha is {N["hl_ch3"]} (t = {N["hl_ch3_t"]}), significant at 5%. The equal-weighted spread is larger and more precise: H−L is {N["ew_hl_raw"]} (t = {N["ew_hl_raw_t"]}), with FF3 alpha {N["ew_hl_ff3"]} (t = {N["ew_hl_ff3_t"]}) and CH-3 alpha {N["ew_hl_ch3"]} (t = {N["ew_hl_ch3_t"]}); see Appendix D.'))
-    FIG('alpha_forest', L('图 6  H−L 的原始价差与三种模型下的 α（95% HAC 区间）', 'Figure 6  Raw H−L spread and alphas under three models (95% HAC intervals)'), 15.5)
-    H(L('4.4  传统风险因子能解释多少收益差', '4.4  How much of the spread do traditional factors explain?'), 2)
-    P(L(f'原因在于各组的构成（图 7、图 8）。Q1 平均持有全市场 {N["q1_cap"]} 的市值，Q5 只有 {N["q5_cap"]}：S 低的股票多是大盘蓝筹（银行、公用事业、消费龙头），S 高的股票偏向中小市值。因此 H−L 本质上带有“多小盘、空大盘”的暴露。FF3 分解显示，H−L = α + β×因子均值，规模因子每月贡献 {N["d_size"]}，市场贡献 {N["d_mkt"]}，价值贡献 {N["d_value"]}，三者之和已超过原始价差 {N["hl"]}，α 只能是负的。CH-3 的规模因子在构造时剔除了市值最小的 30% 股票，对这部分的补偿不同，于是留下正的 α。',
-        f'The reason lies in what each group holds (Figures 7 and 8). Q1 contains {N["q1_cap"]} of total market capitalization on average, Q5 only {N["q5_cap"]}: low-S stocks are mostly large blue chips (banks, utilities, consumer leaders), while high-S stocks are smaller. H−L therefore carries a long-small, short-large exposure. Under FF3, H−L = alpha + beta × factor mean; size contributes {N["d_size"]} a month, the market {N["d_mkt"]} and value {N["d_value"]}. Their sum exceeds the raw spread of {N["hl"]}, so the alpha must be negative. The CH-3 size factor excludes the smallest 30% of stocks when it is built, prices this exposure differently and leaves a positive alpha.'))
-    FIG('waterfall', L('图 7  H−L 价差的因子分解（FF3）', 'Figure 7  Factor decomposition of the H−L spread (FF3)'), 15.8)
-    FIG('quintile_traits', L('图 8  各组构成与市场下跌时的表现', 'Figure 8  Group composition and performance when the market falls'), 15.8)
-    P(L(f'共同下跌的风险特征也直接体现在损失上。以市场因子最差的 10% 月份（共 {N["stress_n"]} 个月）为共同压力期，Q1 平均下跌 {N["q1_stress"]}，Q5 下跌 {N["q5_stress"]}；其余月份两者分别为 {N["q1_other"]} 与 {N["q5_other"]}。高 S 股票在市场下跌时确实亏得更多，平时的收益也更高。',
-        f'The risk shows up directly in losses. In the worst tenth of market months ({N["stress_n"]} months), Q1 loses {N["q1_stress"]} on average and Q5 {N["q5_stress"]}; in other months they earn {N["q1_other"]} and {N["q5_other"]}. High-S stocks do lose more when the market falls, and they earn more the rest of the time.'))
-    H(L('4.5  控制自身波动率：双重排序与规模匹配', '4.5  Controlling own volatility: double sort and size matching'), 2)
-    P(L(f'为排除“高 S 只是高波动”的解释，保留此前的 5×5 双重排序：先按自身波动率分五层，再在每层内按 S 分五组。表 6 与图 9 显示，五个波动层内 CD5 − CD1 均为正（0.18%–0.58%），但只有第 {N["cd_sig_bands"]} 层在 10% 水平显著。汇总后的 CD 价差为 {N["cd_hl_raw"]}（t = {N["cd_hl_raw_t"]}），FF3 α {N["cd_hl_ff3"]}，CH-3 α {N["cd_hl_ch3"]}（t = {N["cd_hl_ch3_t"]}），规模载荷 {N["cd_size_load"]}。进一步在每个波动层内按市值分三档、再按 S 分组，规模匹配后的价差为 {N["cd_match_raw"]}（t = {N["cd_match_raw_t"]}），FF3 α 为 {N["cd_match_ff3"]}（t = {N["cd_match_ff3_t"]}）：控制规模后仍有正的补偿，但精度下降。',
-        f'To rule out that high S simply means high volatility, the report keeps the earlier 5×5 double sort: five own-volatility bands first, then five S groups within each band. Table 6 and Figure 9 show that CD5 − CD1 is positive in all five bands (0.18%–0.58%), though only bands {N["cd_sig_bands"]} are significant at 10%. The pooled CD spread is {N["cd_hl_raw"]} (t = {N["cd_hl_raw_t"]}) with FF3 alpha {N["cd_hl_ff3"]} and CH-3 alpha {N["cd_hl_ch3"]} (t = {N["cd_hl_ch3_t"]}); the size loading is {N["cd_size_load"]}. Splitting each band into three size groups before sorting by S gives a size-matched spread of {N["cd_match_raw"]} (t = {N["cd_match_raw_t"]}) with FF3 alpha {N["cd_match_ff3"]} (t = {N["cd_match_ff3_t"]}). A positive compensation survives, with less precision.'))
-    TAB(*T['t4b'], caption=L('表 6  5×5 双重排序：各单元格平均月收益（%，市值加权）', 'Table 6  5×5 double sort: mean monthly return of each cell (%, value weighted)'), size=9)
-    FIG('grid', L('图 9  双重排序热力图', 'Figure 9  Heat map of the double sort'), 12.5)
-    TAB(*T['t4'], caption=L('表 7  双重排序汇总组合 CD1–CD5 的原始收益与异常收益（月度 %）', 'Table 7  Pooled double-sort portfolios CD1–CD5: raw and abnormal returns (monthly %)'), size=9)
-    H(L('4.6  经济学解读与边界', '4.6  Interpretation and limits'), 2)
-    P(L('五分组结果具有清晰的经济学逻辑：S 度量的是“下跌时缺少同伴分担”的风险，风险厌恶的投资者要求补偿，因此高 S 股票平均收益更高，在市场最差的月份也亏得更多；控制自身波动率和规模后方向不变。但需要明确三点边界。第一，市值加权价差的 t 值约 1.4，不足以在统计上确认一个独立的溢价。第二，异常收益对定价基准敏感：是否“异常”取决于规模因子如何构造，这是资产定价的联合假设问题。第三，H−L 是理论上的收益价差，相当于一个自定义的多空因子收益序列；A 股融券卖空受限，它不是普通账户可以无条件执行的真实多空策略。',
-        'The quintile results follow a clear economic logic. S measures the risk of falling without peers sharing the loss; risk-averse investors demand compensation, so high-S stocks earn more on average and lose more in the worst market months, and the direction survives controls for own volatility and size. Three limits matter. First, with a t-statistic near 1.4, the value-weighted spread is not strong enough to establish an independent premium. Second, abnormal returns are sensitive to the benchmark: whether they are “abnormal” depends on how the size factor is built, a joint-hypothesis problem in asset pricing. Third, H−L is a theoretical return spread, equivalent to the return series of a custom long–short factor; short selling is restricted for A shares, so it is not a strategy an ordinary account can execute unconditionally.'))
+    TAB(*T['t3'], caption=L('五分组组合的异常收益与 t 值（月度 %，市值加权）', 'Abnormal returns and t-statistics of quintile portfolios (monthly %, value weighted)'), size=9.2)
+    P(L(f'CAPM 下 H−L 的 α 为 {N["hl_capm"]}（t = {N["hl_capm_t"]}）；本地 FF3 下 α 为 {N["hl_ff3"]}（t = {N["hl_ff3_t"]}），价差被传统因子完全解释；CH-3 下 α 为 {N["hl_ch3"]}（t = {N["hl_ch3_t"]}），5% 水平显著。',
+        f'Under the CAPM the H−L alpha is {N["hl_capm"]} (t = {N["hl_capm_t"]}); under local FF3 it is {N["hl_ff3"]} (t = {N["hl_ff3_t"]}), so traditional factors fully explain the spread; under CH-3 it is {N["hl_ch3"]} (t = {N["hl_ch3_t"]}), significant at 5%.'))
+    FIG('alpha_forest', L('H−L 的原始价差与三种模型下的 α（95% HAC 区间）', 'Raw H−L spread and alphas under three models (95% HAC intervals)'), 14.8)
+    H(L('4.3  加权方式：等权结果与规模的关系', '4.3  Weighting: equal-weighted results and the link to size'), 2)
+    P(L(f'把等权结果与市值加权并列，可以看清价差来自哪里（表 6）。等权 H−L 为 {N["ew_hl_raw"]}（t = {N["ew_hl_raw_t"]}），FF3 α 为 {N["ew_hl_ff3"]}（t = {N["ew_hl_ff3_t"]}），CH-3 α 为 {N["ew_hl_ch3"]}（t = {N["ew_hl_ch3_t"]}）。等权更显著，不是因为等权“更正确”，而是因为它给每只股票相同权重，把数量众多的小盘股放大：高 S 股票偏向小市值，Q1 平均占全市场 {N["q1_cap"]} 的市值，Q5 只占 {N["q5_cap"]}，所以等权组合天然承载更多小盘暴露。市值加权仍是主结果——它对应“按市场可投资金额持有”的组合，也是 Q5−Q1 价差更保守的估计；等权只作为稳健性检验，不因更显著而取代主结果。',
+        f'Placing equal-weighted results beside value-weighted ones shows where the spread comes from (Table 6). The equal-weighted H−L is {N["ew_hl_raw"]} (t = {N["ew_hl_raw_t"]}), with FF3 alpha {N["ew_hl_ff3"]} (t = {N["ew_hl_ff3_t"]}) and CH-3 alpha {N["ew_hl_ch3"]} (t = {N["ew_hl_ch3_t"]}). Equal weighting is more significant not because it is “more correct”, but because it gives every stock the same weight and amplifies the many small firms: high-S stocks are smaller, Q1 holds {N["q1_cap"]} of total capitalization against {N["q5_cap"]} in Q5, so the equal-weighted portfolio carries more small-cap exposure. Value weighting remains the main result—it corresponds to holding the market by investable amount and is the more conservative estimate of the Q5−Q1 spread. Equal weighting is robustness only and does not replace the main result because it is more significant.'))
+    TAB(*T['t2b'], caption=L('等权五分组的平均月度原始收益（稳健性，%）', 'Mean monthly raw returns, equal-weighted quintiles (robustness, %)'), size=9)
+    H(L('4.4  控制自身波动率：双重排序', '4.4  Controlling own volatility: the double sort'), 2)
+    P(L(f'为排除“高 S 只是高波动”，先按自身波动率分五层，再在每层内按 S 分五组。表 7 与图 5 显示，五个波动层内 CD5 − CD1 均为正（{N["cd_low"]}–{N["cd_high"]}），只有第 {N["cd_sig_bands"]} 层在 10% 水平显著。汇总后的 CD 价差为 {N["cd_hl_raw"]}（t = {N["cd_hl_raw_t"]}），FF3 α {N["cd_hl_ff3"]}，CH-3 α {N["cd_hl_ch3"]}（t = {N["cd_hl_ch3_t"]}），规模载荷 {N["cd_size_load"]}；按市值三档匹配后价差 {N["cd_match_raw"]}（t = {N["cd_match_raw_t"]}），FF3 α {N["cd_match_ff3"]}（t = {N["cd_match_ff3_t"]}）。控制规模后仍有正补偿，但精度下降。',
+        f'To rule out that high S is just high volatility, stocks are split into five own-volatility bands and then into five S groups inside each band. Table 7 and Figure 5 show CD5 − CD1 positive in all five bands ({N["cd_low"]}–{N["cd_high"]}), though only band {N["cd_sig_bands"]} is significant at 10%. The pooled CD spread is {N["cd_hl_raw"]} (t = {N["cd_hl_raw_t"]}) with FF3 alpha {N["cd_hl_ff3"]} and CH-3 alpha {N["cd_hl_ch3"]} (t = {N["cd_hl_ch3_t"]}); the size loading is {N["cd_size_load"]}. Matching on three size groups gives a spread of {N["cd_match_raw"]} (t = {N["cd_match_raw_t"]}) with FF3 alpha {N["cd_match_ff3"]} (t = {N["cd_match_ff3_t"]}). A positive compensation survives, with less precision.'))
+    TAB(*T['t4b'], caption=L('5×5 双重排序：各单元格平均月收益（%，市值加权）', '5×5 double sort: mean monthly return of each cell (%, value weighted)'), size=8.8)
+    FIG('grid', L('双重排序热力图', 'Heat map of the double sort'), 11.4)
+    TAB(*T['t4'], caption=L('双重排序汇总组合 CD1–CD5 的原始与异常收益（月度 %）', 'Pooled double-sort portfolios CD1–CD5: raw and abnormal returns (monthly %)'), size=8.8)
+    H(L('4.5  经济学解读与边界', '4.5  Interpretation and limits'), 2)
+    P(L('五分组结果有清晰的经济逻辑：S 度量“下跌时缺少同伴分担”的风险，风险厌恶的投资者要求补偿，因此高 S 股票平均收益更高、在市场最差月份也亏得更多，控制波动率和规模后方向不变。三点边界必须写明。第一，市值加权价差的 t 值约 1.4，不足以确认独立溢价。第二，异常收益对定价基准敏感，这是资产定价的联合假设问题。第三，H−L 是理论上的多空因子收益序列，相当于一个自定义多空因子的收益，A 股融券受限，它不是普通账户可无条件执行的真实多空策略，也不能直接当作风险管理产品。',
+        'The quintile results follow a clear economic logic: S measures the risk of falling without peers, risk-averse investors demand compensation, so high-S stocks earn more and lose more in the worst market months, and the direction survives controls for volatility and size. Three limits matter. First, with a t-statistic near 1.4 the value-weighted spread does not establish an independent premium. Second, abnormal returns depend on the benchmark, a joint-hypothesis problem. Third, H−L is a theoretical long–short factor return series; short selling is restricted in A shares, so it is not a strategy an ordinary account can execute unconditionally, nor is it a risk-management product.'))
 
-    # ---- chapter 5 -------------------------------------------------------------------------
+    # ---- chapter 5 --------------------------------------------------------------------------
     H(L('第五章  风险管理交易策略', 'Chapter 5  Risk-management trading strategies'), 1)
-    H(L('5.1  目标与时间安排', '5.1  Objective and timeline'), 2)
-    P(L('资产定价检验回答“高 S 是否有补偿”，但没有回答“投资者应当怎么做”。本章把 S 用于一个可在 A 股执行的每月调仓多头组合，目标是在尽可能保留长期收益的同时减少极端亏损。图 10 是所有策略共用的月度流程：信号月末计算 S、波动率和市值；一个月后才在入场月最后一个交易日收盘成交；持有月逐日估值，现金按无风险利率计息。',
-        'The pricing test asks whether high S is compensated; it does not say what an investor should do. This chapter applies S to a long-only, monthly-rebalanced portfolio that can be traded in the A-share market, aiming to keep long-run returns while limiting extreme losses. Figure 10 shows the shared monthly timeline: S, volatility and capitalization are measured at the signal month-end; trading happens one month later at the closing prices of the entry month’s last session; wealth is valued daily through the holding month and cash earns the risk-free rate.'))
-    FIG('timeline', L('图 10  信号月、入场月与持有月', 'Figure 10  Signal month, entry month and holding month'), 16)
-    H(L('5.2  策略定义', '5.2  Strategy definitions'), 2)
-    P(L('所有策略都在“自身波动率最低的 20% 股票”这一低波动股票池内构建，权重基础为市值平方根 bᵢ ∝ √市值ᵢ。',
-        'All strategies are built inside the low-volatility pool, the 20% of stocks with the lowest own volatility, and start from square-root capitalization weights bᵢ ∝ √capᵢ.'))
+    P(L('本章把 S 用于可在 A 股执行的每月调仓多头组合，目标是在尽量保留长期收益的同时减少极端亏损。所有策略共用一条时间轴：信号月末计算 S、波动率和市值；一个月后在入场月最后一个交易日收盘成交；持有月逐日估值，现金按无风险利率计息。',
+        'This chapter applies S to a long-only, monthly-rebalanced portfolio that can be traded in A shares, aiming to keep long-run returns while limiting extreme losses. Every strategy shares one timeline: S, volatility and capitalization at the signal month-end; trading one month later at the entry month’s last close; daily valuation through the holding month, with cash earning the risk-free rate.'))
+    FIG('timeline', L('信号月、入场月与持有月；风险预算用截至信号月的 12 个月收益估计波动率', 'Signal, entry and holding months; the budget uses the twelve monthly returns ending at the signal month'), 15.0)
+    P(L('所有股票池都从“自身波动率最低的 20%”中构建，基础权重为市值平方根 bᵢ ∝ √市值ᵢ。A 持有整个低波动池；B 在池内按 S 分五组只持中间三组；C 保留整池，把权重乘上 [1 + θ(1 − 2uᵢ)]，uᵢ 为 S 的池内百分位，θ = 0.25 或 0.50；风险预算把股票仓位设为 min(1, 15% ÷ 事前年化波动率)，其余持有现金，不加杠杆。',
+        'Every pool is built inside the lowest-volatility 20% of stocks, starting from square-root capitalization weights bᵢ ∝ √capᵢ. A holds the whole pool. B splits it into five S groups and holds the middle three. C keeps the whole pool and multiplies weights by [1 + θ(1 − 2uᵢ)], where uᵢ is the S percentile rank and θ is 0.25 or 0.50. The risk budget sets equity to min(1, 15% ÷ ex-ante annual volatility) and holds the rest in cash, with no leverage.'))
     TAB([L('策略', 'Strategy'), L('规则', 'Rule')],
-        [[L('A 传统低波动（基准）', 'A Traditional low-volatility (benchmark)'), L('持有整个低波动股票池，权重 bᵢ', 'Hold the whole low-volatility pool with weights bᵢ')],
-         [L('B 原增强：中间三组', 'B Original enhanced: middle three'), L('在低波动池内按 S 分五组，只持有中间三组（LV-CD2、3、4）', 'Split the pool into five S groups and hold only the middle three (LV-CD2, 3 and 4)')],
-         [L('C S 风险倾斜', 'C S tilt'), L('保留完整股票池，wᵢ ∝ bᵢ × [1 + θ(1 − 2uᵢ)]，uᵢ 为 S 在池内的百分位；θ = 0 时退化为 A', 'Keep the whole pool with wᵢ ∝ bᵢ × [1 + θ(1 − 2uᵢ)], where uᵢ is the S percentile rank; θ = 0 reduces to A')],
-         [L('风险预算', 'Risk budget'), L('股票仓位 = min(1, 15% ÷ 事前年化波动率)，其余持有现金；波动率用截至信号月的 12 个月收益估计', 'Equity share = min(1, 15% ÷ ex-ante annual volatility), remainder in cash; volatility is estimated from the twelve monthly returns ending at the signal month')],
-         [L('恒定仓位对照', 'Constant-share control'), L('股票仓位固定为对应风险预算策略在 2001–2012 年的平均仓位', 'Equity share fixed at the 2001–2012 average of the matching budget strategy')]],
-        caption=L('表 8  策略规则', 'Table 8  Strategy rules'), size=8.5)
-    P(L('倾斜规则的经济含义：θ 越大，低 S 股票权重越高、高 S 股票权重越低，但不删除任何股票，θ = 0.25 或 0.50 时单只股票的权重乘数在 0.75–1.25 或 0.50–1.50 之间。这样既降低共同下跌暴露，又不完全放弃高 S 股票可能的收益补偿。',
-        'The tilt lowers exposure to high-S stocks without removing any stock: at θ = 0.25 or 0.50 the weight multiplier ranges from 0.75–1.25 or 0.50–1.50. It reduces co-distress exposure while keeping some of the compensation that high-S stocks may offer.'))
-    H(L('5.3  执行规则', '5.3  Execution'), 2)
-    BULLET(L('权重：市值平方根加权；入场月最后一个交易日无有效报价的股票不买入，资金留在现金。',
-              'Weights: square-root capitalization; a stock without a valid quote at the entry close is not bought and its allocation stays in cash.'))
-    BULLET(L('成本：每单位成交金额（买和卖分别计）10 bp，0 bp 与 20 bp 作为敏感性；成交额按目标权重与上月末漂移后权重之差的绝对值加总。',
-              'Costs: 10 bp per unit traded on buys and on sells, with 0 bp and 20 bp as sensitivity; traded value is the sum of absolute differences between target weights and last month’s drifted weights.'))
-    BULLET(L('现金与缺失：现金按月度无风险利率逐日计息；整个持有月都没有有效报价的持仓按无风险利率估值，与月度定价检验的处理一致（平均占比不足 0.1%）。',
-              'Cash and missing quotes: cash accrues the monthly risk-free rate daily; a holding with no valid quote in the whole month is valued at the risk-free rate, consistent with the monthly pricing study (under 0.1% of the portfolio on average).'))
-    BULLET(L('无前视：风险预算只使用信号月及之前的收益；不使用杠杆；不用当月尚未实现的收益决定当月仓位。',
-              'No look-ahead: the budget uses returns up to the signal month only; no leverage; the position of a month never depends on that month’s unrealized return.'))
-    H(L('5.4  规则确定程序', '5.4  How the rules were fixed'), 2)
-    P(L(f'倾斜强度只测试事先规定的 θ = 0、0.25、0.50，按 2001–2012 研究期的 Calmar 比率（净年化收益 ÷ 最大回撤）确定主规则：A、C0.25、C0.50 的 Calmar 分别为 {N["cal_lowvol"]}、{N["cal_tilt25"]}、{N["cal_tilt50"]}，研究期内倾斜没有优于基准，因此主规则保持 θ = 0，倾斜结果作为对照如实报告。最终策略的筛选参考三项事先给出的经济目标：相对满仓传统低波动基准保留 90% 以上的正年化收益、最大回撤至少减少 3 个百分点、ES 或下行波动率相对改善至少 5%。这些目标不是必须达到的结果，也不在看到结果后调整。2013–2024 年为固定规则后的分期检验；由于这些时期此前都参与过项目分析，本文不把它们当作完全独立的确认性样本。',
-        f'Only the pre-specified tilts θ = 0, 0.25 and 0.50 are tested. The main rule is set by the Calmar ratio (net CAGR divided by maximum drawdown) in the 2001–2012 research period: A, C0.25 and C0.50 score {N["cal_lowvol"]}, {N["cal_tilt25"]} and {N["cal_tilt50"]}, so the tilt does not beat the benchmark in the research period, the main rule stays at θ = 0 and the tilt results are reported as a control. The final strategy is screened against three pre-stated economic targets relative to the fully invested low-volatility benchmark: keep at least 90% of the positive annual return, cut the maximum drawdown by at least 3 percentage points, and improve ES or downside volatility by at least 5%. These are reference targets, not required outcomes, and they are not changed after seeing results. The 2013–2024 period is a fixed-rule check. All these periods had been examined earlier in the project, so none is treated as a fully independent confirmation sample.'))
+        [[L('A 传统低波动', 'A Traditional low-volatility'), L('整个低波动池，权重 bᵢ', 'Whole pool with weights bᵢ')],
+         [L('B 中间三组', 'B Middle three'), L('池内按 S 分五组，只持中间三组（LV-CD2、3、4）', 'Middle three of five S groups in the pool')],
+         [L('C S 风险倾斜', 'C S tilt'), L('整池权重 bᵢ × [1 + θ(1 − 2uᵢ)]，θ = 0.25 / 0.50', 'Whole pool, weights bᵢ × [1 + θ(1 − 2uᵢ)], θ = 0.25 / 0.50')],
+         [L('15% 风险预算', '15% risk budget'), L('仓位 = min(1, 15% ÷ 事前年化波动率)，其余现金', 'Equity = min(1, 15% ÷ ex-ante volatility), rest in cash')],
+         [L('统一仓位路径', 'Unified position path'), L('把 A 的逐月预算仓位固定，应用到 A、B、C0.25、C0.50', 'A’s monthly budget applied to A, B, C0.25 and C0.50')],
+         [L('恒定 75% 对照', 'Constant 75% control'), L('所有股票池统一 75% 目标仓位（预先指定的教学基准）', 'One 75% target for every pool (pre-specified teaching benchmark)')]],
+        caption=L('策略规则', 'Strategy rules'), size=8.2)
+    H(L('5.2  一个通俗例子：100 万元如何分配', '5.2  A simple example: allocating one million yuan'), 2)
+    P(L(f'假设 100 万元资金、采用最终候选“中间三组 + 15% 预算”。信号月末估计的事前年化波动率若为 20%，目标股票仓位是 15% ÷ 20% = 75%，即 75 万元买股票、25 万元留现金；若估计波动率为 19%，仓位为 79%，即 79 万元股票、21 万元现金。实际全期平均目标仓位为 {N["uni_target"]}，平均实际仓位 {N["uni_realized"]}，差额 {N["uni_short"]} 是因为入场日无有效报价的股票不买入、资金留在现金。按 B 平均约 221 只股票计算，每只股票平均约 0.34 万元。恒定对照则无论波动率高低都保持 75 万元股票、25 万元现金。',
+        f'Take one million yuan and the final candidate, middle three plus a 15% budget. If the ex-ante annual volatility at the signal month is 20%, target equity is 15% ÷ 20% = 75%, so 750,000 yuan in stocks and 250,000 in cash; at 19% it is 79%, or 790,000 in stocks and 210,000 in cash. Over the full sample the average target is {N["uni_target"]} and the average realized equity {N["uni_realized"]}; the {N["uni_short"]} gap comes from stocks without a valid quote on the entry day, whose allocation stays in cash. With about 221 names in B, the average position is roughly 3,400 yuan. The constant control holds 750,000 in stocks and 250,000 in cash regardless of volatility.'))
+    TAB([L('事前年化波动率估计', 'Estimated annual volatility'), L('目标股票仓位', 'Target equity'), L('股票（万元）', 'Stocks (10k CNY)'), L('现金（万元）', 'Cash (10k CNY)')],
+        [['15%', '100%', '100.0', '0.0'], ['19%', '79%', '79.0', '21.0'], ['20%', '75%', '75.0', '25.0'], ['25%', '60%', '60.0', '40.0']],
+        caption=L('100 万元资金在不同事前波动率下的配置（15% 预算）', 'Allocating one million yuan under different ex-ante volatilities (15% budget)'), size=8.6,
+        widths=[.30, .22, .24, .24])
+    H(L('5.3  执行规则与规则确定程序', '5.3  Execution and how the rules were fixed'), 2)
+    BULLET(L('权重：市值平方根；入场日无有效报价不买入，资金留现金；现金按无风险利率逐日计息。', 'Weights: square-root capitalization; no purchase without a valid entry quote, with the allocation left in cash; cash accrues the risk-free rate daily.'))
+    BULLET(L('成本：每单位成交金额 10 bp（买卖分别计），0 与 20 bp 为敏感性；换手率为单边成交额占组合的比例（双边成交额的一半）。', 'Costs: 10 bp per unit traded on buys and sells, with 0 and 20 bp as sensitivity; turnover is one-sided traded value as a share of the portfolio (half of two-sided value).'))
+    BULLET(L('无前视：预算只使用信号月及之前的收益；不使用杠杆；不用当月未实现收益决定当月仓位。', 'No look-ahead: the budget uses returns up to the signal month only; no leverage; the current month’s unrealized return never sets the current position.'))
+    P(L(f'倾斜强度只测试事先规定的 θ = 0、0.25、0.50，按 2001–2012 研究期的 Calmar 比率确定主规则：A、C0.25、C0.50 的 Calmar 分别为 {N["cal_lowvol"]}、{N["cal_tilt25"]}、{N["cal_tilt50"]}，倾斜没有优于基准，因此主规则保持 θ = 0，倾斜作为对照如实报告。最终候选策略按三项事先给出的参考目标筛选：保留满仓传统低波动 90% 以上的正年化收益、最大回撤至少减少 3 个百分点、ES 或下行波动率相对改善至少 5%。这些是参考目标，不是看到结果后调整的门槛，也不构成独立样本外验证。',
+        f'Only the pre-specified tilts θ = 0, 0.25 and 0.50 are tested. The main rule is set by the Calmar ratio in the 2001–2012 research period: A, C0.25 and C0.50 score {N["cal_lowvol"]}, {N["cal_tilt25"]} and {N["cal_tilt50"]}, so the tilt does not beat the benchmark and the main rule stays at θ = 0, with the tilts reported as controls. The final candidate is screened against three pre-stated reference targets: keep at least 90% of the fully invested low-volatility return, cut the maximum drawdown by at least 3 percentage points, and improve ES or downside deviation by at least 5%. These are reference targets, not thresholds changed after seeing results, and they are not an independent out-of-sample validation.'))
 
-    # ---- chapter 6 -------------------------------------------------------------------------
+    H(L('5.4  执行假设与数据限制', '5.4  Execution assumptions and data limits'), 2)
+    BULLET(L('日度净值一致性：把每日净收益复合回月度，与月度记录的最大绝对差为 1e-10 量级（全部策略与全部成本档），说明日度估值没有引入额外收益。', 'Daily consistency: compounding daily net returns back to monthly matches the monthly records to about 1e-10 for every strategy and cost level, so daily valuation adds no extra return.'))
+    BULLET(L('停牌与缺失报价：持有月内某日无有效报价时按最近一次观察价结转；整个持有月都无报价的持仓按无风险利率估值，平均权重不足 0.1%、单月最大约 0.8%，因此不会系统性低估风险。', 'Suspensions and missing quotes: a session without a valid quote carries the last observed price; a holding with no quote for the whole month is valued at the risk-free rate, under 0.1% of the portfolio on average and at most about 0.8% in a month, so risk is not systematically understated.'))
+    BULLET(L('卖出与涨跌停：未模拟跌停或停牌导致的卖不出，卖出按目标权重即时成交，这是理想化处理；因此本文结果为成本调整后的模拟策略，不宣称逐笔真实可执行。', 'Sales and price limits: unsellable positions at limit-down or during suspensions are not modelled and sales execute at target weights, an idealization; the results are therefore cost-adjusted simulations, not tick-by-tick executable records.'))
+    BULLET(L('费用与换手：费用在入场月首个交易日按成交额扣除，随后按扣费后资本计收益；换手率为单边成交额（双边成交额的一半），与表中口径一致。', 'Fees and turnover: fees are charged on the first session of each holding month and returns then accrue on post-cost capital; turnover is one-sided traded value (half of two-sided), consistent with the tables.'))
+    BULLET(L('目标波动率不是实现波动率：15% 是预算的目标，B + 预算实现的年化波动为 16.62%，因为事前估计使用 12 个月月度收益、噪声较大，且股票仓位不能每日调整。', 'The target is not realized volatility: 15% is the budget target, while B + budget realizes 16.62% because the ex-ante estimate uses twelve monthly returns and the position is adjusted only monthly.'))
+
+    # ---- chapter 6 --------------------------------------------------------------------------
     H(L('第六章  投资组合绩效', 'Chapter 6  Portfolio performance'), 1)
-    H(L('6.1  全期绩效总表', '6.1  Full-period performance'), 2)
-    P(L('表 9 是本课程项目最重要的结果表。所有策略使用相同的日度估值规则：由实际持仓的日收益计算净值，再由日收益计算年化波动率、下行波动率（目标收益率为 0）、日度 ES95%（最差 5% 交易日的平均收益）、最大回撤（日度净值相对此前高点）以及 Sharpe、Sortino 和 Calmar 比率；年化按样本实际年均约 243 个交易日折算。',
-        'Table 9 is the project’s central results table. Every strategy is valued the same way: daily net returns of actual holdings build the wealth path, from which the report calculates annualized volatility, downside deviation (target return zero), daily ES95% (mean return of the worst 5% of days), maximum drawdown (daily net value from its running peak) and the Sharpe, Sortino and Calmar ratios. Returns are annualized with the sample’s own average of about 243 sessions a year.'))
-    header, rows = T['t5']
-    rows = [[SHORT[(s, r)][0 if zh else 1], *row[1:]] for (s, r), row in zip([(s, r) for s, r, *_ in STRATEGIES], rows)]
-    TAB(header, rows, widths=[.215, .075, .075, .075, .078, .075, .072, .072, .072, .072, .078],
-        caption=L('表 9  金融绩效总表（2001 年 2 月–2024 年 12 月，净收益，10 bp 成本；日度指标）',
-                   'Table 9  Financial performance (February 2001 – December 2024, net of 10 bp; daily statistics)'), size=7.4,
-        note=L('注：策略回测从 2001 年 2 月开始持有，共 287 个月；市场为全部 A 股市值加权的毛收益参考；换手率为月度单边成交额占组合的比例；“恒定仓位”的固定比例为风险预算策略 2001–2012 年的平均仓位。',
-               'Notes: funded holding starts in February 2001 (287 months); the market is the gross capitalization-weighted return of all A shares; turnover is one-sided monthly traded value as a share of the portfolio; the constant share equals the matching budget strategy’s 2001–2012 average.'))
-    P(L(f'三点观察。第一，满仓状态下，B 把净年化从 {N["a_cagr"]} 提高到 {N["b_cagr"]}，但最大回撤几乎不变（{N["a_mdd"]} 与 {N["b_mdd"]}）；S 倾斜 C 把回撤变化控制在 0.2 个百分点以内，同时损失了收益。第二，15% 风险预算是唯一明显压低回撤的工具：A + 预算的回撤降至 {N["arb_mdd"]}，B + 预算降至 {N["brb_mdd"]}，平均股票仓位降到 {N["brb_eq"]}–{N["arb_eq"]}。第三，在同样的预算规则下，基于 S 的持仓（B + 预算）比传统持仓（A + 预算）年化高 {N["rb_vs_arb_cagr"]} 个百分点，回撤低 {N["rb_vs_arb_mdd"]} 个百分点，Sortino 与 Calmar 都是全表最高。',
-        f'Three observations. First, at full equity B raises the net CAGR from {N["a_cagr"]} to {N["b_cagr"]} while the maximum drawdown is almost unchanged ({N["a_mdd"]} versus {N["b_mdd"]}); the S tilt C moves the drawdown by less than 0.2 percentage points and gives up return. Second, the 15% risk budget is the only tool that clearly cuts drawdowns: A + budget falls to {N["arb_mdd"]} and B + budget to {N["brb_mdd"]}, with average equity of {N["brb_eq"]}–{N["arb_eq"]}. Third, under the same budget rule, the S-based holdings (B + budget) earn {N["rb_vs_arb_cagr"]} percentage points more a year than the traditional holdings (A + budget) with a drawdown {N["rb_vs_arb_mdd"]} percentage points smaller, and they have the highest Sortino and Calmar ratios in the table.'))
-    H(L('6.2  四张核心金融图', '6.2  Four core financial exhibits'), 2)
-    FIG('nav', L('图 11  各策略累计净值（对数刻度）', 'Figure 11  Cumulative net wealth of the strategies (log scale)'), 16)
-    FIG('drawdown', L('图 12  各策略最大回撤曲线', 'Figure 12  Drawdown curves of the strategies'), 16)
-    FIG('scatter', L('图 13  年化收益与最大回撤', 'Figure 13  Annual return against maximum drawdown'), 14.2)
-    FIG('tail', L('图 14  极端损失、下行波动率与风险调整收益对照', 'Figure 14  Tail loss, downside volatility and risk-adjusted return'), 16)
-    H(L('6.3  分期检验', '6.3  Sub-periods'), 2)
-    P(L('表 10 把样本分为 2001–2012 研究期、2013–2024 固定规则期和 2025 年扩展期。',
-        'Table 10 splits the sample into the 2001–2012 research period, the 2013–2024 fixed-rule period and the 2025 extension.'))
-    TAB(*T['t6'], caption=L('表 10  分期绩效（净年化 %、最大回撤 %、日度 ES95 %）', 'Table 10  Performance by sub-period (net CAGR %, max drawdown %, daily ES95 %)'), size=7.6)
-    FIG('subperiod', L('图 15  研究期与固定规则期的年化收益与回撤', 'Figure 15  Annual return and drawdown in the research and fixed-rule periods'), 15.8)
-    P(L(f'风险预算的效果在两段都成立：A + 预算在 2013–2024 年取得 {N["arb_late_cagr"]} 的净年化和 {N["arb_late_mdd"]} 的回撤（满仓 A 为 {N["a_late_cagr"]}、{N["a_late_mdd"]}）。但基于 S 的持仓调整并不稳定：研究期内 B + 预算比 A + 预算年化高 {N["rb_vs_arb_cagr_early"]} 个百分点，固定规则期反而低 {N["rb_vs_arb_cagr_late"]} 个百分点，回撤也更深（{N["late_brb_mdd"]} 对 {N["late_arb_mdd"]}，主要来自 2015 年股灾）。这与第四章一致——S 的补偿集中在小盘股活跃的早期。2025 年所有低波动策略都落后于上涨 {N["mkt_ext_cagr"]} 的市场，属于风格不利的年份。',
-        f'The budget works in both halves: in 2013–2024, A + budget earns {N["arb_late_cagr"]} with a drawdown of {N["arb_late_mdd"]} (fully invested A: {N["a_late_cagr"]} and {N["a_late_mdd"]}). The S-based holdings are less stable: B + budget beats A + budget by {N["rb_vs_arb_cagr_early"]} percentage points a year in the research period but trails by {N["rb_vs_arb_cagr_late"]} points in the fixed-rule period, with a deeper drawdown ({N["late_brb_mdd"]} versus {N["late_arb_mdd"]}, mainly the 2015 crash). This matches Chapter 4: the compensation for S was concentrated in the early years when small caps were strong. In 2025 every low-volatility strategy trailed a market that gained {N["mkt_ext_cagr"]}; it was an unfavorable year for the style.'))
-    FIG('equity_share', L('图 16  风险预算策略的股票仓位', 'Figure 16  Equity share of the budget strategies'), 16)
-    H(L('6.4  交易成本敏感性', '6.4  Transaction costs'), 2)
-    P(L('表 11 把单边成本设为 0、10、20 bp。低波动策略月换手率在 9%–23% 之间，成本每增加 10 bp，年化收益下降约 0.2–0.6 个百分点；提高成本会缩小 B 相对 A 的优势，但不改变“预算显著降低回撤”的结论。',
-        'Table 11 sets the per-side cost at 0, 10 and 20 bp. Monthly turnover ranges from 9% to 23%; each extra 10 bp lowers the annual return by roughly 0.2–0.6 percentage points. Higher costs narrow B’s edge over A but do not change the conclusion that the budget materially reduces drawdowns.'))
-    TAB(*T['t7'], caption=L('表 11  成本敏感性（净年化 % 与最大回撤 %）', 'Table 11  Cost sensitivity (net CAGR % and max drawdown %)'), size=8)
-    H(L('6.5  压力时期', '6.5  Stress periods'), 2)
-    P(L(f'压力时期采用所有策略共享的市场定义：以全部 A 股市值加权组合滚动一年（250 个交易日）累计收益衡量，取最深的四段互不重叠的窗口（图 17、表 12）。满仓低波动组合在 2007–2008 年窗口下跌约 58%，仅略好于市场的 −69%：系统性下跌中，低波动股票同样一起下跌，这正是共同下跌风险。风险预算把该窗口的损失压到 {N["win_brb"][2]} 至 {N["win_arb"][2]}，恒定仓位约为 {N["win_bc"][2]} 至 {N["win_ac"][2]}。',
-        f'Stress periods use one market definition shared by all strategies: the four deepest non-overlapping one-year (250-session) windows of the capitalization-weighted all-A-share portfolio (Figure 17 and Table 12). Fully invested low-volatility portfolios lose about 58% in the 2007–2008 window, only slightly better than the market’s −69%: in a systemic decline low-volatility stocks fall together as well, which is exactly co-distress risk. The budget cuts the loss in that window to {N["win_brb"][2]}–{N["win_arb"][2]}, versus {N["win_bc"]}–{N["win_ac"]} for the constant share.'))
-    FIG('stress_windows', L('图 17  四段共享市场压力窗口内的累计收益', 'Figure 17  Cumulative return inside four shared stress windows'), 16)
-    TAB(*T['t8'], caption=L('表 12  压力窗口内的累计收益与区间内回撤（%）。①–④ 依次为：' + '；'.join(N['windows']),
-                            'Table 12  Return and drawdown inside the stress windows (%). Windows ①–④: ' + '; '.join(N['windows'])), size=8)
-    P(L(f'按“市场最差 10% 月份”的月度定义，满仓 A 在压力月平均下跌 {N["a_stress"]}，B 下跌 {N["b_stress"]}；A + 预算下跌 {N["arb_stress"]}，B + 预算下跌 {N["brb_stress"]}。',
-        f'By the monthly definition of the worst tenth of market months, fully invested A loses {N["a_stress"]} on average in stress months and B {N["b_stress"]}; A + budget loses {N["arb_stress"]} and B + budget {N["brb_stress"]}.'))
-    H(L('6.6  风险改善来自共同下跌指标，还是仅仅来自降低仓位', '6.6  Is the improvement due to the co-distress score or to holding less equity?'), 2)
-    TAB([L('比较', 'Comparison'), L('年化差（百分点）', 'CAGR gap (pp)'), L('回撤差（百分点，正值为改善）', 'Drawdown gap (pp, positive is better)')],
-        [[L('① 仅调整持仓（满仓）：B − A', 'Holdings only, fully invested: B − A'), gap('cagr', ('middle', 'full'), ('lowvol', 'full')), gap('mdd', ('middle', 'full'), ('lowvol', 'full'))],
-         [L('② 仅降低仓位（持仓不变）：A + 预算 − A', 'Position only, same holdings: A + budget − A'), gap('cagr', ('lowvol', 'budget'), ('lowvol', 'full')), gap('mdd', ('lowvol', 'budget'), ('lowvol', 'full'))],
-         [L('③ 两者同时：B + 预算 − A', 'Both: B + budget − A'), gap('cagr', ('middle', 'budget'), ('lowvol', 'full')), gap('mdd', ('middle', 'budget'), ('lowvol', 'full'))],
-         [L('④ 同一预算规则下调整持仓：B + 预算 − A + 预算', 'Holdings under the same budget: B + budget − A + budget'), gap('cagr', ('middle', 'budget'), ('lowvol', 'budget')), gap('mdd', ('middle', 'budget'), ('lowvol', 'budget'))],
-         [L('⑤ 动态预算对比恒定仓位（A）', 'Dynamic budget versus constant share (A)'), gap('cagr', ('lowvol', 'budget'), ('lowvol', 'constant')), gap('mdd', ('lowvol', 'budget'), ('lowvol', 'constant'))],
-         [L('⑥ 动态预算对比恒定仓位（B）', 'Dynamic budget versus constant share (B)'), gap('cagr', ('middle', 'budget'), ('middle', 'constant')), gap('mdd', ('middle', 'budget'), ('middle', 'constant'))],
-         [L('⑦ 事后同平均仓位诊断：B + 预算 − A@同仓位', 'Ex-post matched-equity diagnostic: B + budget − A at the same equity share'), f'{float(N["post_vs_cagr"]):+.2f}', f'{float(N["post_vs_mdd"]):+.1f}']],
-        caption=L('表 13  风险改善的来源分解（2001–2024）', 'Table 13  Where the risk improvement comes from (2001–2024)'), size=8.5,
-        note=L('注：第 ⑦ 行把传统低波动策略事后缩放到与 B + 预算相同的全期平均仓位，仅用于归因诊断，不是事前可交易的策略。',
-               'Note: row ⑦ rescales the traditional strategy after the fact to the same full-period average equity share as B + budget; it is an attribution diagnostic, not a tradable ex-ante rule.'))
-    P(L(f'分解的结论很清楚。若先降低仓位再调整持仓，{N["mdd_gain"]} 个百分点的回撤改善中约 {N["share_of_dd_position"]}% 来自股票仓位下降（第②行），约 {N["share_of_dd_selection"]}% 来自基于 S 的持仓调整（第④行）；若反过来先在满仓状态下调整持仓，回撤几乎不变（第①行仅改善 {N["selection_alone_mdd"][1:]} 个百分点）。动态预算相对恒定仓位只有小幅增量（第⑤⑥行：年化约 +0.2 个百分点，回撤多降 1–4 个百分点），而恒定仓位策略本身就已把回撤降低 {N["const_cut_a"]}–{N["const_cut_b"]} 个百分点。因此，回撤保护主要来自“少持有股票”，S 信息的经济价值主要体现在同等仓位下更高的收益：在相同预算规则下年化高 {N["rb_vs_arb_cagr"]} 个百分点，事后同平均仓位的诊断也给出 {N["post_vs_cagr"]} 个百分点的差距。这一收益增量集中在 2001–2012 年。',
-        f'The decomposition is clear. Taking position first, about {N["share_of_dd_position"]}% of the {N["mdd_gain"]}-point drawdown reduction comes from holding less equity (row ②) and about {N["share_of_dd_selection"]}% from the S-based holdings (row ④). Taking holdings first at full equity, the drawdown barely moves (row ① improves by only {N["selection_alone_mdd"][1:]} points). The dynamic budget adds only a little to a constant equity share (rows ⑤ and ⑥: about +0.2 percentage points of annual return and 1–4 points more drawdown reduction), while the constant-share strategies alone already cut the drawdown by {N["const_cut_a"]}–{N["const_cut_b"]} points. Drawdown protection therefore comes mainly from holding less equity, and the economic value of the S information shows up mainly as a higher return at a comparable equity share: {N["rb_vs_arb_cagr"]} percentage points a year under the same budget rule and a {N["post_vs_cagr"]}-point gap in the ex-post matched-equity diagnostic. This return gain is concentrated in 2001–2012.'))
-    H(L('6.7  最终策略', '6.7  Final strategy'), 2)
-    P(L(f'按 5.4 节事先给出的筛选程序和参考目标，最终选择“B + 15% 风险预算”。它保留传统低波动基准 {N["ret_ratio"]} 的正年化收益（{N["brb_cagr"]} 对 {N["a_cagr"]}），最大回撤减少 {N["mdd_gain"]} 个百分点（{N["brb_mdd"]} 对 {N["a_mdd"]}），ES95 改善 {N["es_gain"]}、下行波动率改善 {N["ds_gain"]}，三项参考目标全部达到；同一预算规则下的传统低波动策略只保留 {N["ret_ratio_arb"]} 的基准收益，未达到 90% 的目标。它的不足同样需要说明：月换手率较高（{N["brb_to"]}），2013–2024 年的增量不如研究期，2015 年股灾中的回撤（{N["late_brb_mdd"]}）深于同期 A + 预算（{N["late_arb_mdd"]}）。',
-        f'Following the procedure and reference targets fixed in Section 5.4, the final choice is B + 15% risk budget. It keeps {N["ret_ratio"]} of the traditional low-volatility return ({N["brb_cagr"]} versus {N["a_cagr"]}), reduces the maximum drawdown by {N["mdd_gain"]} percentage points ({N["brb_mdd"]} versus {N["a_mdd"]}), improves ES95 by {N["es_gain"]} and downside deviation by {N["ds_gain"]}, and meets all three reference targets; the traditional strategy under the same budget keeps only {N["ret_ratio_arb"]} of the benchmark return and misses the 90% target. Its weaknesses are equally clear: turnover is high ({N["brb_to"]} a month), the gain after 2012 is smaller than in the research period, and its drawdown in the 2015 crash ({N["late_brb_mdd"]} in the 2013–2024 period) is deeper than A + budget ({N["late_arb_mdd"]}).'))
-
-    # ---- chapter 7 -------------------------------------------------------------------------
+    P(L('表 11 是核心绩效表。所有策略使用相同的日度估值规则：由实际持仓的日收益构建净值，再计算年化波动率、下行波动率（目标 0）、日度 ES95（最差 5% 交易日平均收益）、最大回撤、Sharpe、Sortino 与 Calmar；年化按样本实际年均约 243 个交易日折算。',
+        'Table 11 is the central performance table. Every strategy uses the same daily valuation: net returns of actual holdings build the wealth path, from which annualized volatility, downside deviation (target zero), daily ES95 (mean of the worst 5% of days), maximum drawdown, Sharpe, Sortino and Calmar are computed. Returns are annualized with the sample’s own average of about 243 sessions a year.'))
+    header = ['策略' if zh else 'Strategy', '净年化 %' if zh else 'CAGR %', '波动 %' if zh else 'Vol %', '下行 %' if zh else 'Down %',
+              '回撤 %' if zh else 'MDD %', 'ES95 %', 'Sharpe', 'Sortino', 'Calmar', '仓位 %' if zh else 'Equity %', '换手 %' if zh else 'Turn %']
+    labels = {('market', 'full'): ('市场', 'Market'), ('lowvol', 'full'): ('A 传统低波动', 'A Low-volatility'),
+              ('middle', 'full'): ('B 中间三组', 'B Middle three'), ('tilt25', 'full'): ('C 倾斜 θ=0.25', 'C Tilt θ=0.25'),
+              ('tilt50', 'full'): ('C 倾斜 θ=0.50', 'C Tilt θ=0.50'), ('lowvol', 'budget'): ('A + 风险预算', 'A + budget'),
+              ('middle', 'budget'): ('B + 风险预算', 'B + budget'), ('tilt50', 'budget'): ('C0.50 + 风险预算', 'C0.50 + budget'),
+              ('lowvol', 'constant'): ('A + 恒定仓位', 'A + constant'), ('middle', 'constant'): ('B + 恒定仓位', 'B + constant')}
+    rows = []
+    for key in labels:
+        row = results.perf(*key)
+        rows.append([labels[key][0 if zh else 1]] +
+                    [f'{100 * row[m]:.2f}' if m not in ('sharpe', 'sortino', 'calmar') else f'{row[m]:.2f}'
+                     for m in ('cagr', 'vol', 'downside', 'mdd', 'es95', 'sharpe', 'sortino', 'calmar', 'equity', 'turnover')])
+    TAB(header, rows, caption=L('金融绩效总表（2001 年 2 月–2024 年 12 月，净收益，10 bp；日度指标）',
+                                'Financial performance (February 2001 – December 2024, net of 10 bp; daily statistics)'), size=7.4,
+        widths=[.235, .072, .072, .072, .075, .072, .066, .066, .066, .068, .074],
+        note=L('注：持有自 2001 年 2 月起，共 287 个月；市场为全部 A 股市值加权毛收益；换手为月度单边成交额占比；“恒定仓位”是 2001–2012 平均仓位的事后校准，不是 2001 年即可知的配置。',
+               'Notes: holdings start in February 2001 (287 months); the market is the gross capitalization-weighted return of all A shares; turnover is one-sided monthly traded value; the constant share is calibrated ex post to the 2001–2012 mean and was not known in 2001.'))
+    P(L(f'三点观察。第一，满仓时 B 把净年化从 {N["a_cagr"]} 提高到 {N["b_cagr"]}，但回撤几乎不变（{N["a_mdd"]} 与 {N["b_mdd"]}）；S 倾斜 C 不改变回撤，还略降收益。第二，15% 风险预算是唯一明显压低回撤的工具：A + 预算降到 {N["arb_mdd"]}，B + 预算降到 {N["brb_mdd"]}，平均股票仓位约 75%–78%。第三，B + 预算与 A + 预算的仓位并不相同（{N["brb_eq"]} 对 {N["arb_eq"]}），因此两者的差异同时包含选股与仓位，不能当作“同一仓位下的选股效应”；6.5 节的统一仓位实验才回答后者。',
+        f'Three observations. First, at full equity B raises the net CAGR from {N["a_cagr"]} to {N["b_cagr"]} with almost the same drawdown ({N["a_mdd"]} versus {N["b_mdd"]}); the S tilt C leaves the drawdown unchanged and gives up return. Second, the 15% budget is the only tool that clearly cuts drawdowns: A + budget falls to {N["arb_mdd"]} and B + budget to {N["brb_mdd"]}, with average equity around 75%–78%. Third, B + budget and A + budget do not hold the same position ({N["brb_eq"]} versus {N["arb_eq"]}), so their difference mixes selection with position and is not a “selection effect at the same position”; only the unified experiment in Section 6.5 answers that question.'))
+    FIG('four_strategy', L('四策略核心对照：选股改变收益水平（左），风险预算改变回撤深度（右）', 'Four strategies: selection shifts the return level (left), the budget shifts drawdown depth (right)'), 15.6)
+    P(L('图 7 把两条机制分开：左图四条净值的排序由选股决定，B 高于 A；右图回撤曲线的深浅由仓位决定，带预算的两条明显更浅。S 负责研究风险补偿与选股，风险预算负责减少系统性下跌中的财富损失，两者不应混为一谈。',
+        'Figure 7 separates the two mechanisms. On the left the ordering of wealth is set by selection, with B above A; on the right the depth of drawdowns is set by the position, with the two budget lines clearly shallower. S contributes to risk compensation and stock selection; the budget limits wealth losses in systemic declines. The two should not be conflated.'))
+    H(L('6.2  极端损失与分期稳定性', '6.2  Extreme losses and sub-period stability'), 2)
+    P(L(f'图 8 给出日度尾部与风险调整收益。B + 预算的 ES95 为 {N["brb_es"]}，A 为 {N["a_es"]}；下行波动率从 {N["a_ds"]} 降到 {N["brb_ds"]}；Sortino 从 {N["a_so"]} 升到 {N["brb_so"]}。表 12 把样本分为 2001–2012、2013–2024 和 2025 年。',
+        f'Figure 8 reports daily tail risk and risk-adjusted returns. B + budget has ES95 of {N["brb_es"]} against {N["a_es"]} for A; downside deviation falls from {N["a_ds"]} to {N["brb_ds"]}, and Sortino rises from {N["a_so"]} to {N["brb_so"]}. Table 12 splits the sample into 2001–2012, 2013–2024 and 2025.'))
+    FIG('tail', L('极端损失、下行波动率与风险调整收益对照', 'Tail loss, downside deviation and risk-adjusted return'), 15.4)
+    TAB(*T['t6'], caption=L('分期绩效（净年化 %、最大回撤 %、日度 ES95 %）', 'Performance by sub-period (net CAGR %, max drawdown %, daily ES95 %)'), size=7.8)
+    FIG('subperiod', L('研究期与固定规则期的年化收益与最大回撤', 'Annual return and maximum drawdown in the research and fixed-rule periods'), 14.6)
+    P(L(f'分期结果需要如实说明。2013–2024 年，A + 预算年化 {N["late_arb_cagr"]}、回撤 {N["late_arb_mdd"]}、ES95 {N["late_arb_es"]}；C0.50 + 预算年化 {N["late_c50_cagr"]}、回撤 {N["late_c50_mdd"]}、ES95 {N["late_c50_es"]}——温和的低 S 倾斜在这一段有风险保护价值。但该规则没有通过早期主规则选择程序（研究期 Calmar 更低），因此只能表述为探索性分期发现，不能宣称获得独立样本外成功。同期 B + 预算年化 {N["late_brb_cagr"]}、回撤 −44.54%，明显落后于 A + 预算，这与第四章“S 的补偿集中于早期小盘股活跃阶段”一致。2025 年所有低波动策略都落后于上涨的市场，属于风格不利年份。',
+        f'The sub-periods must be stated plainly. In 2013–2024, A + budget earns {N["late_arb_cagr"]} with a drawdown of {N["late_arb_mdd"]} and ES95 of {N["late_arb_es"]}; C0.50 + budget earns {N["late_c50_cagr"]} with {N["late_c50_mdd"]} and {N["late_c50_es"]}—the mild low-S tilt has risk-protection value in this window. But the rule did not pass the earlier main-rule selection (lower research-period Calmar), so it is an exploratory sub-period finding, not independent out-of-sample success. Over the same window B + budget earns {N["late_brb_cagr"]} with a drawdown of −44.54%, clearly behind A + budget, consistent with the pricing evidence that the compensation for S was concentrated in the early years when small caps were strong. In 2025 every low-volatility strategy trailed a rising market, an unfavorable year for the style.'))
+    H(L('6.3  交易成本与共享压力时期', '6.3  Transaction costs and shared stress periods'), 2)
+    P(L('表 13 把单边成本设为 0、10、20 bp。低波动策略月换手率在 9%–23% 之间，成本每增加 10 bp，年化下降约 0.2–0.6 个百分点；提高成本缩小 B 相对 A 的优势，但不改变“预算显著降低回撤”的结论。表 14 使用所有策略共享的市场压力定义：全部 A 股市值加权组合滚动一年（250 个交易日）亏损最深的四段互不重叠窗口。满仓低波动在 2007–2008 年窗口下跌约 58%，只比市场的 −69% 好一点；风险预算把该窗口损失压到 −22% 左右——系统性下跌中低波动股票同样一起下跌，这正是共同下跌风险。',
+        'Table 13 sets the per-side cost at 0, 10 and 20 bp. Monthly turnover ranges from 9% to 23%; each extra 10 bp lowers the annual return by roughly 0.2–0.6 points and narrows B’s edge over A without changing the conclusion that the budget cuts drawdowns. Table 14 uses one market stress definition shared by all strategies: the four deepest non-overlapping one-year (250-session) losses of the capitalization-weighted all-A-share portfolio. Fully invested low volatility loses about 58% in the 2007–2008 window, only a little better than the market’s −69%; the budget cuts that loss to about −22%. In a systemic decline low-volatility stocks fall together, which is exactly co-distress risk.'))
+    TAB(*T['t7'], caption=L('成本敏感性（净年化 % 与最大回撤 %）', 'Cost sensitivity (net CAGR % and max drawdown %)'), size=8)
+    TAB(*T['t8'], caption=L('共享压力窗口内的累计收益与区间内回撤（%）', 'Return and drawdown inside the shared stress windows (%)'), size=7.8,
+        note=L('注：窗口依次为 ' + '；'.join(N['windows']) + '。', 'Notes: windows in order: ' + '; '.join(N['windows']) + '.'))
+    FIG('stress_windows', L('四段共享市场压力窗口内的累计收益', 'Cumulative return inside four shared stress windows'), 14.8)
+    H(L('6.4  统一仓位实验：把仓位路径固定后，S 还剩多少价值', '6.4  The unified-position experiment: what is left of S?'), 2)
+    P(L(f'前面 A + 预算与 B + 预算的仓位不同（{N["arb_eq"]} 对 {N["brb_eq"]}），差异无法只归给选股。本轮唯一新增实验把 A 的逐月 15% 预算仓位序列固定为共同路径，再用它分别投资 A、B、C0.25、C0.50，四个股票池的目标仓位、交易时点、费用和可成交规则完全相同；另设统一 75% 恒定目标作为简单对照。表 15 与图 11 报告全期结果。',
+        f'Because A + budget and B + budget hold different positions ({N["arb_eq"]} versus {N["brb_eq"]}), their gap cannot be attributed to selection alone. The only new experiment of this round fixes the traditional strategy’s monthly 15% budget as a common path and applies it to A, B, C0.25 and C0.50, with identical target equity, timing, costs and tradeability rules; a constant 75% target serves as a simple control. Table 15 and Figure 11 report the full period.'))
+    uni_rows = []
+    for tag, key in [('A', ('lowvol', 'unified')), ('B', ('middle', 'unified')), ('C0.25', ('tilt25', 'unified')), ('C0.50', ('tilt50', 'unified')),
+                     ('A 75%', ('lowvol', 'fixed')), ('B 75%', ('middle', 'fixed')), ('C0.50 75%', ('tilt50', 'fixed'))]:
+        row = results.perf(*key)
+        uni_rows.append([tag, *[f'{100 * row[m]:.2f}' if m not in ('sharpe', 'sortino', 'calmar') else f'{row[m]:.2f}'
+                                for m in ('cagr', 'vol', 'downside', 'mdd', 'es95', 'sharpe', 'sortino', 'calmar')],
+                         f'{row.wealth:.2f}', f'{100 * row.equity:.1f}', f'{100 * row.turnover:.1f}'])
+    TAB(['策略' if zh else 'Strategy', '年化 %' if zh else 'CAGR %', '波动 %' if zh else 'Vol %', '下行 %' if zh else 'Down %',
+         '回撤 %' if zh else 'MDD %', 'ES95 %', 'Sharpe', 'Sortino', 'Calmar', '财富' if zh else 'Wealth',
+         '仓位 %' if zh else 'Equity %', '换手 %' if zh else 'Turn %'], uni_rows,
+        caption=L('统一仓位实验（同一 15% 预算路径与 75% 恒定对照，2001–2024，10 bp）',
+                  'Unified-position experiment (same 15% budget path and a 75% constant control, 2001–2024, 10 bp)'), size=7.8,
+        widths=[.10, .082, .074, .074, .080, .074, .078, .080, .078, .078, .086, .086],
+        note=L(f'注：统一路径的平均目标仓位 {N["uni_target"]}，平均实际仓位 {N["uni_realized"]}，平均缺口 {N["uni_short"]}（最大 {N["uni_short_max"]}），{N["uni_short_months"]} 个月出现缺口，均因入场日无可成交报价。恒定 75% 的平均实际仓位为 {N["fixed_realized"]}。',
+               f'Notes: the unified path targets {N["uni_target"]} on average and realizes {N["uni_realized"]}, a mean gap of {N["uni_short"]} (maximum {N["uni_short_max"]}) in {N["uni_short_months"]} months, all from stocks without an executable entry quote. The constant 75% control realizes {N["fixed_realized"]} on average.'))
+    FIG('unified', L('同一仓位路径下的净值、最大回撤与日度 ES95', 'Wealth, maximum drawdown and daily ES95 on the same equity path'), 15.6)
+    P(L(f'结果把两件事分开。收益上，B 在相同仓位下年化 {N["bu_cagr"]}，A 为 {N["au_cagr"]}，差 {N["b_boot_mean"]} 个百分点；财富从 {N["au_wealth"]} 升到 {N["bu_wealth"]}（比值 {N["uni_wealth_ratio"]}）。但风险上，B 的下行波动 ({N["bu_ds"]}) 和 ES95（{N["bu_es"]}）都更差，配对区块 bootstrap 显示下行差异 {N["b_boot_ds"]} 个百分点、ES 差异 {N["b_boot_es"]}，区间不含零。C 倾斜方向相反：收益略降（C0.50 为 {N["c50u_cagr"]}，相对 A 的差异 {N["c50_boot_mean"]} 个百分点，区间含零），但下行波动改善 {N["c50_boot_ds"]} 个百分点、ES 改善 {N["c50_boot_es"]} 个百分点，两者区间均不含零。恒定 75% 对照的收益与回撤都略差于动态预算，说明动态减仓本身有一点价值，但不足以解释全部回撤改善。',
+        f'The results separate two things. On return, B earns {N["bu_cagr"]} at the same position against {N["au_cagr"]} for A, a difference of {N["b_boot_mean"]} points, and wealth rises from {N["au_wealth"]} to {N["bu_wealth"]} (ratio {N["uni_wealth_ratio"]}). On risk, however, B has worse downside ({N["bu_ds"]}) and ES95 ({N["bu_es"]}); the paired block bootstrap gives a downside difference of {N["b_boot_ds"]} points and an ES difference of {N["b_boot_es"]}, both excluding zero. The C tilt goes the other way: return is slightly lower (C0.50 at {N["c50u_cagr"]}, a difference of {N["c50_boot_mean"]} points whose interval includes zero), while downside improves by {N["c50_boot_ds"]} points and ES by {N["c50_boot_es"]} points, both excluding zero. The constant 75% control earns and draws down slightly worse than the dynamic budget, so dynamic de-risking adds a little value but does not explain the whole drawdown improvement.'))
+    FIG('unified_equity', L('统一路径下的目标与实际仓位，以及成交缺口分布', 'Target and realized equity under the unified path, and the distribution of execution gaps'), 15.4)
+    rows = []
+    for tag, key in [('A', ('lowvol', 'unified')), ('B', ('middle', 'unified')), ('C0.25', ('tilt25', 'unified')), ('C0.50', ('tilt50', 'unified'))]:
+        cells = [tag]
+        for period in ('full', 'early', 'late', 'extension'):
+            row = results.perf(*key, period)
+            cells += [f'{100 * row.cagr:.1f} / {100 * row.mdd:.1f}']
+        rows.append(cells)
+    TAB(['策略' if zh else 'Strategy', L('2001–2024 年化/回撤', '2001–2024 CAGR/DD'), L('2001–2012', '2001–2012'),
+         L('2013–2024', '2013–2024'), L('2025', '2025')], rows,
+        caption=L('统一仓位实验的分期结果（净年化 % / 最大回撤 %）', 'Unified-position experiment by sub-period (net CAGR % / max drawdown %)'), size=8.4,
+        widths=[.16, .21, .21, .21, .21],
+        note=L(f'注：2025 年仅 12 个月；统一路径的平均目标仓位 {N["uni_target"]}。', f'Notes: 2025 covers twelve months; the unified path targets {N["uni_target"]} on average.'))
+    rows = []
+    for tag, key in [('B − A', ('middle', 'unified')), ('C0.25 − A', ('tilt25', 'unified')), ('C0.50 − A', ('tilt50', 'unified'))]:
+        rows.append([tag, N[f'{ {"B − A": "b", "C0.25 − A": "c25", "C0.50 − A": "c50"}[tag] }_boot_mean'],
+                     N[f'{ {"B − A": "b", "C0.25 − A": "c25", "C0.50 − A": "c50"}[tag] }_boot_ds'],
+                     N[f'{ {"B − A": "b", "C0.25 − A": "c25", "C0.50 − A": "c50"}[tag] }_boot_es']])
+    TAB(['对比 ' + ('Contrast' if not zh else ''), L('年化收益差（百分点）', 'CAGR difference (pp)'), L('下行波动差（百分点）', 'Downside difference (pp)'),
+         L('ES95 差（百分点）', 'ES95 difference (pp)')], rows,
+        caption=L('统一仓位下的配对区块 bootstrap（6 个月区块，5,000 次，固定种子）', 'Paired block bootstrap at the same position (6-month blocks, 5,000 draws, fixed seed)'), size=7.8,
+        widths=[.14, .32, .27, .27],
+        note=L('注：区间为百分位 95% 区间；正的年化差表示该策略更高，正的下行/ES 差表示风险更高（更差）。这是对历史样本的推断，不是独立时期检验。',
+               'Notes: percentile 95% intervals; a positive CAGR difference favours the strategy, a positive downside or ES difference means more risk. This is inference on the historical sample, not an independent-period test.'))
+    H(L('6.5  风险改善的两种分解', '6.5  Two decompositions of the risk improvement'), 2)
+    P(L(f'把“先减仓再选股”和“先选股再减仓”两种顺序都算一遍，可以看清交互作用（表 18）。两种顺序的总改善相同（18.83 个百分点），但分配不同：先减仓时，仓位贡献 14.45、选股贡献 4.38；先选股时，选股只贡献 0.38、仓位贡献 18.45。差额 {N["interaction"]} 个百分点就是两因素的交互效应——选股只有在仓位被压低之后才明显减少回撤。两种分解都是描述性比较，不是严格的因果归因。',
+        f'Computing both orders, position first and selection first, shows the interaction (Table 18). The total gain is the same, 18.83 points, but the split differs: taking position first, position contributes 14.45 and selection 4.38; taking selection first, selection contributes only 0.38 and position 18.45. The {N["interaction"]}-point difference is the interaction—selection only reduces drawdowns materially once the position is already lower. Both decompositions are descriptive, not strict causal attribution.'))
+    TAB(['顺序 ' + ('Order' if not zh else ''), '步骤 ' + ('Step' if not zh else ''), '回撤改善（百分点）' if zh else 'Drawdown gain (pp)'],
+        [[L('先减仓', 'Position first'), L(f'A 满仓 {N["a_mdd"]} → A + 预算 {N["arb_mdd"]}', f'A full {N["a_mdd"]} → A + budget {N["arb_mdd"]}'), N['pos_first_a']],
+         ['', L(f'A + 预算 → B + 预算 {N["brb_mdd"]}', f'A + budget → B + budget {N["brb_mdd"]}'), N['pos_first_b']],
+         [L('小计', 'Subtotal'), '', f'{float(N["pos_first_a"]) + float(N["pos_first_b"]):.2f}'],
+         [L('先选股', 'Selection first'), L(f'A 满仓 {N["a_mdd"]} → B 满仓 {N["b_mdd"]}', f'A full {N["a_mdd"]} → B full {N["b_mdd"]}'), N['sel_first_a']],
+         ['', L(f'B 满仓 → B + 预算 {N["brb_mdd"]}', f'B full → B + budget {N["brb_mdd"]}'), N['sel_first_b']],
+         [L('小计', 'Subtotal'), '', f'{float(N["sel_first_a"]) + float(N["sel_first_b"]):.2f}'],
+         [L('交互效应', 'Interaction'), L('两种顺序的选股项之差', 'Difference of the selection steps'), N['interaction']]],
+        caption=L('回撤改善的两种分解（2001–2024，百分点）', 'Two decompositions of the drawdown improvement (2001–2024, points)'), size=8.6,
+        widths=[.16, .62, .22],
+        note=L('注：两行“小计”均为 18.83 个百分点；分解为描述性比较。恒定仓位对照以 2001–2012 平均仓位校准，早期与全期结果属于事后诊断。',
+               'Notes: both subtotals equal 18.83 points; the decomposition is descriptive. The constant-share control is calibrated to the 2001–2012 mean, so its early and full-sample results are ex-post diagnostics.'))
+    H(L('6.6  最终候选策略与财富保留', '6.6  The final candidate and wealth retention'), 2)
+    P(L(f'按事先给出的筛选程序，最终候选是“中间三组 + 15% 风险预算”。它保留传统低波动基准 {N["ret_ratio"]} 的净年化收益（{N["brb_cagr"]} 对 {N["a_cagr"]}），最大回撤减少 {N["mdd_gain"]} 个百分点（{N["brb_mdd"]} 对 {N["a_mdd"]}），ES95 改善 {N["es_gain"]}、下行波动率改善 {N["ds_gain"]}，三项参考目标全部达到。需要强调，{N["ret_ratio"]} 是“年化收益率”的保留比例，不等于期末财富的保留比例：全期累计财富为 {N["wealth_final"]} 对 {N["wealth_a"]}，比值 {N["wealth_ratio"]}。年化差异在 23 年半的复利下会被放大，这是收益率指标与财富指标的区别。该策略是全期历史结果中达到参考目标的候选，并未经过完全独立时期的验证；它在 2013–2024 年落后于 A + 预算，在 2015 年股灾中的回撤也更深。',
+        f'Following the pre-stated procedure, the final candidate is middle three plus a 15% risk budget. It keeps {N["ret_ratio"]} of the traditional benchmark’s net CAGR ({N["brb_cagr"]} versus {N["a_cagr"]}), cuts the maximum drawdown by {N["mdd_gain"]} points ({N["brb_mdd"]} versus {N["a_mdd"]}), and improves ES95 by {N["es_gain"]} and downside deviation by {N["ds_gain"]}, meeting all three reference targets. Note that {N["ret_ratio"]} is the share of the annualized return, not of terminal wealth: cumulative wealth is {N["wealth_final"]} against {N["wealth_a"]}, a ratio of {N["wealth_ratio"]}. A small annual gap compounds over twenty-three and a half years, which is the difference between a rate and a wealth ratio. The rule is a candidate that met the reference targets in full-sample history; it has not been validated on a fully independent period, it trails A + budget in 2013–2024, and its drawdown in the 2015 crash was deeper.'))
+    P(L('作为补充诊断，最终候选策略的月度净收益在 FF3 下的 α 约为 0.27%（t = 1.74），在 CH-3 下约为 0.12%（t = 0.62）：风险调整后仍为正，但精度不足以宣称显著的超额收益；这与“低波动 + 适度选股”而非“新因子”的解释一致。',
+        'As a supplementary diagnostic, the final candidate’s monthly net returns have an FF3 alpha of about 0.27% (t = 1.74) and a CH-3 alpha of about 0.12% (t = 0.62): positive after risk adjustment, but not precise enough to claim significant outperformance, consistent with a low-volatility plus modest-selection interpretation rather than a new factor.'))
+    # ---- chapter 7 --------------------------------------------------------------------------
     H(L('第七章  PairMask 前瞻性联合风险预测（拓展）', 'Chapter 7  PairMask: forward-looking joint risk forecasts (extension)'), 1)
-    H(L('7.1  从历史统计到前瞻预测', '7.1  From historical counts to forecasts'), 2)
-    P(L('指标 S 只能统计过去一年的共同坏日，它默认“过去的搭配会延续到下个月”。PairMask 是小组早期训练的神经网络模型，尝试预测未来一小时内八个行业（石油石化、钢铁、工程机械、家电、白酒、医药、通信、电力）中哪些会同时进入高波动状态。八个行业各有“承压”和“未承压”两种状态，共 2⁸ = 256 种联合状态。',
-        'The score S only counts bad days over the past year and assumes that yesterday’s pairings persist into next month. PairMask, a neural model trained earlier by the group, tries to predict which of eight sectors (oil, steel, machinery, appliances, spirits, pharmaceuticals, telecom, power) will enter a high-volatility state together within the next hour. Each sector can be stressed or calm, giving 2⁸ = 256 joint states.'))
-    FIG('pm_path', L('图 18  历史指标与前瞻预测', 'Figure 18  Historical score and forward-looking forecast'), 16)
-    P(L('理解 PairMask 的作用需要三个层次。边际概率回答“单个行业承压的可能性”；CB（条件伯努利）在知道预计有多少个行业同时承压的前提下，按各行业自身倾向分配概率；PairMask 进一步考虑特定行业对之间的交互（例如通信与家电是否倾向于一起承压）。用公式表示：',
-        'Three layers explain what PairMask adds. Marginal probabilities give the chance that a single sector is stressed. Conditional Bernoulli (CB) allocates probabilities given how many sectors are expected to be stressed at once, following each sector’s own tendency. PairMask further accounts for interactions between particular pairs of sectors, such as telecom and appliances. In symbols:'))
-    FORMULA('P(X = x | h) = P(K = |x| | h) × P(X = x | K = |x|, h)')
-    P(L('CB 与 PairMask 共享承压行业数 K 的分布，区别只在于第二项。完整联合概率可以用来判断组合资金是否集中在“会同时承压”的行业上：若资金等权分布在四个行业，而这四个行业总是同时承压，组合的承压资金集中度 Z² = Σwᵢ²Xᵢ 就很高。需要强调，实际承压 Z² 度量的是同时进入高波动的资金比例，不是实际亏损。',
-        'CB and PairMask share the distribution of the stressed count K and differ only in the second term. The full joint probability tells whether capital is concentrated in sectors that stress together: if capital is spread equally over four sectors that always stress together, the stressed-capital concentration Z² = Σwᵢ²Xᵢ is high. Realized Z² measures the share of capital in jointly high-volatility sectors; it is not a realized loss.'))
-    H(L('7.2  既有结果', '7.2  Existing results'), 2)
-    P(L(f'本节全部复用项目已完成的结果，没有重新训练模型。预测层面（图 19、表 14），在 2024–2025 年 968 个面板日上，“半数资金承压”事件的 Brier 误差由历史经验法的 {N["brier_hist"]} 降至 PairMask 的 {N["brier_pm"]}，但独立边际（{N["brier_ind"]}）与 CB（{N["brier_cb"]}）达到同样的水平：金融风险信息主要来自边际概率与承压行业数，行业对交互的额外贡献很小。',
-        f'This section reuses results already completed in the project; no model was retrained. For forecasting (Figure 19 and Table 14), over 968 panel-days in 2024–2025 the Brier error of the half-capital stress event falls from {N["brier_hist"]} under the historical law to {N["brier_pm"]} under PairMask, but independent marginals ({N["brier_ind"]}) and CB ({N["brier_cb"]}) reach the same level: the financial risk information comes mainly from marginals and the stressed count, with little extra from pair interactions.'))
-    FIG('pm_scores', L('图 19  “半数资金承压”概率的预测误差', 'Figure 19  Forecast error for the half-capital stress event'), 12.8)
-    FIG('pm_alloc', L('图 20  行业配置：实际承压集中度与 23 个月的收益、回撤', 'Figure 20  Sector allocation: realized stress concentration and 23-month return and drawdown'), 15.8)
-    P(L(f'配置层面（图 20、表 14），直接按 PairMask 联合分布优化行业权重，把实际承压资金集中度 Z² 由逆波动基准的 {N["z_base"]} 降到 {N["z_pm"]}（−{N["z_gain"]}）；但在相同的 23 个共同持有月内，净年化 {N["law_pm_cagr"]} 低于历史法 {N["law_hist_cagr"]}，波动 {N["law_pm_vol"]} 对 {N["law_hist_vol"]}，最大回撤 {N["law_pm_mdd"]} 对 {N["law_hist_mdd"]}。更早的 A–D 行业策略（表 15）结论相同：PairMask 调权（D）与条件伯努利调权（C）满仓年化分别为 {N["pm_d_cagr"]} 与 {N["pm_c_cagr"]}，D − C 的月均差为 {N["pm_dc"]} 个基点，95% 区间 [{N["pm_dc_lo"]}, {N["pm_dc_hi"]}]，统计上无法区分。',
-        f'For allocation (Figure 20 and Table 14), optimizing sector weights directly on the PairMask joint law lowers realized Z² from {N["z_base"]} under the inverse-volatility benchmark to {N["z_pm"]} (−{N["z_gain"]}). Over the same 23 holding months, however, its net CAGR of {N["law_pm_cagr"]} trails the historical law’s {N["law_hist_cagr"]}, with volatility {N["law_pm_vol"]} versus {N["law_hist_vol"]} and maximum drawdown {N["law_pm_mdd"]} versus {N["law_hist_mdd"]}. The earlier A–D sector strategies (Table 15) agree: fully invested PairMask tilting (D) and CB tilting (C) earn {N["pm_d_cagr"]} and {N["pm_c_cagr"]}; the D − C difference is {N["pm_dc"]} basis points a month with a 95% interval of [{N["pm_dc_lo"]}, {N["pm_dc_hi"]}], statistically indistinguishable.'))
-    TAB(*T['t11'], caption=L('表 14  四种联合分布的行业配置结果（两套面板合并，23 个共同持有月，10 bp 成本）',
-                             'Table 14  Sector allocation under four joint laws (two panels combined, 23 shared holding months, 10 bp costs)'), size=8)
-    TAB(*T['t10'], caption=L('表 15  A–D 行业策略：满仓、告警减仓与恒定仓位', 'Table 15  A–D sector strategies: full equity, alert budget and constant share'), size=8,
-        note=L('注：A 按行业历史波动率倒数配置；B 用边际压力调权；C 用条件伯努利；D 用 PairMask。告警减仓把“至少四个行业承压”的概率作为减仓比例。',
-               'Notes: A weights sectors by inverse historical volatility; B tilts by marginal stress; C uses conditional Bernoulli; D uses PairMask. The alert budget cuts equity by the probability that at least four sectors are stressed.'))
-    P(L(f'PairMask 能否用于事件驱动的风险保护？既有实验把“至少四个行业同时承压”的预测概率直接作为减仓比例（表 15 的“告警减仓”列）：D 的波动率由满仓的 {N["pm_d_vol"]} 降到 {N["pm_alert_vol"]}，回撤由 {N["pm_d_mdd"]} 降到 {N["pm_alert_mdd"]}。但把仓位固定在告警策略的平均仓位（{N["pm_alert_eq"]}），波动和回撤进一步降到 {N["pm_const_vol"]} 与 {N["pm_const_mdd"]}。也就是说，风险下降来自持有更多现金，而不是 PairMask 的择时；并且 CB 与 PairMask 共享告警概率，这一结果不能归功于行业对交互。鉴于此，本轮没有新增 PairMask 风险保护实验。',
-        f'Can PairMask drive event-driven risk protection? An existing experiment converts the predicted probability that at least four sectors stress together into a proportional cut in equity (the alert columns of Table 15). D’s volatility falls from {N["pm_d_vol"]} fully invested to {N["pm_alert_vol"]}, and its drawdown from {N["pm_d_mdd"]} to {N["pm_alert_mdd"]}. Yet fixing the equity share at the alert strategy’s average ({N["pm_alert_eq"]}) lowers volatility and drawdown further, to {N["pm_const_vol"]} and {N["pm_const_mdd"]}. The risk reduction comes from holding more cash, not from PairMask timing, and because CB shares the alert probability with PairMask the result cannot be credited to pair interactions. For this reason no new PairMask protection experiment was run in this round.'))
-    H(L('7.3  高频交易的局限', '7.3  Limits of high-frequency trading'), 2)
-    P(L(f'高频验收实验（32 只股票、2024–2025 年、五分钟账本）给出了选择低频路线的直接理由。在包含佣金、印花税、过户费和滑点的制度费率下，每月调仓一次净年化 {N["f0_real"]}，每日一次 {N["f1_real"]}，每日四次仅 {N["f2_real"]}；每日四次的日均成交额高达 {N["f2_turn"]}，即使零成本也不比低频好。传统逆波动配置在同一账本下年化 {N["hf_inverse"]}（Sharpe {N["hf_inverse_sh"]}），高于 PairMask 混合配置的 {N["hf_pm"]}（Sharpe {N["hf_pm_sh"]}）。更频繁的调仓没有带来足够高的净收益和夏普比率，因此高频结果只保留一页备用（附录 C）。',
-        f'The intraday acceptance study (32 stocks, 2024–2025, five-minute ledger) gives the direct reason for choosing a low-frequency route. Under institutional fees that include commission, stamp duty, transfer fees and slippage, rebalancing once a month earns {N["f0_real"]}, once a day {N["f1_real"]} and four times a day only {N["f2_real"]}; the last turns over {N["f2_turn"]} of the portfolio a day and is no better than the low-frequency rules even at zero cost. In the same ledger the traditional inverse-volatility rule earns {N["hf_inverse"]} (Sharpe {N["hf_inverse_sh"]}) against {N["hf_pm"]} for the PairMask hybrid (Sharpe {N["hf_pm_sh"]}). Faster trading did not deliver a high enough net return or Sharpe ratio, so the intraday results are kept to one backup page (Appendix C).'))
-    P(L('范围说明：5,333 只股票的 24 年回测与 32 只股票的 PairMask 短期实验分别报告。PairMask 没有参与第六章任何主策略，长期主策略的风险改善不能归功于 PairMask；其真实金融收益、波动和回撤没有稳定改善。',
-        'Scope: the 24-year backtest of 5,333 stocks and the short PairMask experiment on 32 stocks are reported separately. PairMask takes no part in any main strategy of Chapter 6, so the long-run risk improvement cannot be credited to it, and its own financial returns, volatility and drawdowns show no stable improvement.'))
+    P(L('S 只能统计过去一年的共同坏日，默认过去的搭配会延续。PairMask 是小组早期训练的模型，预测未来一小时内八个行业（石油石化、钢铁、工程机械、家电、白酒、医药、通信、电力）中哪些会同时进入高波动状态；八个行业各有承压与未承压两种状态，共 2⁸ = 256 种联合状态。边际概率回答“单个行业承压的可能性”；CB（条件伯努利）在知道预计承压行业数的前提下按各行业倾向分配；PairMask 进一步考虑特定行业对的交互：P(X = x | h) = P(K = |x| | h) × P(X = x | K = |x|, h)。',
+        'S only counts bad days over the past year and assumes pairings persist. PairMask, trained earlier by the group, predicts which of eight sectors (oil, steel, machinery, appliances, spirits, pharmaceuticals, telecom, power) enter a high-volatility state together within the next hour; each sector is stressed or calm, giving 2⁸ = 256 states. Marginal probabilities give the chance a single sector is stressed; conditional Bernoulli (CB) allocates probabilities given the expected number of stressed sectors; PairMask adds interactions between particular pairs: P(X = x | h) = P(K = |x| | h) × P(X = x | K = |x|, h).'))
+    P(L(f'既有结果全部复用，未重新训练。预测层面，2024–2025 年 968 个面板日上“半数资金承压”事件的 Brier 误差由历史法的 {N["brier_hist"]} 降到 PairMask 的 {N["brier_pm"]}，但 CB（{N["brier_cb"]}）与独立边际（{N["brier_ind"]}）达到同一水平，说明金融风险信息主要来自边际与承压行业数，行业对交互的额外贡献很小。配置层面（表 19），按联合分布优化行业权重把实际承压资金集中度 Z² 从 {N["z_base"]} 降到 {N["z_pm"]}（−{N["z_gain"]}）；但 23 个共同持有月净年化 {N["law_pm_cagr"]} 低于历史法 {N["law_hist_cagr"]}，回撤 {N["law_pm_mdd"]} 对 {N["law_hist_mdd"]}。需要明确：PairMask 预测的是“共同高波动”，不是共同亏损；Z² 是同时处于高波动的资金比例，不是财富损失，因此 {N["z_gain"]} 的集中度改善不能表述为 {N["z_gain"]} 的真实投资风险改善。更早的 A–D 对照中，D（PairMask）与 C（条件伯努利）的月均净收益差仅 {N["pm_dc"]} 个基点，95% 区间 [{N["pm_dc_lo"]}, {N["pm_dc_hi"]}]，统计上无法区分；大部分承压改善也能由简单联合优化取得。高频实验在附录 C，仅作备用。',
+        f'All results are reused; no model was retrained. For forecasting, over 968 panel-days in 2024–2025 the Brier error of the half-capital stress event falls from {N["brier_hist"]} under the historical law to {N["brier_pm"]} under PairMask, but CB ({N["brier_cb"]}) and independent marginals ({N["brier_ind"]}) reach the same level, so the financial information comes mainly from marginals and the stressed count, with little extra from pair interactions. For allocation (Table 19), optimizing sector weights on the joint law lowers realized stressed-capital Z² from {N["z_base"]} to {N["z_pm"]} (−{N["z_gain"]}); over the 23 shared holding months, however, net CAGR of {N["law_pm_cagr"]} trails the historical law’s {N["law_hist_cagr"]}, with drawdown {N["law_pm_mdd"]} versus {N["law_hist_mdd"]}. Two clarifications: PairMask forecasts common high volatility, not common losses, and Z² is the share of capital in jointly volatile sectors, not a wealth loss, so the {N["z_gain"]} concentration gain cannot be described as a {N["z_gain"]} improvement in investment risk. In the earlier A–D comparison the monthly net difference between D (PairMask) and C (conditional Bernoulli) is only {N["pm_dc"]} basis points with a 95% interval of [{N["pm_dc_lo"]}, {N["pm_dc_hi"]}], statistically indistinguishable; most of the concentration gain is also attainable with simple joint optimization. The intraday experiment is in Appendix C as a backup.'))
+    TAB(*T['t11'], caption=L('四种联合分布的行业配置结果（23 个共同持有月，10 bp）', 'Sector allocation under four joint laws (23 shared holding months, 10 bp)'), size=7.8)
+    FIG('pm_alloc', L('行业配置：实际承压集中度与 23 个持有月的收益、回撤', 'Sector allocation: realized stress concentration and 23-month return and drawdown'), 14.6)
+    P(L('范围说明：5,333 只股票的 24 年回测与 32 只股票的 PairMask 短期实验分别报告；PairMask 没有参与第六章任何主策略，长期主策略的风险改善不能归功于它。',
+        'Scope: the 24-year backtest of 5,333 stocks and the 32-stock PairMask experiment are reported separately. PairMask takes no part in any main strategy of Chapter 6, so the long-run risk improvement cannot be credited to it.'))
 
-    # ---- chapter 8 -------------------------------------------------------------------------
+    # ---- chapter 8 --------------------------------------------------------------------------
     H(L('第八章  结论与局限', 'Chapter 8  Conclusions and limitations'), 1)
-    H(L('共同下跌指标是否具有资产定价意义？', 'Is the co-distress score priced?'), 2)
-    P(L(f'有，但证据有条件。按 S 的五分组收益单调上升，高 S 股票在市场最差月份亏得更多，控制波动率和规模后方向不变，这与风险补偿的解释一致。不过市值加权价差的 t 值只有 {N["hl_t"]}，是否构成“异常收益”取决于规模因子的构造：本地 FF3 下 α 为 {N["hl_ff3"]}，CH-3 下为 {N["hl_ch3"]}（t = {N["hl_ch3_t"]}）。',
-        f'Yes, with conditions. Returns rise monotonically across the S quintiles, high-S stocks lose more in the worst market months, and the direction survives controls for volatility and size, all consistent with risk compensation. The value-weighted spread has a t-statistic of only {N["hl_t"]}, however, and whether it is “abnormal” depends on how the size factor is built: the alpha is {N["hl_ff3"]} under local FF3 and {N["hl_ch3"]} under CH-3 (t = {N["hl_ch3_t"]}).'))
-    H(L('它能否改善投资组合管理？', 'Does it improve portfolio management?'), 2)
-    P(L(f'能改善收益，难以单独提供回撤保护。基于 S 的中间三组持仓在同等风险预算下把年化提高约 {N["rb_vs_arb_cagr"]} 个百分点；最终策略“中间三组 + 15% 风险预算”保留 {N["ret_ratio"]} 的基准收益，最大回撤减少 {N["mdd_gain"]} 个百分点，ES95 改善 {N["es_gain"]}。但约 {N["share_of_dd_position"]}% 的回撤改善来自股票仓位下降，按 S 倾斜权重本身几乎不改变回撤；系统性下跌时低波动股票同样一起下跌，仓位管理才是回撤保护的主要来源。',
-        f'It improves returns but offers little drawdown protection on its own. Under the same risk budget, the S-based middle-three holdings add about {N["rb_vs_arb_cagr"]} percentage points of annual return. The final rule, middle three plus a 15% volatility budget, keeps {N["ret_ratio"]} of the benchmark return, cuts the maximum drawdown by {N["mdd_gain"]} points and improves ES95 by {N["es_gain"]}. About {N["share_of_dd_position"]}% of the drawdown reduction nevertheless comes from holding less equity, and tilting by S alone barely moves the drawdown. In systemic declines low-volatility stocks fall together; position sizing is the main source of protection.'))
-    H(L('PairMask 是否具有额外投资价值？', 'Does PairMask add investment value?'), 2)
-    P(L(f'目前没有稳定证据。PairMask 把行业承压资金集中度降低 {N["z_gain"]}，预测误差明显低于历史经验法，但与条件伯努利、独立边际相当；23 个月的净年化 {N["law_pm_cagr"]} 低于传统基准，高频调仓又被交易成本抵消。它提供的是关于“哪些行业可能同时承压”的信息，而不是可直接兑现的收益。',
-        f'There is no stable evidence so far. PairMask lowers the stressed-capital concentration by {N["z_gain"]} and forecasts far better than the historical law, but it matches conditional Bernoulli and independent marginals. Its 23-month net CAGR of {N["law_pm_cagr"]} trails the traditional benchmark, and faster trading is absorbed by transaction costs. It offers information about which sectors may stress together, not a return that can be harvested directly.'))
-    H(L('局限', 'Limitations'), 2)
-    BULLET(L('样本期都曾在项目早期被分析过，分期检验不是完全独立的确认性测试；中间三组规则也来自早期探索。',
-              'Every period had been analyzed earlier in the project, so the sub-period checks are not fully independent confirmation, and the middle-three rule itself came from early exploration.'))
-    BULLET(L('行情档案缺少历史 ST 标记和退市回收值；停牌整月的持仓按无风险利率估值，卖出的可成交性未逐一核实。',
-              'The price archive lacks historical ST flags and delisting recoveries; holdings suspended for a whole month are valued at the risk-free rate, and the tradability of sales was not verified case by case.'))
-    BULLET(L('风险预算用 12 个月月度收益估计波动率，样本少、噪声大；15% 的目标波动率是事先给定的，未做参数搜索。',
-              'The risk budget estimates volatility from twelve monthly returns, a small and noisy sample; the 15% target is pre-specified and was not tuned.'))
-    BULLET(L('H−L 是理论价差，未考虑融券成本与可行性；PairMask 实验只有 32 只股票、23 个共同持有月。',
-              'H−L is a theoretical spread that ignores short-borrowing cost and availability; the PairMask experiment covers 32 stocks and 23 shared holding months.'))
+    P(L(f'共同下跌指标有资产定价意义，但证据有条件。五组收益单调上升，高 S 股票在最差月份亏得更多，控制波动率与规模后方向不变；但市值加权价差 t 值约 {N["hl_t"]}，等权更显著说明价差与规模高度相关，“是否异常”取决于规模因子如何构造（FF3 α {N["hl_ff3"]}，CH-3 α {N["hl_ch3"]}）。',
+        f'The co-distress score carries asset-pricing information, with conditions. Returns rise monotonically across quintiles, high-S stocks lose more in the worst months, and the direction survives controls for volatility and size; but the value-weighted t-statistic is about {N["hl_t"]}, and the stronger equal-weighted result shows the spread is closely tied to size, so whether it is “abnormal” depends on how the size factor is built (FF3 alpha {N["hl_ff3"]}, CH-3 alpha {N["hl_ch3"]}).'))
+    P(L(f'它能否改善组合管理要分开看。统一仓位下，B 相对 A 年化高约 0.8 个百分点，但下行波动与 ES 更差；C 倾斜以小幅收益换取 ES 改善。最终候选“中间三组 + 15% 风险预算”保留 {N["ret_ratio"]} 的年化、回撤减少 {N["mdd_gain"]} 个百分点、ES 改善 {N["es_gain"]}，但约四分之三的回撤改善来自仓位，且 2013–2024 年落后于 A + 预算。',
+        f'Whether it improves portfolio management depends on the margin. At the same position, B earns about 0.8 points more a year than A but has worse downside and ES; the C tilt trades a little return for better ES. The final candidate keeps {N["ret_ratio"]} of the annual return, cuts the drawdown by {N["mdd_gain"]} points and improves ES by {N["es_gain"]}, but about three quarters of the drawdown gain comes from the lower position, and it trails A + budget in 2013–2024.'))
+    P(L(f'PairMask 提供“哪些行业可能同时承压”的信息，但没有稳定的投资收益；高频调仓被成本抵消。局限包括：样本期都曾在项目早期分析过，分期不是完全独立的确认；行情缺少完整的历史 ST、退市回收与停牌成交信息，卖出可成交性未逐一核实；风险预算只使用 12 个月月度收益估计波动率，噪声较大；15% 是目标波动率而非实现波动率；本报告描述的是成本调整后的模拟策略，不宣称逐笔真实可执行；PairMask 实验只有 32 只股票、23 个共同持有月。',
+        f'PairMask provides information about which sectors may stress together but no stable investment payoff, and faster intraday trading is absorbed by costs. Limitations: every period had been analysed earlier in the project, so sub-periods are not fully independent confirmation; the archive lacks complete historical ST flags, delisting recoveries and suspension fills, and sale execution was not verified case by case; the budget estimates volatility from twelve monthly returns, a noisy input; 15% is a target, not realized volatility; the report describes cost-adjusted simulated strategies and does not claim tick-by-tick executability; and the PairMask experiment covers 32 stocks and 23 shared holding months.'))
 
-    # ---- appendices ------------------------------------------------------------------------
+    # ---- appendices -------------------------------------------------------------------------
     H(L('附录 A  真实数据与组员贡献', 'Appendix A  Actual data and contributions'), 1)
-    P(L('下表为 2024 年 11 月末形成、2024 年 12 月持有的 15 行真实数据，包含列名、排序变量和收益率。S 与日波动率由 2023-11 至 2024-11 的日线计算；Q 为全市场按 S 的五分组，V 为按自身波动率的五分层；次月收益为 2024 年 12 月的复权收益。',
-        'The table shows fifteen real records formed at the end of November 2024 and held in December 2024, with column names, the sorting variable and realized returns. S and daily volatility use daily data from November 2023 to November 2024; Q is the whole-market S quintile and V the own-volatility band; the last column is the adjusted return of December 2024.'))
-    TAB(*snapshot_table(results, lang), size=8.5, widths=[.11, .16, .08, .075, .09, .055, .055, .155, .11])
+    P(L('下表为 2024 年 11 月末形成、12 月持有的 15 行真实数据，含列名、排序变量与收益率。Q 为全市场按 S 的五分组，V 为按自身波动率的五分层；末列为 2024 年 12 月复权收益。',
+        'Fifteen real records formed at the end of November 2024 and held in December 2024, with column names, the sorting variable and realized returns. Q is the whole-market S quintile, V the volatility band, and the last column the adjusted December 2024 return.'))
+    TAB(*snapshot_table(results, lang), size=8.0, widths=[.11, .16, .08, .075, .09, .055, .055, .155, .11])
     P(L('小组成员与分工（请如实填写，贡献比例合计 100%；名单须于 2026 年 12 月 10 日前报助教）。',
         'Group members and contributions (complete truthfully; shares must sum to 100%; the roster is due to the TA by December 10, 2026).'))
     TAB([L('姓名', 'Name'), L('学号', 'Student ID'), L('任务分工', 'Tasks'), L('编程负责人', 'Programming lead'), L('贡献 %', 'Share %')],
-        [['', '', '', '', ''] for _ in range(5)], size=9)
+        [['', '', '', '', ''] for _ in range(4)], size=8.6)
     H(L('附录 B  核心分析代码', 'Appendix B  Core analysis code'), 1)
-    P(L('以下摘录自仓库 src 目录：指标 S 的计算、单变量五分组的形成、风险预算与逐日估值、绩效指标计算。完整代码、数据说明与复现步骤见仓库 README。',
-        'Excerpts from the src folder of the repository: computing the score S, forming the univariate quintiles, the risk budget with daily valuation, and the performance statistics. Full code, data notes and replication steps are in the repository README.'))
+    P(L('摘录自仓库 src 目录：指标 S 的计算、单变量五分组、风险预算与统一仓位、绩效指标。完整代码与复现步骤见 README。',
+        'Excerpts from the src folder: the score S, the univariate quintiles, the risk budget with the unified path, and the performance statistics. Full code and replication steps are in the README.'))
     CODE('daily_signal.py', 20, 28)
     CODE('univariate_sort.py', 64, 80)
-    CODE('risk_strategies.py', 98, 106)
-    CODE('risk_strategies.py', 142, 157)
-    CODE('risk_performance.py', 19, 33)
+    CODE('risk_strategies.py', 155, 172)
+    CODE('final_bootstrap.py', 30, 45)
     H(L('附录 C  高频交易验收摘要（备用页）', 'Appendix C  Intraday acceptance summary (backup page)'), 1)
-    P(L(f'32 只股票（两套互不重叠的八行业面板）、2024–2025 年、五分钟连续账本，含 T+1、隔夜和费用。每日一次调仓时，传统逆波动配置净年化 {N["hf_inverse"]}（Sharpe {N["hf_inverse_sh"]}，ES95 {N["hf_inverse_es"]}），传统 Markowitz {N["hf_markowitz"]}（{N["hf_markowitz_sh"]}），历史联合 {N["hf_hist"]}，CB {N["hf_cb"]}，PairMask {N["hf_pm"]}（{N["hf_pm_sh"]}，ES95 {N["hf_pm_es"]}）。',
-        f'Thirty-two stocks in two disjoint eight-sector panels, 2024–2025, a continuous five-minute ledger with T+1, overnight returns and fees. With one rebalance a day, the traditional inverse-volatility rule earns {N["hf_inverse"]} (Sharpe {N["hf_inverse_sh"]}, ES95 {N["hf_inverse_es"]}), traditional Markowitz {N["hf_markowitz"]} ({N["hf_markowitz_sh"]}), the historical joint law {N["hf_hist"]}, CB {N["hf_cb"]} and PairMask {N["hf_pm"]} ({N["hf_pm_sh"]}, ES95 {N["hf_pm_es"]}).'))
-    TAB(*T['t12'], caption=L('表 C1  调仓频率与交易成本（PairMask 混合配置，T+1，净年化 %）',
-                              'Table C1  Rebalancing frequency and transaction costs (PairMask hybrid, T+1, net CAGR %)'), size=9)
-    FIG('pm_frequency', L('图 C1  调仓越频繁，交易成本越高', 'Figure C1  Faster rebalancing, higher trading costs'), 14.5)
+    P(L(f'32 只股票（两套互不重叠的八行业面板）、2024–2025 年、五分钟连续账本，含 T+1、隔夜与费用。制度费率下每月调仓一次净年化 {N["f0_real"]}，每日一次 {N["f1_real"]}，每日四次仅 {N["f2_real"]}；每日四次日均成交 {N["f2_turn"]}，零成本也不优于低频。更频繁的调仓没有带来足够高的净收益与夏普比率。',
+        f'Thirty-two stocks in two disjoint eight-sector panels, 2024–2025, a continuous five-minute ledger with T+1, overnight returns and fees. Under institutional fees, monthly rebalancing earns {N["f0_real"]}, daily {N["f1_real"]} and four times a day only {N["f2_real"]}; the last turns over {N["f2_turn"]} a day and is no better than the low-frequency rules even at zero cost. Faster trading did not deliver a high enough net return or Sharpe ratio.'))
+    TAB(*T['t12'], caption=L('调仓频率与交易成本（PairMask 混合配置，T+1，净年化 %）', 'Rebalancing frequency and transaction costs (PairMask hybrid, T+1, net CAGR %)'), size=8.4)
     H(L('附录 D  补充表格', 'Appendix D  Supplementary tables'), 1)
-    TAB(*T['t2b'], caption=L('表 D1  等权五分组的平均月度原始收益（稳健性检验，%）', 'Table D1  Mean monthly raw returns, equal-weighted quintiles (robustness, %)'), size=9.5)
-    TAB(*T['t3b'], caption=L('表 D2  等权五分组的异常收益与 t 值（稳健性检验，月度 %）', 'Table D2  Abnormal returns, equal-weighted quintiles (robustness, monthly %)'), size=9.5)
-    TAB(*T['t4c'], caption=L('表 D3  最低波动层内 S 分组（LV-CD）的满仓净绩效，2001-02 至 2024-12，10 bp', 'Table D3  Fully invested net performance of the calm-band S groups (LV-CD), 2001-02 to 2024-12, 10 bp)'), size=9)
-    TAB(*T['t9'], caption=L('表 D4  参考目标判定（相对满仓传统低波动基准）', 'Table D4  Reference-target checks (relative to the fully invested low-volatility benchmark)'), size=8)
+    TAB(*T['t4c'], caption=L('最低波动层内 S 分组的满仓净绩效（2001-02 至 2024-12，10 bp）', 'Fully invested net performance of the calm-band S groups (2001-02 to 2024-12, 10 bp)'), size=8.4)
+    TAB(*T['t3b'], caption=L('等权五分组的异常收益与 t 值（稳健性，月度 %）', 'Abnormal returns, equal-weighted quintiles (robustness, monthly %)'), size=8.4)
+    TAB(*T['t9'], caption=L('参考目标判定（相对满仓传统低波动）', 'Reference-target checks (relative to fully invested low-volatility)'), size=7.6)
+    H(L('附录 E  复现说明与数据可得性', 'Appendix E  Replication and data availability'), 1)
+    P(L('全部结果由仓库 src 目录的脚本生成：univariate_sort.py（五分组与定价表）、risk_strategies.py（策略与日度净值）、risk_performance.py（绩效、分期、成本与压力窗口）、final_bootstrap.py（配对区块 bootstrap）、final_data.py（交付表格）、final_figures.py（图）、final_report.py 与 final_slides.py（文档）。日线行情为本地授权档案，只读使用，不随项目分发；运行前用环境变量 ASHARE_DAILY_CACHE 指向标准化日线目录。PDF 由 LibreOffice 从 DOCX/PPTX 转换。',
+        'Every result is produced by scripts in the repository’s src folder: univariate_sort.py (quintiles and pricing tables), risk_strategies.py (strategies and daily net value), risk_performance.py (performance, sub-periods, costs, stress windows), final_bootstrap.py (paired block bootstrap), final_data.py (delivery tables), final_figures.py (figures), and final_report.py / final_slides.py (documents). The daily quotes are a licensed local archive, read only and not redistributed; set ASHARE_DAILY_CACHE to the standardized daily folder before running. PDFs are converted from DOCX/PPTX with LibreOffice.'))
+    P(L('数据限制：行情档案缺少完整的历史 ST 标记、退市回收值与停牌期间的成交信息；行业分类与 PairMask 面板为小组早期冻结的研究资产。本文所有收益均为成本调整后的模拟结果。',
+        'Data limits: the archive lacks complete historical ST flags, delisting recoveries and trading records during suspensions; the sector classification and PairMask panels are frozen research assets from earlier in the project. All returns here are cost-adjusted simulations.'))
     doc.save(out / f'{name}.docx')
     return out / f'{name}.docx'
 

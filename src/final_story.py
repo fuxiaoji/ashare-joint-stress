@@ -11,8 +11,9 @@ SHORT = {('market', 'full'): 'mkt', ('lowvol', 'full'): 'a', ('middle', 'full'):
 MAIN = [('market', 'full'), ('lowvol', 'full'), ('middle', 'full'), ('tilt25', 'full'), ('lowvol', 'budget'), ('middle', 'budget')]
 
 
-def numbers(results):
+def numbers(results, lang='zh'):
     """Every figure quoted in the text, already formatted (returns in percent)."""
+    zh = lang == 'zh'
     n = {}
     pct = lambda x, d=2: f'{100 * x:.{d}f}%'
     pcts = lambda x, d=2: f'{100 * x:+.{d}f}%'
@@ -152,6 +153,46 @@ def numbers(results):
     for strategy, rule in [('market', 'full'), ('lowvol', 'full'), ('middle', 'full'), ('lowvol', 'budget'), ('middle', 'budget')]:
         row = results.perf(strategy, rule)
         n[SHORT[(strategy, rule)] + '_wealth'] = f'{(1 + row.cagr) ** (row.months / 12):.1f}'
+    # Unified-position experiment and tradeability statistics.
+    for tag, key in [('a', ('lowvol', 'unified')), ('b', ('middle', 'unified')), ('c25', ('tilt25', 'unified')), ('c50', ('tilt50', 'unified')),
+                     ('a75', ('lowvol', 'fixed')), ('b75', ('middle', 'fixed')), ('c5075', ('tilt50', 'fixed'))]:
+        row = results.perf(*key)
+        n.update({f'{tag}u_cagr': pct(row.cagr), f'{tag}u_vol': pct(row.vol), f'{tag}u_ds': pct(row.downside), f'{tag}u_mdd': pct(row.mdd),
+                  f'{tag}u_es': pct(row.es95), f'{tag}u_sh': num(row.sharpe), f'{tag}u_so': num(row.sortino), f'{tag}u_ca': num(row.calmar),
+                  f'{tag}u_wealth': f'{row.wealth:.2f}', f'{tag}u_eq': pct(row.equity, 1), f'{tag}u_to': pct(row.turnover)})
+    for tag, key in [('a', ('lowvol', 'unified')), ('b', ('middle', 'unified')), ('c25', ('tilt25', 'unified')), ('c50', ('tilt50', 'unified'))]:
+        for period, suffix in [('early', '_e'), ('late', '_l'), ('extension', '_x')]:
+            row = results.perf(*key, period)
+            n.update({f'{tag}u{suffix}_cagr': pct(row.cagr), f'{tag}u{suffix}_mdd': pct(row.mdd), f'{tag}u{suffix}_es': pct(row.es95)})
+    uniform = results.unified_shortfall
+    n.update(uni_target=pct(uniform.loc[('unified', 'lowvol'), 'target'], 1), uni_realized=pct(uniform.loc[('unified', 'lowvol'), 'realized'], 1),
+             uni_short=pct(uniform.loc[('unified', 'lowvol'), 'shortfall'], 1), uni_short_max=pct(uniform.loc[('unified', 'lowvol'), 'shortfall_max'], 1),
+             uni_short_months=f"{int(uniform.loc[('unified', 'lowvol'), 'months_short'])}/{int(uniform.loc[('unified', 'lowvol'), 'months'])}",
+             fixed_target=pct(uniform.loc[('fixed', 'lowvol'), 'target'], 1), fixed_realized=pct(uniform.loc[('fixed', 'lowvol'), 'realized'], 1))
+    boot = results.bootstrap.set_index(['strategy', 'rule', 'benchmark', 'benchmark_rule', 'statistic'])
+    def interval(key, digits=2, scale=100):
+        value, lo, hi = boot.loc[key, ['estimate', 'lo', 'hi']]
+        if zh:
+            return f'{scale * value:+.{digits}f}（95% 区间 {scale * lo:+.{digits}f} 至 {scale * hi:+.{digits}f}）'
+        return f'{scale * value:+.{digits}f} (95% interval {scale * lo:+.{digits}f} to {scale * hi:+.{digits}f})'
+    for tag, rule in [('b', 'unified'), ('c25', 'unified'), ('c50', 'unified')]:
+        strategy = {'b': 'middle', 'c25': 'tilt25', 'c50': 'tilt50'}[tag]
+        n[f'{tag}_boot_mean'] = interval((strategy, rule, 'lowvol', rule, 'mean'))
+        n[f'{tag}_boot_ds'] = interval((strategy, rule, 'lowvol', rule, 'downside'))
+        n[f'{tag}_boot_es'] = interval((strategy, rule, 'lowvol', rule, 'es'))
+    n.update(wealth_ratio=pct(results.perf(*FINAL).wealth / results.perf('lowvol', 'full').wealth, 1),
+             wealth_final=f'{results.perf(*FINAL).wealth:.2f}', wealth_a=f'{results.perf("lowvol", "full").wealth:.2f}',
+             wealth_b=f'{results.perf("middle", "full").wealth:.2f}',
+             uni_wealth_ratio=pct(results.perf('middle', 'unified').wealth / results.perf('lowvol', 'unified').wealth, 1),
+             pos_first_a=f'{100 * (results.perf("lowvol", "budget").mdd - results.perf("lowvol", "full").mdd):.2f}',
+             pos_first_b=f'{100 * (results.perf(*FINAL).mdd - results.perf("lowvol", "budget").mdd):.2f}',
+             sel_first_a=f'{100 * (results.perf("middle", "full").mdd - results.perf("lowvol", "full").mdd):.2f}',
+             sel_first_b=f'{100 * (results.perf(*FINAL).mdd - results.perf("middle", "full").mdd):.2f}',
+             interaction=f'{100 * ((results.perf(*FINAL).mdd - results.perf("lowvol", "budget").mdd) - (results.perf("middle", "full").mdd - results.perf("lowvol", "full").mdd)):.2f}',
+             late_arb_cagr=pct(results.perf('lowvol', 'budget', 'late').cagr), late_arb_mdd=pct(results.perf('lowvol', 'budget', 'late').mdd),
+             late_arb_es=pct(results.perf('lowvol', 'budget', 'late').es95), late_c50_cagr=pct(results.perf('tilt50', 'budget', 'late').cagr),
+             late_c50_mdd=pct(results.perf('tilt50', 'budget', 'late').mdd), late_c50_es=pct(results.perf('tilt50', 'budget', 'late').es95),
+             late_brb_cagr=pct(results.perf(*FINAL, 'late').cagr), late_brb_es=pct(results.perf(*FINAL, 'late').es95))
     # PairMask and the intraday acceptance.
     ai = results.ai[results.ai.panel == 'composite'].set_index(['method', 'budget'])
     paired = results.ai_paired[results.ai_paired.panel == 'composite'].set_index('budget')

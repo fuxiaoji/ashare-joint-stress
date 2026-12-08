@@ -19,7 +19,9 @@ The project is closed out as a course assignment following the instructor's feed
 | Q5 (highest S) | 1.034% | 1.62 | −0.032% | 0.342% |
 | H−L | 0.453% | 1.42 | −0.139% | 0.435% (t = 2.45) |
 
-Strategies (net of 10 bp, daily statistics): the final rule, middle three S groups plus a 15% volatility budget, earns a net 9.12% a year, keeps 93.8% of the 9.73% traditional low-volatility return, cuts the maximum drawdown to −44.54% (benchmark −63.37%), with daily ES95 of −2.54% and a Sortino ratio of 0.68. About 77% of the drawdown reduction comes from holding less equity and 23% from the S-based holdings.
+Strategies (net of 10 bp, daily statistics): the final candidate, middle three S groups plus a 15% volatility budget, earns a net 9.12% a year and keeps 93.8% of the 9.73% traditional return (cumulative wealth 8.07 versus 9.21, a ratio of 87.6%), cutting the maximum drawdown to −44.54% (benchmark −63.37%) with daily ES95 of −2.54% and Sortino of 0.68. The two decompositions of the drawdown gain are 14.45 + 4.38 points (position first) and 0.38 + 18.45 points (selection first), with an interaction of 3.99.
+
+Unified-position experiment (A’s 15% budget path applied to four pools): B earns 9.28% against 8.45% for A but with worse downside and ES; C0.50 earns 8.24% with ES of −2.32%, trading a little return for a better tail. The constant 75% control earns 8.35% with a −51.64% drawdown.
 
 ### Reproduction
 

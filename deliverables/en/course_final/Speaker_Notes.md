@@ -28,7 +28,7 @@ This page covers the risk factors and the spread. The risk-free rate averages 0.
 
 This is the Fama-style sort required by the course. At each month-end, rank all eligible stocks by S from low to high and split them into five equal groups: Q1 is the lowest 20%, Q5 the highest. Names and weights are fixed with information known in that month. The main result is value weighted, and equal weights serve as robustness. We then hold for one month and record the realized return. Q5 minus Q1 is the high-minus-low spread H−L. The next month we repeat. The procedure uses only information available at formation, never future data. Note that Q1 to Q5 here is the whole-market univariate sort. Our earlier double sort, volatility bands first and then S, is called CD1 to CD5 in the report and is kept separate.
 
-## 8. Raw monthly returns of the five groups and H−L (value weighted, 2001–2024)
+## 8. Raw monthly returns of the five groups and H−L: value weighted versus equal weighted
 
 Here are the results. The dark bars are the value-weighted main result: mean monthly returns from Q1 to Q5 are 0.581%, 0.752%, 0.763%, 0.897% and 1.034%, rising group by group. The high-minus-low spread is 0.453% a month with a Newey–West t-statistic of 1.42. The grey bars are the equal-weighted results, with a larger spread of 0.687% and a t-statistic of 3.59. So the first conclusion is that high-S stocks do earn more on average, in the direction predicted by risk compensation. But the value-weighted t-statistic is only about 1.4, below the usual significance level, and we state that honestly.
 
@@ -56,38 +56,42 @@ More important is the drawdown chart. The market fell as much as -70.49%. Tradit
 
 This is the project’s central table; every statistic comes from the same daily wealth paths. Let us go row by row. The market earns only 4.2% with a drawdown of minus 70%. Fully invested traditional low volatility earns 9.73% with a drawdown of minus 63.4%. The middle three earns more but with almost the same drawdown. The S tilt earns slightly less with almost the same drawdown, so reweighting alone does not protect the portfolio. Traditional low volatility with budget earns 8.45%, keeps 87% of the benchmark and cuts the drawdown to minus 48.9%. The middle three with budget earns 9.12%, keeps 94%, has a drawdown of minus 44.5%, improves ES and downside deviation by more than a quarter, and has the highest Sortino and Calmar. On the right are returns by sub-period and by cost: in 2013–2024 both budget strategies earn about 11%, and raising costs from 0 to 20 basis points lowers the annual return by less than one percentage point.
 
-## 15. How PairMask forecasts joint risk, and how it differs from CB
+## 15. Unified position: what is left of S once the position is fixed?
+
+A + budget and B + budget do not hold the same position (77.7% versus 74.5%), so their gap is not pure selection. This experiment fixes A’s monthly 15% budget as a common path and invests it in four stock pools with identical target equity, timing and costs, plus a constant 75% control. On the left, B earns 9.28% at the same position against 8.45% for A, lifting wealth from 6.96 to 8.36, a ratio of 120.1%. But B’s ES95 is -2.63%, worse than A’s -2.42%, and its downside is worse too. The C tilt goes the other way: slightly lower return, ES improved to -2.32%. The right bars show drawdown and ES. S adds return through selection but not for free: it also enlarges tail risk, and the position still drives drawdowns. The constant 75% control is slightly worse than the dynamic budget, so de-risking adds a little value.
+
+## 16. How PairMask forecasts joint risk, and how it differs from CB
 
 The last part is PairMask, which we present as a forward-looking extension. S has a limitation: it only counts co-distress that has already happened over the past year, like driving by the rear-view mirror. PairMask is a model our group trained earlier. It looks ahead: it predicts which of eight sectors will enter a high-volatility state together within the next hour. You do not need the neural network details, only three ideas. First, marginal probabilities: the chance that a single sector is stressed. Second, conditional Bernoulli, or CB: it knows roughly how many sectors will be stressed and allocates by each sector’s own tendency. Third, PairMask: it further accounts for particular sector pairings, such as whether telecom and appliances tend to stress together. The bars on the right show forecast error, lower is better. The historical law has an error of 0.0516; PairMask brings it down to 0.0323, a clear improvement. But CB and independent marginals are about the same, so the financially useful information is mostly “how many sectors are stressed”.
 
-## 16. PairMask allocation results and the limits of high-frequency trading
+## 17. PairMask allocation results and the limits of high-frequency trading
 
 So can PairMask help us make money? The upper charts show the real sector allocation results. Optimizing weights directly on the PairMask joint law lowers the stressed-capital concentration Z² from 0.0443 to 0.0353, about 20.3%. Less capital does sit in sectors that stress together. But note that Z² is not a loss; it measures the share of capital in jointly high-volatility sectors. The bars on the right show returns: over 23 months PairMask earns 16.14% a year, below the historical law’s 18.92%, with a deeper drawdown. We also tried faster rebalancing. The table below gives the intraday acceptance results under realistic fees: 13.52% a year when rebalancing monthly, 9.60% daily and only 0.53% four times a day, because that turns over 52.79% of the portfolio every day. The conclusion: the high-frequency route does not pay, and we choose the low-frequency risk-management route. PairMask takes no part in any of the earlier main strategies.
 
-## 17. Conclusions
+## 18. Conclusions
 
 Four conclusions. First, co-distress risk is compensated: returns rise monotonically from the lowest to the highest S group, although significance is limited and whether the spread is “abnormal” depends on which size factor we use. Second, managing risk with S raises returns but hardly reduces drawdowns on its own: under the same risk budget, the middle three earns 0.67 percentage points more a year than traditional low volatility. Third, what really cuts the drawdown from minus 63% to minus 45% is mainly the 15% risk budget, in other words holding fewer stocks and more cash. About three quarters of the drawdown improvement comes from the lower equity share. The final strategy is the middle three plus the risk budget: it keeps 94% of the return and reduces the drawdown by 19 percentage points. Fourth, PairMask lowers the concentration of capital in jointly stressed sectors but has not yet produced a stable improvement in returns. The study has limits: all sample periods had been analyzed earlier, so the sub-period checks are not fully independent confirmation. Thank you.
 
-## 备用 18. Double sort: S groups after controlling own volatility (CD1–CD5)
+## 备用 19. Double sort: S groups after controlling own volatility (CD1–CD5)
 
 If high S were just another name for high volatility, this 5×5 table would show it. Stocks are first split into five own-volatility bands and then into five S groups inside each band. Along every row the mean return mostly rises from left to right, and CD5 minus CD1 is positive in all five bands, between 0.18% and 0.58%, though only bands 1、3 are significant at 10%. Pooled over the bands, the CD spread is 0.458% a month with a t-statistic of 1.73 and a size loading of 0.87. So S is not the same as own volatility, but it is strongly related to size.
 
-## 备用 19. Equal-weighted robustness
+## 备用 20. Equal-weighted robustness
 
 The main test is value weighted because prices of large firms are more reliable. But small firms are more numerous, and an equal-weighted sort tells us whether the conclusion rests only on a few large caps. On the left, equal-weighted raw returns run from 0.71% to 1.40%, and the spread widens to 0.687% a month with a t-statistic of 3.59. On the right, the equal-weighted FF3 alpha is 0.362% with a t-statistic of 2.51 and the CH-3 alpha 0.626% with 3.53, both stronger than value weighting. The direction is the same under both schemes.
 
-## 备用 20. Shared stress windows and attribution
+## 备用 21. Shared stress windows and attribution
 
 Stress periods use one market definition shared by all strategies: the four deepest one-year windows of the capitalization-weighted all-A-share portfolio. Fully invested low volatility loses -58.09% in the 2007 to 2008 window, only a little better than the market; the budget cuts that loss to -21.53%. The right-hand panel answers where the improvement comes from. Taking position first, 77% of the 18.8-point drawdown reduction comes from holding less equity and 23% from the S-based holdings. Changing holdings alone at full equity leaves the drawdown almost unchanged.
 
-## 备用 21. Reference-target checks
+## 备用 22. Reference-target checks
 
 This table checks the three pre-stated reference targets: keep at least 90% of the positive annual return, cut the maximum drawdown by at least 3 percentage points, and improve ES or downside deviation by at least 5%. Only the middle three with risk budget, and its constant-share version, meet all three. Traditional low volatility with budget cuts drawdown and tail risk further but keeps only 86.8% of the return. The two S-tilt versions earn less and also miss the targets.
 
-## 备用 22. Actual data snapshot (15 rows)
+## 备用 23. Actual data snapshot (15 rows)
 
 These are the real records required by the course: fifteen rows formed at the end of November 2024 and held in December. Each row has the ticker, name, sorting variable S, daily volatility, whole-market S group, volatility band, market capitalization and the next-month return. S ranges from about 10.8% to 45.9%, and the groups are equal-sized cuts of S.
 
-## 备用 23. PairMask sector allocation: full, alert and constant equity
+## 备用 24. PairMask sector allocation: full, alert and constant equity
 
 A weights sectors by inverse historical volatility, B tilts by marginal stress, C is conditional Bernoulli and D is PairMask. Fully invested, D matches C in return and drawdown. Cutting equity by the probability that at least four sectors are stressed lowers the volatility of D from 16.78% to 15.35%; yet fixing equity at the same average level gives even lower volatility and drawdown. The risk reduction comes from holding more cash, not from PairMask timing, and the alert probability is shared by CB and PairMask.

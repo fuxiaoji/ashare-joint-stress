@@ -30,7 +30,7 @@ def metrics(net, riskfree, months):
                 mdd=drawdown.min(), es95=tail.mean(), worst=net.min(),
                 sharpe=excess.mean() / excess.std(ddof=1) * np.sqrt(scale),
                 sortino=excess.mean() / downside * np.sqrt(scale),
-                calmar=growth / abs(drawdown.min()), sessions=count, per_year=scale)
+                calmar=growth / abs(drawdown.min()), wealth=nav[-1], sessions=count, per_year=scale)
 
 
 def episodes(market, dates, length=250, count=4):
