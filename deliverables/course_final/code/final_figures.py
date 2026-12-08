@@ -86,13 +86,13 @@ def draw(results, lang, out):
                 ax.text(d + .47, 7 - i + .43, L('坏日', 'bad'), ha='center', va='center', size=9, color=RED, weight='bold')
     ax.add_patch(Rectangle((-.05, .04), 10, 1, fill=False, ec=TEAL, lw=2.4))
     ax.set_xticks(np.arange(10) + .47, [L('第 %d 天' % (d + 1), 'Day %d' % (d + 1)) for d in range(10)])
-    ax.set_yticks(np.arange(8) + .45, sectors[::-1]); ax.tick_params(length=0)
+    ax.set_yticks(np.arange(8) + .45, sectors[::-1]); ax.tick_params(length=0); ax.set_ylim(-.02, 7.9)
     for side in ax.spines.values():
         side.set_visible(False)
     share = (2 / 7 + 4 / 7 + 0 / 7) / 3
     ax.set_title(L('通信股有 3 个坏日；坏日中其他股票也处于坏日的比例分别为 2/7、4/7、0/7，S ≈ 29%（教学示意，假设数据）',
                    'Telecom has three bad days; the share of peers also in distress is 2/7, 4/7 and 0/7, so S ≈ 29%\n(illustration with hypothetical data)'),
-                size=11, loc='left')
+                size=11, loc='left', pad=12)
     save(fig, 'signal_example')
 
     fig, ax = plt.subplots(figsize=(11.2, 3.5), layout='constrained')
