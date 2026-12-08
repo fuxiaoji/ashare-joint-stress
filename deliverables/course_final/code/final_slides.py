@@ -193,7 +193,7 @@ def build(results, lang):
     takeaway(s, L('只用形成月已知的信息确定名单与权重，持有下一月', 'Names and weights use formation-month information only; hold for the next month'))
 
     # 8 raw returns
-    s = base(kicker, L('五组原始月收益及 H−L（市值加权，2001–2024）', 'Raw monthly returns of the five groups and H−L (value weighted, 2001–2024)'),
+    s = base(kicker, L('五组原始月收益及 H−L：市值加权与等权', 'Raw monthly returns of the five groups and H−L: value weighted versus equal weighted'),
              L(f'结果是这张表和这张图。深色柱子是市值加权的主结果：Q1 到 Q5 的平均月收益分别是 {N["q1"]}、{N["q2"]}、{N["q3"]}、{N["q4"]} 和 {N["q5"]}，一组比一组高，是单调递增的。高减低价差是每月 {N["hl"]}，用 Newey–West 调整后的 t 值是 {N["hl_t"]}。灰色柱子是等权结果，价差更大，是每月 {N["ew_hl_raw"]}，t 值 {N["ew_hl_raw_t"]}。所以第一个结论是：S 高的股票平均收益确实更高，方向和我们讲的风险补偿是一致的。但市值加权的 t 值只有 1.4 左右，还达不到通常的显著水平，这一点我们要如实说明。',
                f'Here are the results. The dark bars are the value-weighted main result: mean monthly returns from Q1 to Q5 are {N["q1"]}, {N["q2"]}, {N["q3"]}, {N["q4"]} and {N["q5"]}, rising group by group. The high-minus-low spread is {N["hl"]} a month with a Newey–West t-statistic of {N["hl_t"]}. The grey bars are the equal-weighted results, with a larger spread of {N["ew_hl_raw"]} and a t-statistic of {N["ew_hl_raw_t"]}. So the first conclusion is that high-S stocks do earn more on average, in the direction predicted by risk compensation. But the value-weighted t-statistic is only about 1.4, below the usual significance level, and we state that honestly.'))
     picture(s, 'quintile_bars_weights', .55, 1.8, 7.75, 4.3)
