@@ -181,13 +181,13 @@ def summary(results):
     r.font.size, r.font.bold = Pt(15), True; r.font.color.rgb = RGBColor.from_string(INK)
     P('样本：2001 年 1 月–2024 年 12 月，288 个月，5,333 只沪深 A 股，644,307 个股票月；2025 年单独报告。', 9, GRAY, space=6)
     rows = [
-        ['统一仓位后 S 还有价值吗？', N['b_boot_mean'] + ' 个百分点的年化优势（B 对 A），但 ES 更差；C 倾斜 ES 改善 ' + N['c50_boot_es'] + ' 个百分点'],
+        ['统一仓位后 S 还有价值吗？', 'B 对 A 的年化优势 ' + N['b_boot_cagr'] + ' 个百分点，但 ES 损失更大；C 倾斜 ES 损失减少 ' + N['c50_boot_es_gain'] + ' 个百分点'],
         ['高 S 是否获得补偿？', f'Q1 {N["q1"]} → Q5 {N["q5"]}（月均，单调）；H−L {N["hl"]}，HAC t = {N["hl_t"]}'],
         ['传统因子能解释多少？', f'本地 FF3：规模贡献 {N["d_size"]}，α = {N["hl_ff3"]}（t = {N["hl_ff3_t"]}）；CH-3 α = {N["hl_ch3"]}（t = {N["hl_ch3_t"]}）'],
         ['最终策略', f'中间三组 + 15% 风险预算：净年化 {N["brb_cagr"]}，波动 {N["brb_vol"]}，回撤 {N["brb_mdd"]}，ES95 {N["brb_es"]}'],
         ['保留多少长期收益？', f'保留满仓传统低波动 {N["ret_ratio"]} 的年化（{N["brb_cagr"]} 对 {N["a_cagr"]}）；累计财富 {N["wealth_final"]} 对 {N["wealth_a"]}，比值 {N["wealth_ratio"]}'],
         ['下行改善了多少？', f'回撤改善 {N["mdd_gain"]} 个百分点，ES95 改善 {N["es_gain"]}，下行波动率改善 {N["ds_gain"]}，Sortino {N["a_so"]} → {N["brb_so"]}'],
-        ['改善来自哪里？', f'约 {N["share_of_dd_position"]}% 来自降低股票仓位，{N["share_of_dd_selection"]}% 来自基于 S 的持仓；满仓只换持仓时回撤仅改善 {N["selection_alone_mdd"][1:]} 个百分点'],
+        ['改善来自哪里？', f'先减仓：{N["pos_first_a"]} + {N["pos_first_b"]} 个百分点；先选股：{N["sel_first_a"]} + {N["sel_first_b"]} 个百分点；交互 {N["interaction"]}（描述性顺序分解，非因果归因）'],
         ['PairMask 的价值', f'承压资金集中度 Z² {N["z_base"]} → {N["z_pm"]}（−{N["z_gain"]}）；23 个月年化 {N["law_pm_cagr"]}，低于历史法 {N["law_hist_cagr"]}；高频调仓被成本抵消（F2 制度费率年化 {N["f2_real"]}）'],
     ]
     TAB(['问题', '结果'], rows, size=9.2, widths=[.24, .76])

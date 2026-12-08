@@ -8,6 +8,7 @@
 
 - 中文：[报告 PDF](deliverables/zh/course_final/共同下跌风险与投资组合风险管理_课程报告.pdf) · DOCX · [演示 PDF](deliverables/zh/course_final/共同下跌风险与投资组合风险管理_课堂展示.pdf) · PPTX · [逐页演讲稿](deliverables/zh/course_final/逐页演讲稿.md)
 - 英文：[Report PDF](deliverables/en/course_final/Co-distress_Risk_and_Portfolio_Risk_Management_Report.pdf) · DOCX · Presentation PDF · PPTX · Speaker notes
+- 审计与答辩：[修复清单](deliverables/course_final/docs/AUDIT_PLAN.md) · [最终审计说明](deliverables/course_final/docs/FINAL_AUDIT_ZH.md) · [模拟答辩问答](deliverables/course_final/docs/TEACHER_QA_ZH.md) · [修订对照表](deliverables/course_final/docs/REVISION_LEDGER_ZH.csv)
 - 交付：[一页核心结果摘要](deliverables/course_final/一页核心结果摘要.pdf) · [课程要求验收清单](deliverables/course_final/课程要求验收清单.pdf) · [完整打包](deliverables/Joint_Risk_Project_Final_20261208.zip)
 - 表格：`deliverables/tables/Table_1…Table_12`（中英文）· 结果：`results/` 与 `deliverables/course_final/results/`
 

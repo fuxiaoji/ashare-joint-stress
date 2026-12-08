@@ -8,6 +8,7 @@ The project is closed out as a course assignment following the instructor's feed
 
 - Chinese: [report PDF](deliverables/zh/course_final/共同下跌风险与投资组合风险管理_课程报告.pdf) · DOCX · [slides PDF](deliverables/zh/course_final/共同下跌风险与投资组合风险管理_课堂展示.pdf) · PPTX · [speaker notes](deliverables/zh/course_final/逐页演讲稿.md)
 - English: [report PDF](deliverables/en/course_final/Co-distress_Risk_and_Portfolio_Risk_Management_Report.pdf) · DOCX · [slides PDF](deliverables/en/course_final/Co-distress_Risk_and_Portfolio_Risk_Management_Presentation.pdf) · PPTX · [notes](deliverables/en/course_final/Speaker_Notes.md)
+- Audit and defence: [audit register](deliverables/course_final/docs/AUDIT_PLAN.md) · [final audit note](deliverables/course_final/docs/FINAL_AUDIT_ZH.md) · [mock defence Q&A](deliverables/course_final/docs/TEACHER_QA_EN.md) · [revision ledger](deliverables/course_final/docs/REVISION_LEDGER_ZH.csv)
 - Delivery: [one-page summary (zh)](deliverables/course_final/一页核心结果摘要.pdf) · [requirement checklist (zh)](deliverables/course_final/课程要求验收清单.pdf) · [package](deliverables/Joint_Risk_Project_Final_20261208.zip)
 - Tables: `deliverables/tables/Table_1…Table_12` (bilingual) · Results: `results/` and `deliverables/course_final/results/`
 

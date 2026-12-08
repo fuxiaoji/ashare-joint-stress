@@ -75,6 +75,7 @@ def numbers(results, lang='zh'):
     for k in range(1, 6):
         row = results.perf(f'LV-CD{k}', 'full')
         n[f'lv{k}_cagr'] = pct(row.cagr); n[f'lv{k}_vol'] = pct(row.vol); n[f'lv{k}_mdd'] = pct(row.mdd)
+        n[f'lv{k}_es'] = pct(row.es95); n[f'lv{k}_es_loss'] = pct(-row.es95)
     band_spread = 100 * (results.cd_grid.CD5 - results.cd_grid.CD1)
     snap = results.snapshot()
     n.update(cd_low=f'{band_spread.min():.2f}%', cd_high=f'{band_spread.max():.2f}%', snap_s_min=f'{100 * snap.score.min():.1f}%', snap_s_max=f'{100 * snap.score.max():.1f}%')
@@ -169,17 +170,33 @@ def numbers(results, lang='zh'):
              uni_short=pct(uniform.loc[('unified', 'lowvol'), 'shortfall'], 1), uni_short_max=pct(uniform.loc[('unified', 'lowvol'), 'shortfall_max'], 1),
              uni_short_months=f"{int(uniform.loc[('unified', 'lowvol'), 'months_short'])}/{int(uniform.loc[('unified', 'lowvol'), 'months'])}",
              fixed_target=pct(uniform.loc[('fixed', 'lowvol'), 'target'], 1), fixed_realized=pct(uniform.loc[('fixed', 'lowvol'), 'realized'], 1))
-    boot = results.bootstrap.set_index(['strategy', 'rule', 'benchmark', 'benchmark_rule', 'statistic'])
-    def interval(key, digits=2, scale=100):
+    boot = results.bootstrap[results.bootstrap.block_months == 6].set_index(
+        ['strategy', 'rule', 'benchmark', 'benchmark_rule', 'statistic'])
+    def interval(key, scale=100, digits=2):
         value, lo, hi = boot.loc[key, ['estimate', 'lo', 'hi']]
         if zh:
             return f'{scale * value:+.{digits}f}（95% 区间 {scale * lo:+.{digits}f} 至 {scale * hi:+.{digits}f}）'
         return f'{scale * value:+.{digits}f} (95% interval {scale * lo:+.{digits}f} to {scale * hi:+.{digits}f})'
-    for tag, rule in [('b', 'unified'), ('c25', 'unified'), ('c50', 'unified')]:
-        strategy = {'b': 'middle', 'c25': 'tilt25', 'c50': 'tilt50'}[tag]
-        n[f'{tag}_boot_mean'] = interval((strategy, rule, 'lowvol', rule, 'mean'))
-        n[f'{tag}_boot_ds'] = interval((strategy, rule, 'lowvol', rule, 'downside'))
-        n[f'{tag}_boot_es'] = interval((strategy, rule, 'lowvol', rule, 'es'))
+    def gain(key, scale=100, digits=2):
+        value, lo, hi = (-boot.loc[key, ['estimate', 'lo', 'hi']]).to_numpy()
+        if zh:
+            return f'{scale * value:.{digits}f}（95% 区间 {scale * hi:.{digits}f} 至 {scale * lo:.{digits}f}）'
+        return f'{scale * value:.{digits}f} (95% interval {scale * hi:.{digits}f} to {scale * lo:.{digits}f})'
+    for tag, strategy in [('b', 'middle'), ('c25', 'tilt25'), ('c50', 'tilt50')]:
+        key = (strategy, 'unified', 'lowvol', 'unified')
+        n[f'{tag}_boot_cagr'] = interval((*key, 'cagr'))
+        n[f'{tag}_boot_ds'] = interval((*key, 'downside'))
+        n[f'{tag}_boot_ds_gain'] = gain((*key, 'downside'))
+        n[f'{tag}_boot_es'] = interval((*key, 'es_loss'))
+        n[f'{tag}_boot_es_gain'] = gain((*key, 'es_loss'))
+    n['bb_boot_cagr'] = interval(('middle', 'budget', 'lowvol', 'budget', 'cagr'))
+    n['bb_boot_ds'] = interval(('middle', 'budget', 'lowvol', 'budget', 'downside'))
+    n['bb_boot_es'] = interval(('middle', 'budget', 'lowvol', 'budget', 'es_loss'))
+    n['b_boot_mean'] = n['b_boot_cagr']
+    n['c25_boot_mean'] = n['c25_boot_cagr']
+    n['c50_boot_mean'] = n['c50_boot_cagr']
+    n['b_boot_es_gain'] = n['b_boot_es_gain']
+    n['c50_boot_es_abs'] = n['c50_boot_es_gain']
     n.update(wealth_ratio=pct(results.perf(*FINAL).wealth / results.perf('lowvol', 'full').wealth, 1),
              wealth_final=f'{results.perf(*FINAL).wealth:.2f}', wealth_a=f'{results.perf("lowvol", "full").wealth:.2f}',
              wealth_b=f'{results.perf("middle", "full").wealth:.2f}',
@@ -238,7 +255,7 @@ def tables(results, lang):
              ('middle', 'full'): 'B 中间三组' if zh else 'B Middle three', ('tilt25', 'full'): 'C S 倾斜' if zh else 'C S tilt',
              ('lowvol', 'budget'): 'A + 风险预算' if zh else 'A + budget', ('middle', 'budget'): 'B + 风险预算' if zh else 'B + budget'}
     metrics = [('cagr', '净年化 %', 'CAGR %'), ('vol', '波动 %', 'Vol %'), ('downside', '下行波动 %', 'Downside %'),
-               ('mdd', '最大回撤 %', 'Max DD %'), ('es95', 'ES95 %', 'ES95 %'), ('sharpe', 'Sharpe', 'Sharpe'), ('sortino', 'Sortino', 'Sortino'),
+               ('mdd', '最大回撤 %', 'Max DD %'), ('es95', 'ES95 收益 %', 'ES95 ret. %'), ('sharpe', 'Sharpe', 'Sharpe'), ('sortino', 'Sortino', 'Sortino'),
                ('calmar', 'Calmar', 'Calmar'), ('equity', '仓位 %', 'Equity %'), ('turnover', '换手 %', 'Turnover %')]
     # Table 1
     rows = []
@@ -267,7 +284,7 @@ def tables(results, lang):
     grid, band = results.grid, results.cd_grid.set_index('band')
     T['t4b'] = (['波动层', 'CD1', 'CD2', 'CD3', 'CD4', 'CD5', 'CD5−CD1', 't'] if zh else ['Band', 'CD1', 'CD2', 'CD3', 'CD4', 'CD5', 'CD5−CD1', 't'],
                 [[f'V{i}', *[f'{100 * grid.loc[i, str(j)]:.2f}' for j in range(1, 6)], f'{100 * (grid.loc[i, "5"] - grid.loc[i, "1"]):.2f}', f'{band.loc[i, "t"]:.2f}'] for i in range(1, 6)])
-    T['t4c'] = (['最低波动层内分组', '净年化 %', '年化波动 %', '最大回撤 %', 'ES95 %'] if zh else ['Calm-band group', 'Net CAGR %', 'Ann. vol %', 'Max DD %', 'ES95 %'],
+    T['t4c'] = (['最低波动层内分组', '净年化 %', '年化波动 %', '最大回撤 %', 'ES95 收益 %'] if zh else ['Calm-band group', 'Net CAGR %', 'Ann. vol %', 'Max DD %', 'ES95 ret. %'],
                 [[f'LV-CD{k}', *[f'{100 * results.perf(f"LV-CD{k}", "full")[m]:.2f}' for m in ('cagr', 'vol', 'mdd', 'es95')]] for k in range(1, 6)])
     # Strategy performance
     def perf_rows(keys, period='full'):

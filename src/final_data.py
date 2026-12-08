@@ -98,7 +98,7 @@ class Results:
         self.bridge_realized = read('bridge_realized')
         self.bridge_matching = read('bridge_matching')
         self.unified_shortfall = read('unified_shortfall', index_col=[0, 1])
-        self.bootstrap = read('unified_bootstrap')
+        self.bootstrap = read('unified_bootstrap_daily')
         self.factors = pd.read_csv(D / 'factors.csv', index_col=0)
         intraday = ROOT / 'intraday' / 'results'
         costs = pd.read_csv(intraday / 'table5_costs.csv')

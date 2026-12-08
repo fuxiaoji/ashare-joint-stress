@@ -210,6 +210,14 @@ def build(results, lang):
     takeaway(s, L(f'α 取决于定价基准：FF3 α {N["hl_ff3"]}（t = {N["hl_ff3_t"]}）对比 CH-3 α {N["hl_ch3"]}（t = {N["hl_ch3_t"]}）',
                   f'The alpha depends on the benchmark: FF3 alpha {N["hl_ff3"]} (t = {N["hl_ff3_t"]}) versus CH-3 alpha {N["hl_ch3"]} (t = {N["hl_ch3_t"]})'))
 
+    # 10 calm-band gradient
+    s = base(kicker, L('最低波动层内部：五组的收益与风险梯度', 'Inside the calm band: the return and risk gradient of five groups'),
+             L(f'从资产定价走向策略之前，先看最低波动 20% 内部按 S 分组的真实表现。左上：净年化收益不是单调的——最低 S 组只有 {N["lv1_cagr"]}，最高 S 组 {N["lv5_cagr"]}，而第二组最高 {N["lv2_cagr"]}。右上：年化波动率从 {N["lv1_vol"]} 单调升到 {N["lv5_vol"]}。左下：日度 ES95 收益从 {N["lv1_es"]} 单调降到 {N["lv5_es"]}，也就是尾部损失一组比一组大。右下把收益和风险放在一起：最低 S 组风险最低但收益明显不足；最高 S 组风险最高却没有最高收益；中间组落在较有利的位置。这给出了探索中间三组的经济理由，但它不是中间三组最优性的证明，这条规则本身来自早期的历史探索。',
+               f'Before turning to strategies, look at the five S groups inside the lowest-volatility 20%. Top left: net CAGR is not monotone—the lowest-S group earns only {N["lv1_cagr"]}, the highest {N["lv5_cagr"]}, and the second group the most, {N["lv2_cagr"]}. Top right: annualized volatility rises monotonically from {N["lv1_vol"]} to {N["lv5_vol"]}. Bottom left: the daily ES95 return falls monotonically from {N["lv1_es"]} to {N["lv5_es"]}, so tail losses grow group by group. Bottom right puts return against risk: the lowest-S group has the least risk but too little return, the highest-S group has the most risk without the highest return, and the middle groups sit at a more favorable point. This motivates exploring the middle three, but it is not a proof of optimality—the rule came from earlier historical exploration.'))
+    picture(s, 'lv_gradient', .6, 1.8, 12.1, 4.35)
+    takeaway(s, L(f'低 S 组风险最低但收益不足；高 S 组风险最高却非最高收益；中间组是权衡点，非最优性证明',
+                  f'The low-S group is safest but earns too little; the high-S group is riskiest without the top return; the middle is a trade-off, not a proof of optimality'))
+
     # 10 from pricing to risk management
     s = base(kicker, L('从资产定价到风险管理的经济学逻辑', 'From asset pricing to risk management: the economic logic'),
              L(f'关键在于每一组装的是什么股票。右边的上图：Q1 这一组，也就是 S 最低的股票，平均占了全市场 {N["q1_cap"]} 的市值，而 Q5 只占 {N["q5_cap"]}。低 S 的股票很多是银行、公用事业这类大盘股，高 S 的股票偏向中小市值。所以 H−L 实际上带有“买小盘、卖大盘”的暴露。左边的瀑布图把 {N["hl"]} 的价差拆开：仅规模因子一项就贡献了 {N["d_size"]}，比整个价差还大，所以 FF3 下 α 只能是负的。CH-3 的规模因子在构造时剔除了最小的 30% 股票，所以还留得下 α。右边的下图换了一个角度：在市场最差的 10% 月份里，Q1 平均跌 {N["q1_stress"]}，Q5 跌 {N["q5_stress"]}。高 S 的股票平时多赚一点，是因为市场下跌时它们亏得更多。那么，知道了这一点，能不能用来保护组合？这就是第二部分要回答的问题。',
@@ -284,8 +292,8 @@ def build(results, lang):
           x=9.3, y=2.0, w=3.45, h=2.3, size=11.5, first=.22, widths=[.22, .19, .20, .20, .19])
     text(s, 9.32, 4.5, 3.4, .35, L(f'目标仓位均值 {N["uni_target"]}', f'Target equity {N["uni_target"]}'), 11, GRAY)
     text(s, 9.32, 4.85, 3.4, .35, L(f'实际仓位均值 {N["uni_realized"]}', f'Realized equity {N["uni_realized"]}'), 11, GRAY)
-    takeaway(s, L(f'同仓位下 B 年化 {N["bu_cagr"]} 但 ES 更差；C 倾斜 ES 改善 {N["c50_boot_es"]}',
-                  f'Same position: B earns {N["bu_cagr"]} with worse ES; the C tilt improves ES by {N["c50_boot_es"]}'))
+    takeaway(s, L(f'同仓位下 B 年化 {N["bu_cagr"]} 但 ES 损失更差；C 倾斜 ES 损失减少 {N["c50_boot_es_gain"]}',
+                  f'Same position: B earns {N["bu_cagr"]} but with a larger ES loss; the C tilt cuts the ES loss by {N["c50_boot_es_gain"]}'))
 
     # 16 PairMask concept
     s = base(kicker, L('PairMask 如何预测联合风险，以及与 CB 的区别', 'How PairMask forecasts joint risk, and how it differs from CB'),
@@ -315,8 +323,8 @@ def build(results, lang):
     cards = [
         (L('① 定价', '① Pricing'), L(f'Q1 {N["q1"]} → Q5 {N["q5"]}；H−L {N["hl"]}（t = {N["hl_t"]}）；FF3 α {N["hl_ff3"]}，CH-3 α {N["hl_ch3"]}',
                                  f'Q1 {N["q1"]} → Q5 {N["q5"]}; H−L {N["hl"]} (t = {N["hl_t"]}); FF3 α {N["hl_ff3"]}, CH-3 α {N["hl_ch3"]}')),
-        (L('② 选股', '② Selection'), L(f'统一仓位下 B 年化高约 0.8 个百分点，但 ES 更差；C 倾斜 ES 改善 {N["c50_boot_es"]}',
-                                    f'At the same position B earns about 0.8 pp more but with worse ES; the C tilt improves ES by {N["c50_boot_es"]}')),
+        (L('② 选股', '② Selection'), L(f'统一仓位下 B 年化高约 0.8 个百分点，但 ES 损失更差；C 倾斜 ES 损失减少 {N["c50_boot_es_gain"]}',
+                                    f'At the same position B earns about 0.8 pp more but with a larger ES loss; the C tilt cuts it by {N["c50_boot_es_gain"]}')),
         (L('③ 仓位', '③ Position'), L(f'最终候选：年化 {N["brb_cagr"]}（保留 {N["ret_ratio"]}），回撤 {N["brb_mdd"]}（改善 {N["mdd_gain"]} 个百分点），ES 改善 {N["es_gain"]}；累计财富 {N["wealth_final"]} 对 {N["wealth_a"]}（{N["wealth_ratio"]}）',
                                    f'Final candidate: CAGR {N["brb_cagr"]} (keeps {N["ret_ratio"]}), drawdown {N["brb_mdd"]} ({N["mdd_gain"]} pp better), ES improved {N["es_gain"]}; wealth {N["wealth_final"]} versus {N["wealth_a"]} ({N["wealth_ratio"]})')),
         (L('④ PairMask', '④ PairMask'), L(f'承压集中度降 {N["z_gain"]}，收益未稳定改善；高频被成本抵消', f'Concentration down {N["z_gain"]}, no stable return gain; high frequency absorbed by costs'))]
@@ -345,12 +353,14 @@ def build(results, lang):
     table(s, *T['t3b'], x=6.85, y=2.1, w=5.85, h=3.3, size=14, first=.18, highlight=(5,))
 
     s = backup(L('共享压力窗口与归因', 'Shared stress windows and attribution'),
-               L(f'压力时期用的是所有策略共享的市场定义：全部 A 股市值加权组合滚动一年亏损最深的四段窗口。满仓低波动在 2007 到 2008 年那一段跌了 {N["win_a"][2]}，只比市场好一点；风险预算把这段损失压到 {N["win_brb"][2]}。右边回答“风险改善从哪里来”：先降低仓位再调整持仓，{N["mdd_gain"]} 个百分点的回撤改善里，{N["share_of_dd_position"]}% 来自股票仓位下降，{N["share_of_dd_selection"]}% 来自基于 S 的持仓调整。如果反过来在满仓状态下只调整持仓，回撤几乎不变。',
-                 f'Stress periods use one market definition shared by all strategies: the four deepest one-year windows of the capitalization-weighted all-A-share portfolio. Fully invested low volatility loses {N["win_a"][2]} in the 2007 to 2008 window, only a little better than the market; the budget cuts that loss to {N["win_brb"][2]}. The right-hand panel answers where the improvement comes from. Taking position first, {N["share_of_dd_position"]}% of the {N["mdd_gain"]}-point drawdown reduction comes from holding less equity and {N["share_of_dd_selection"]}% from the S-based holdings. Changing holdings alone at full equity leaves the drawdown almost unchanged.'))
+               L(f'压力时期用的是所有策略共享的市场定义：全部 A 股市值加权组合滚动一年亏损最深的四段窗口。满仓低波动在 2007 到 2008 年那一段跌了 {N["win_a"][2]}，只比市场好一点；风险预算把这段损失压到 {N["win_brb"][2]}。右边回答“风险改善从哪里来”：先降低仓位再调整持仓，{N["mdd_gain"]} 个百分点的回撤改善可以按两种顺序拆：先减仓为 {N["pos_first_a"]} + {N["pos_first_b"]} 个百分点，先选股为 {N["sel_first_a"]} + {N["sel_first_b"]} 个百分点，交互效应 {N["interaction"]}。两种顺序都是描述性分解，不是因果归因。',
+                 f'Stress periods use one market definition shared by all strategies: the four deepest one-year windows of the capitalization-weighted all-A-share portfolio. Fully invested low volatility loses {N["win_a"][2]} in the 2007 to 2008 window, only a little better than the market; the budget cuts that loss to {N["win_brb"][2]}. The right-hand panel answers where the improvement comes fromTaking position first, the {N["mdd_gain"]}-point drawdown reduction splits into {N["pos_first_a"]} + {N["pos_first_b"]} points; taking selection first, into {N["sel_first_a"]} + {N["sel_first_b"]}, with an interaction of {N["interaction"]}. Both are descriptive decompositions, not causal attribution.'))
     picture(s, 'stress_windows', .55, 1.85, 7.3, 3.2)
     rect(s, 8.0, 1.9, 4.8, 3.1, PALE)
-    text(s, 8.2, 2.0, 4.4, 2.95, L(f'回撤改善 {N["mdd_gain"]} 个百分点的来源\n\n• 约 {N["share_of_dd_position"]}% 来自股票仓位下降\nA：{N["a_mdd"]} → A + 预算：{N["arb_mdd"]}\n\n• 约 {N["share_of_dd_selection"]}% 来自基于 S 的持仓\nA + 预算：{N["arb_mdd"]} → B + 预算：{N["brb_mdd"]}\n\n满仓状态下只换持仓：{N["a_mdd"]} → {N["b_mdd"]}，几乎不变',
-                                   f'Sources of the {N["mdd_gain"]}-point drawdown gain\n\n• About {N["share_of_dd_position"]}% from holding less equity\nA: {N["a_mdd"]} → A + budget: {N["arb_mdd"]}\n\n• About {N["share_of_dd_selection"]}% from the S-based holdings\nA + budget: {N["arb_mdd"]} → B + budget: {N["brb_mdd"]}\n\nHoldings only at full equity: {N["a_mdd"]} → {N["b_mdd"]}, almost unchanged'), 14, INK)
+    text(s, 8.2, 2.0, 4.4, 1.0, L(f'回撤改善 {N["mdd_gain"]} 个百分点的两种顺序', f'Two orders for the {N["mdd_gain"]}-point gain'), 13, TEAL, True)
+    text(s, 8.2, 2.5, 4.4, 1.2, L(f'先减仓：{N["pos_first_a"]} + {N["pos_first_b"]} 个百分点', f'Position first: {N["pos_first_a"]} + {N["pos_first_b"]} points'), 12, INK)
+    text(s, 8.2, 3.15, 4.4, 1.2, L(f'先选股：{N["sel_first_a"]} + {N["sel_first_b"]} 个百分点', f'Selection first: {N["sel_first_a"]} + {N["sel_first_b"]} points'), 12, INK)
+    text(s, 8.2, 3.8, 4.4, .8, L(f'交互效应 {N["interaction"]}；描述性分解，非因果', f'Interaction {N["interaction"]}; descriptive, not causal'), 11.5, GRAY)
     table(s, *T['t8'], x=.6, y=5.1, w=12.1, h=1.0, size=10, first=.2)
 
     s = backup(L('参考目标判定', 'Reference-target checks'),

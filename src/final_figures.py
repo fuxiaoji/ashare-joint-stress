@@ -568,3 +568,41 @@ def final_exhibits(results, lang, out):
     ax.set_ylim(0, 1.95)
     save(fig, 'quintile_bars_weights')
     return out
+
+
+def lv_gradient(results, lang, out):
+    """The risk-return gradient across the five S groups inside the calm band."""
+    zh = lang == 'zh'
+    L = lambda a, b: a if zh else b
+    out.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({'font.family': 'Microsoft YaHei' if zh else 'Segoe UI', 'font.size': 11.5, 'axes.unicode_minus': False,
+                         'axes.labelcolor': INK, 'text.color': INK, 'xtick.color': GRAY, 'ytick.color': GRAY,
+                         'axes.edgecolor': '#C9D4D1', 'axes.spines.right': False, 'axes.spines.top': False, 'figure.facecolor': 'white'})
+    keys = [f'LV-CD{k}' for k in range(1, 6)]
+    colours = [BLUE, TEAL, GRAY, GOLD, RED]
+    rows = [results.perf(k, 'full') for k in keys]
+    labels = [f'LV-CD{k}' for k in range(1, 6)]
+    fig, axs = plt.subplots(2, 2, figsize=(10.4, 5.4), layout='constrained')
+    for ax, metric, title, scale in [(axs[0, 0], 'cagr', L('净年化收益 %', 'Net CAGR %'), 100),
+                                     (axs[0, 1], 'vol', L('年化波动率 %', 'Annualized volatility %'), 100),
+                                     (axs[1, 0], 'es95', L('日度 ES95 收益 %（负值为损失）', 'Daily ES95 return % (negative = loss)'), 100)]:
+        values = [scale * row[metric] for row in rows]
+        bars = ax.bar(labels, values, color=colours, width=.62)
+        for bar, value in zip(bars, values):
+            if metric == 'es95':
+                ax.text(bar.get_x() + bar.get_width() / 2, value - .06, f'{value:.2f}', ha='center', va='top', size=10.5, color=INK)
+            else:
+                ax.text(bar.get_x() + bar.get_width() / 2, value + .25, f'{value:.1f}', ha='center', va='bottom', size=10.5, color=INK)
+        if metric == 'es95':
+            ax.set_ylim(min(values) - .45, 0)
+        ax.set_title(title, loc='left', size=11.5)
+        ax.tick_params(axis='x', labelsize=9.5)
+    ax = axs[1, 1]
+    for row, colour, name in zip(rows, colours, labels):
+        ax.scatter(100 * row.vol, 100 * row.cagr, s=90, color=colour, zorder=3)
+        ax.annotate(name.replace('LV-', ''), (100 * row.vol, 100 * row.cagr), xytext=(5, 5), textcoords='offset points', size=10.5)
+    ax.set_xlabel(L('年化波动率 %', 'Annualized volatility %')); ax.set_ylabel(L('净年化收益 %', 'Net CAGR %'))
+    ax.set_title(L('收益与风险的权衡', 'Return versus risk'), loc='left', size=11.5)
+    fig.savefig(out / 'lv_gradient.png', dpi=200, facecolor='white', bbox_inches='tight', pad_inches=.1)
+    plt.close(fig)
+    return out
