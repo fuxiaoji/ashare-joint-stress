@@ -309,9 +309,9 @@ def build(results, lang):
     rows15 = []
     for label15, tag in [('A', 'a'), ('B', 'b'), ('C0.25', 'c25'), ('C0.50', 'c50')]:
         rows15.append([label15, N[f'{tag}u_cagr'][:-1], N[f'{tag}u_mdd'][:-1], N[f'{tag}u_es'][:-1], N[f'{tag}u_so']])
-    picture(s, 'unified_ci', 9.15, 1.95, 3.75, 2.75)
-    text(s, 9.32, 4.5, 3.4, .35, L(f'目标仓位均值 {N["uni_target"]}', f'Target equity {N["uni_target"]}'), 11, GRAY)
-    text(s, 9.32, 4.85, 3.4, .35, L(f'实际仓位均值 {N["uni_realized"]}', f'Realized equity {N["uni_realized"]}'), 11, GRAY)
+    picture(s, 'unified_ci', 9.0, 1.88, 3.95, 2.55)
+    text(s, 9.05, 4.55, 3.9, .32, L(f'目标仓位均值 {N["uni_target"]}', f'Target equity {N["uni_target"]}'), 11, GRAY)
+    text(s, 9.05, 4.9, 3.9, .32, L(f'实际仓位均值 {N["uni_realized"]}', f'Realized equity {N["uni_realized"]}'), 11, GRAY)
     takeaway(s, L(f'同仓位下 B 年化 {N["bu_cagr"]} 但 ES 损失更差；C 倾斜 ES 损失减少 {N["c50_boot_es_gain"]}',
                   f'Same position: B earns {N["bu_cagr"]} but with a larger ES loss; the C tilt cuts the ES loss by {N["c50_boot_es_gain"]}'))
 
