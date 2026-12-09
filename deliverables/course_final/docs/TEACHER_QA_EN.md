@@ -72,7 +72,7 @@ The position is the main source, but no fixed share should be quoted: with posit
 
 ## 18. How do you show S has independent value?
 
-The unified experiment: B beats A by +0.83 (95% interval -0.46 to +2.26) a year but with a worse tail; the C tilt improves the tail. The value is conditional.
+The unified experiment: B beats A by +0.83 (95% interval -0.46 to +2.23) a year but with a worse tail; the C tilt improves the tail. The value is conditional.
 
 ## 19. Why is B’s ES worse at the same position?
 
@@ -84,7 +84,7 @@ Yes. Drawdown depends on the path and duration, ES on the worst 5% of days; B ha
 
 ## 21. Why weaker results in 2013–2024?
 
-The compensation for S was concentrated in the early small-cap years; the rule was frozen and later size/style conditions changed.
+The rule was frozen and the later period is indeed weaker. Possible explanations include stronger compensation early on and later changes in size/style and market structure, but these remain unverified possibilities; the paper does not identify the mechanism and does not present them as proven causes.
 
 ## 22. Return retention versus wealth retention?
 

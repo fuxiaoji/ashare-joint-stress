@@ -1,0 +1,15 @@
+    blocks                        draws  max_diff_table  max_diff_bootstrap  passed
+[3, 6, 12] {3: 2000, 6: 5000, 12: 2000}    6.144139e-11        4.817275e-13    True
+strategy    rule benchmark benchmark_rule statistic  recomputed  main_table  bootstrap_point  diff_table  diff_bootstrap
+  middle unified    lowvol        unified      cagr    0.008342    0.008342         0.008342         0.0             0.0
+  middle unified    lowvol        unified  downside    0.009311    0.009311         0.009311         0.0             0.0
+  middle unified    lowvol        unified   es_loss    0.002089    0.002089         0.002089         0.0             0.0
+  tilt25 unified    lowvol        unified      cagr   -0.001007   -0.001007        -0.001007         0.0             0.0
+  tilt25 unified    lowvol        unified  downside   -0.002118   -0.002118        -0.002118         0.0             0.0
+  tilt25 unified    lowvol        unified   es_loss   -0.000494   -0.000494        -0.000494         0.0             0.0
+  tilt50 unified    lowvol        unified      cagr   -0.002072   -0.002072        -0.002072         0.0             0.0
+  tilt50 unified    lowvol        unified  downside   -0.003909   -0.003909        -0.003909         0.0             0.0
+  tilt50 unified    lowvol        unified   es_loss   -0.000924   -0.000924        -0.000924         0.0             0.0
+  middle  budget    lowvol         budget      cagr    0.006768    0.006768         0.006768         0.0             0.0
+  middle  budget    lowvol         budget  downside    0.005389    0.005389         0.005389         0.0             0.0
+  middle  budget    lowvol         budget   es_loss    0.001280    0.001280         0.001280         0.0             0.0

@@ -225,7 +225,8 @@ def package():
         target = OUT / folder
         target.mkdir(exist_ok=True)
         for path in (ROOT / ('results' if folder == 'results' else 'src')).glob(pattern):
-            if folder == 'results' and path.name.startswith(('univariate_', 'risk_', 'strategy_', 'unified_', 'verification_')):
+            if folder == 'results' and (path.name.startswith(('univariate_', 'risk_', 'strategy_', 'unified_', 'verification_'))
+                                        or path.name == 'verification_stdout.txt'):
                 shutil.copy2(path, target / path.name)
             elif folder == 'code' and path.stem in {'daily_signal', 'prepare_factors', 'portfolios', 'execution', 'univariate_sort',
                                                     'risk_strategies', 'risk_performance', 'final_bootstrap', 'final_verify',
