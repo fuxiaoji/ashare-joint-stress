@@ -14,6 +14,11 @@
 | A08 | P1 | `src/final_report.py` | 恒定性仓位对照以 2001–2012 平均仓位校准，属事后 | 在表注与正文标明为事后诊断，不是 2001 年已知规则 | 已加入 | 否 |
 | A09 | P1 | `src/final_report.py` | PairMask 的 20.3% 承压集中度改善可能被误读为投资风险改善 | 明确 Z² 是承压资金比例、不是损失；说明大部分改善可由简单联合优化取得 | 已加入第七章 | 否 |
 | A10 | P2 | `docs` | 缺少模拟答辩与审计文件 | 生成 AUDIT_PLAN、FINAL_AUDIT_ZH、TEACHER_QA（中英）、修订对照表 | 本次生成 | 否 |
+| A11 | P0 | `src/risk_performance.py` | risk_states 的年度字段对月收益求和，年度投资收益应为几何复合 | 改为 (1+r).prod()−1；年度字段仅用于导出，未进入报告表 | 已修复；主结果不变 | 否 |
+| A12 | P0 | `src/risk_strategies.py` | 市场基准 gross 字段用 held.mean()（等权平均），真实应为市值加权 | 改为 stock·held；与 MKT+RF 的最大差 4.6e-11；earned/net/equity 未变 | 已修复；主结果不变 | 否 |
+| A13 | P0 | `src/final_verify.py` | 缺少独立复算与 bootstrap 区块敏感性核验 | 新增独立循环复算，与主表差 6e-11、与 bootstrap 点估计差 5e-13；3/6/12 月区块齐备 | verification_summary.csv: passed=True | 否 |
+| A14 | P0 | `src/final_slides.py` | PPT 第 4 页称 RF 由行情构建；描述性两页重复；策略页过密；PairMask 占两页 | RF 改为外部数据库；描述统计去重；策略拆两页；PairMask 合并一页，高频移备用 | 已重建并渲染检查 | 否 |
+| A15 | P1 | `src/final_report.py` | Bootstrap 脚注仍指表 15；费用时点写错；A/B 仓位混用；2013–2024 归因过强 | 脚注改表 16；费用改为持有月首日；示例标明 A 路径 79.1/77.7 与 B 的 74.49；改为“可能解释、未识别机制” | 已修复 | 否 |
 
 ## 未解决 / 受数据限制
 

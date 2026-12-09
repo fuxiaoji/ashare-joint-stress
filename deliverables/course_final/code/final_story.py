@@ -84,6 +84,8 @@ def numbers(results, lang='zh'):
              ret_ratio_arb=pct(results.perf('lowvol', 'budget').cagr / results.perf('lowvol', 'full').cagr, 1))
     # Sample description and the running sector examples.
     desc = results.descriptive.set_index('variable')
+    n.update(rf_mean=pct(desc.loc['RF', 'mean']), mkt_mean=pct(desc.loc['MKT', 'mean']), smb_mean=pct(desc.loc['SMB', 'mean']),
+             hml_mean=pct(desc.loc['HML', 'mean']), vmg_mean=pct(desc.loc['VMG', 'mean']))
     n.update(s_mean=pct(desc.loc['S', 'mean']), s_median=pct(desc.loc['S', 'median']), s_sd=pct(desc.loc['S', 'sd']),
              s_p10=pct(desc.loc['S', 'p10']), s_p90=pct(desc.loc['S', 'p90']), vol_mean=pct(desc.loc['Vol', 'mean']),
              firm_mean=pct(desc.loc['Firm return', 'mean']), firm_sd=pct(desc.loc['Firm return', 'sd']), firm_median=pct(desc.loc['Firm return', 'median']),
@@ -92,7 +94,7 @@ def numbers(results, lang='zh'):
     for code, *_ in EXAMPLES:
         key = code[:6]
         row = example.loc[code]
-        n[f'ex_{key}_s'] = pct(row.score, 1); n[f'ex_{key}_vol'] = pct(row.vol); n[f'ex_{key}_q'] = f'Q{int(row.Q)}'
+        n[f'ex_{key}_s'] = pct(row.score, 1); n[f'ex_{key}_s2'] = pct(row.score, 2); n[f'ex_{key}_vol'] = pct(row.vol); n[f'ex_{key}_q'] = f'Q{int(row.Q)}'
         n[f'ex_{key}_cap'] = f'{row.cap / 1e4:,.0f}'; n[f'ex_{key}_ret'] = pcts(row['return'])
     # Funded strategies, full period and sub-periods.
     for strategy, rule, *_ in STRATEGIES:
@@ -351,10 +353,12 @@ def tables(results, lang):
     T['t12'] = (['调仓频率', '日均成交 %', '0 bp', '5 bp', '10 bp', '20 bp', '制度费率'] if zh else ['Frequency', 'Daily turnover %', '0 bp', '5 bp', '10 bp', '20 bp', 'Institutional fees'],
                [[freq[f], f'{100 * costs.loc[(f, "10"), "daily_turn"]:.1f}', *[f'{100 * costs.loc[(f, str(c)), "cagr"]:.2f}' for c in (0, 5, 10, 20, 'real')]] for f in ('F0', 'F1', 'F2')])
     example = results.running_example()
-    T['example'] = (['股票', '行业', 'S', '波动率', 'S 组', '市值(亿)', '次月收益'] if zh else ['Stock', 'Sector', 'S', 'Vol', 'S grp', 'Cap (100m)', 'Next return'],
+    T['example'] = (['股票', '行业', 'S', '波动率', 'V 层', 'S 组', '市值(亿)', '次月收益'] if zh else
+                    ['Stock', 'Sector', 'S', 'Vol', 'V band', 'S grp', 'Cap (100m)', 'Next return'],
                    [[(a if zh else b) + ' ' + code, zh_sector if zh else en_sector, f'{100 * example.loc[code, "score"]:.1f}%',
-                     f'{100 * example.loc[code, "vol"]:.2f}%', f'Q{int(example.loc[code, "Q"])}', f'{example.loc[code, "cap"] / 1e4:,.0f}',
-                     f'{100 * example.loc[code, "return"]:+.2f}%'] for code, a, b, zh_sector, en_sector in EXAMPLES])
+                     f'{100 * example.loc[code, "vol"]:.2f}%', f'V{int(example.loc[code, "V"])}', f'Q{int(example.loc[code, "Q"])}',
+                     f'{example.loc[code, "cap"] / 1e4:,.0f}', f'{100 * example.loc[code, "return"]:+.2f}%']
+                    for code, a, b, zh_sector, en_sector in EXAMPLES])
     return T
 
 

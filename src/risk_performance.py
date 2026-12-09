@@ -85,7 +85,7 @@ def run():
                 if bp == 10:
                     calendar = pd.Series(1 + net, index=month[inside]).groupby(level=0).prod() - 1
                     state_rows.append(dict(strategy=name, rule=rule, stress=calendar[stress].mean(), other=calendar[~stress].mean(), worst=calendar.min(), stress_n=int(stress.sum()),
-                                           **{f'year{key}': value for key, value in calendar.groupby(calendar.index.str[:4]).sum().items()}))
+                                           **{f'year{key}': value for key, value in ((1 + calendar).groupby(calendar.index.str[:4]).prod() - 1).items()}))
     table = pd.DataFrame(rows)
     table.to_csv(R / 'risk_performance.csv', index=False, float_format='%.10g')
     pd.DataFrame(episode_rows).to_csv(R / 'risk_episodes.csv', index=False, float_format='%.10g')

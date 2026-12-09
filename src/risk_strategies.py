@@ -130,7 +130,7 @@ def form(prices, dates, codes):
         outcome = returns.loc[hold].reindex(stock.index).fillna(factors.loc[hold, 'rf'])
         held = outcome.to_numpy()
         months.append(dict(strategy='market', month=hold, stock=stock, budget=1., rf=factors.loc[hold, 'rf'],
-                           gross=float(held.mean()), entry=last[number(entry)], sessions=np.flatnonzero(dates // 100 == number(hold)),
+                           gross=float(stock.to_numpy() @ held), entry=last[number(entry)], sessions=np.flatnonzero(dates // 100 == number(hold)),
                            columns=np.array([column[c] for c in stock.index]), outcome=held))
     months.sort(key=lambda m: (m['month'], m['strategy'] != 'market'))
     return months, factors

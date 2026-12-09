@@ -38,6 +38,11 @@ def audit_plan(N):
         ('A09', 'P1', 'src/final_report.py', 'PairMask 的 20.3% 承压集中度改善可能被误读为投资风险改善',
          '明确 Z² 是承压资金比例、不是损失；说明大部分改善可由简单联合优化取得', '已加入第七章', '否'),
         ('A10', 'P2', 'docs', '缺少模拟答辩与审计文件', '生成 AUDIT_PLAN、FINAL_AUDIT_ZH、TEACHER_QA（中英）、修订对照表', '本次生成', '否'),
+        ('A11', 'P0', 'src/risk_performance.py', 'risk_states 的年度字段对月收益求和，年度投资收益应为几何复合', '改为 (1+r).prod()−1；年度字段仅用于导出，未进入报告表', '已修复；主结果不变', '否'),
+        ('A12', 'P0', 'src/risk_strategies.py', '市场基准 gross 字段用 held.mean()（等权平均），真实应为市值加权', '改为 stock·held；与 MKT+RF 的最大差 4.6e-11；earned/net/equity 未变', '已修复；主结果不变', '否'),
+        ('A13', 'P0', 'src/final_verify.py', '缺少独立复算与 bootstrap 区块敏感性核验', '新增独立循环复算，与主表差 6e-11、与 bootstrap 点估计差 5e-13；3/6/12 月区块齐备', 'verification_summary.csv: passed=True', '否'),
+        ('A14', 'P0', 'src/final_slides.py', 'PPT 第 4 页称 RF 由行情构建；描述性两页重复；策略页过密；PairMask 占两页', 'RF 改为外部数据库；描述统计去重；策略拆两页；PairMask 合并一页，高频移备用', '已重建并渲染检查', '否'),
+        ('A15', 'P1', 'src/final_report.py', 'Bootstrap 脚注仍指表 15；费用时点写错；A/B 仓位混用；2013–2024 归因过强', '脚注改表 16；费用改为持有月首日；示例标明 A 路径 79.1/77.7 与 B 的 74.49；改为“可能解释、未识别机制”', '已修复', '否'),
     ]
     lines = ['# 审计与修复清单 / Audit register', '',
              '本文件登记本轮审查发现的问题、修复方式与验证结果。所有数值以 `results/` 中的机器可读结果为准。', '',
@@ -97,7 +102,7 @@ def final_audit(N):
 
 ## 7. 风险预算与 S 的分工
 
-预算负责回撤与尾部（约四分之三的回撤改善），S 负责选股收益或尾部倾斜；两者组合不意味着所有风险指标都由 S 改善。
+风险预算对回撤改善发挥较大作用，但两种顺序分解的贡献不同（先减仓 14.45+4.38，先选股 0.38+18.45，交互 3.99），不能作为严格因果归因。S 负责选股收益或尾部倾斜。
 
 ## 8. 课堂应重点展示的真实正结果
 
@@ -135,7 +140,7 @@ def teacher_qa(N, lang):
         add('为什么市值平方根加权？', '介于市值加权与等权之间，降低单一超大权重，又不完全忽略规模。')
         add('为什么月度调仓、延迟一个月成交？', 'S 用月末信息，下一月末成交确保信息可实现；持有再一个月，避免前视。')
         add('为什么 15% 风险预算？', '事先设定的教学目标，接近低波动组合长期波动的下限；未做参数搜索。')
-        add('风险改善是不是只因为持有现金？', f'大部分是：约四分之三的回撤改善来自仓位。但同一仓位下 B 仍多赚约 0.8 个百分点。')
+        add('风险改善是不是只因为持有现金？', '仓位是主要来源，但不能给出固定比例：先减仓的顺序下仓位贡献 14.45 个百分点，先选股的顺序下仓位贡献 18.45 个百分点，交互 3.99。两种顺序都是描述性分解，不是因果归因。同一仓位下 B 仍多赚约 0.8 个百分点。')
         add('如何证明 S 有独立价值？', f'统一仓位实验：B 对 A 年化 {N["b_boot_cagr"]}，但尾部更差；C 倾斜尾部更好。价值有条件。')
         add('为什么统一仓位下 B 的 ES 反而更差？', 'B 放弃低 S 的大盘股，集中到中间组，平时收益更高但极端月份损失更大；收益与尾部是权衡。')
         add('回撤下降与 ES 上升能同时发生吗？', '能。回撤取决于路径与持续时间，ES 只看最差 5% 单日；B 的日尾更差但危机期路径更短。')
@@ -164,7 +169,7 @@ def teacher_qa(N, lang):
         add('Why square-root capitalization weights?', 'It lies between cap and equal weights, limiting single-stock dominance without ignoring size.')
         add('Why monthly rebalancing and a one-month delay?', 'S uses month-end information, trading one month later makes it implementable, and holding for a further month avoids look-ahead.')
         add('Why a 15% risk budget?', 'A pre-specified teaching target near the lower end of the strategy’s realized volatility; no parameter search.')
-        add('Is the improvement just holding cash?', f'Mostly: about three quarters of the drawdown gain comes from the position. But at the same position B still earns about 0.8 points more.')
+        add('Is the improvement just holding cash?', 'The position is the main source, but no fixed share should be quoted: with position first it contributes 14.45 points, with selection first 18.45, and the interaction is 3.99. Both orders are descriptive, not causal. At the same position B still earns about 0.8 points more.')
         add('How do you show S has independent value?', f'The unified experiment: B beats A by {N["b_boot_cagr"]} a year but with a worse tail; the C tilt improves the tail. The value is conditional.')
         add('Why is B’s ES worse at the same position?', 'B drops the low-S large caps and concentrates in the middle, earning more normally but losing more in extreme months.')
         add('Can drawdown fall while ES rises?', 'Yes. Drawdown depends on the path and duration, ES on the worst 5% of days; B has a worse daily tail but a shorter crisis path.')

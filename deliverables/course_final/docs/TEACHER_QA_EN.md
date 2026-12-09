@@ -68,7 +68,7 @@ A pre-specified teaching target near the lower end of the strategy’s realized 
 
 ## 17. Is the improvement just holding cash?
 
-Mostly: about three quarters of the drawdown gain comes from the position. But at the same position B still earns about 0.8 points more.
+The position is the main source, but no fixed share should be quoted: with position first it contributes 14.45 points, with selection first 18.45, and the interaction is 3.99. Both orders are descriptive, not causal. At the same position B still earns about 0.8 points more.
 
 ## 18. How do you show S has independent value?
 

@@ -59,7 +59,8 @@ METRICS = [('cagr', '净年化收益 %', 'Net CAGR %'), ('vol', '年化波动率
            ('calmar', 'Calmar', 'Calmar'), ('equity', '平均股票仓位 %', 'Average equity %'),
            ('turnover', '月换手率 %', 'Monthly turnover %')]
 EXAMPLES = [('600019.SH', '宝钢股份', 'Baosteel', '钢铁', 'Steel'), ('000063.SZ', '中兴通讯', 'ZTE', '通信', 'Telecom'),
-            ('600276.SH', '恒瑞医药', 'Hengrui Medicine', '医药', 'Pharma'), ('600519.SH', '贵州茅台', 'Kweichow Moutai', '白酒', 'Spirits')]
+            ('600276.SH', '恒瑞医药', 'Hengrui Medicine', '医药', 'Pharma'), ('600519.SH', '贵州茅台', 'Kweichow Moutai', '白酒', 'Spirits'),
+            ('002352.SZ', '顺丰控股', 'SF Holding', '物流', 'Logistics')]
 
 
 class Results:

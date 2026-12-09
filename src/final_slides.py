@@ -121,16 +121,16 @@ def build(results, lang):
 
     # 2 theory and the real sector examples
     s = base(kicker, L('金融理论：组合风险、协方差与风险分散', 'Portfolio theory: variance, covariance and diversification'),
-             L('用课堂上的公式来说，组合方差分成两部分：第一项是每只股票自身波动的加总，第二项是两两之间的协方差。协方差这一项，说的就是“你跌的时候我也跌”。问题是，只看一只股票自己的波动率，看不出它会不会和别人一起跌。右边是四只真实股票在 2024 年 11 月末的数据。贵州茅台和宝钢股份的日波动率差不多，都是 1.6% 到 1.7%，它们在各自坏日里遇到同伴也在坏日的比例也都比较低，大约 19% 到 22%；中兴通讯的波动率更高，是 2.6%，这个比例也最高，达到 35%。也就是说，看起来同样“稳”的股票，下跌时能不能得到别人的分担，差别很大。最后一列是下个月的真实收益，提醒我们单月的数据噪声很大。',
-               'In the formula from class, portfolio variance has two parts. The first adds up each stock’s own variance. The second is the covariance between pairs, which is exactly “when you fall, I fall too”. The trouble is that a stock’s own volatility says nothing about whether it falls together with others. The table shows four real stocks at the end of November 2024. Kweichow Moutai and Baosteel have similar daily volatility, about 1.6% to 1.7%, and both have a low share of peers in distress on their own bad days, roughly 19% to 22%. ZTE is more volatile at 2.6% and also has the highest share, 35%. So among stocks that look equally calm, the chance that others will share the loss differs a lot. The last column shows next-month returns, a reminder that single months are noisy.'))
+             L(f'组合方差分成两部分：第一项加总每只股票自身波动，第二项是两两协方差。协方差说的就是“你跌的时候我也跌”。问题是，只看一只股票自己的波动率，看不出它会不会和别人一起跌。右边是 2024 年 11 月末的真实数据：贵州茅台和顺丰控股的日波动率几乎一样（{N["ex_600519_vol"]} 与 {N["ex_002352_vol"]}），都在最低波动层 V1，但 S 分别是 {N["ex_600519_s2"]} 和 {N["ex_002352_s2"]}。顺丰在自己的坏日里，大约三分之一的股票也在坏日；茅台只有约五分之一。同样的个体波动率，共同下跌风险可以差很多。最后一列是次月收益，单月噪声很大，不能用来证明策略有效。',
+               f'Portfolio variance has two parts: own variances and pairwise covariances. Covariance is exactly “when you fall, I fall too”. The trouble is that a stock’s own volatility says nothing about whether it falls with others. The table uses real data from the end of November 2024: Kweichow Moutai and SF Holding have almost the same daily volatility ({N["ex_600519_vol"]} and {N["ex_002352_vol"]}) and both sit in band V1, yet their S is {N["ex_600519_s2"]} versus {N["ex_002352_s2"]}. On SF’s bad days about a third of the stocks are also in distress; for Moutai about a fifth. At the same own volatility, co-distress can differ a lot. The last column shows next-month returns; a single month is noisy and cannot prove a strategy works.'))
     rect(s, .7, 1.85, 5.9, 1.05, PALE)
     text(s, .85, 1.95, 5.6, .85, 'σₚ² = Σ wᵢ²σᵢ²  +  2 Σ wᵢwⱼ Cov(rᵢ, rⱼ)', 22, TEAL, True, anchor=MSO_ANCHOR.MIDDLE)
     text(s, .75, 3.05, 5.8, .45, L('自身风险            共同变动的部分', 'Own risk              The part that moves together'), 15, GRAY, align=PP_ALIGN.CENTER)
     bullets(s, .75, 3.65, 5.8, [
         (L('风险厌恶', 'Risk aversion'), L('投资者最缺钱的时候，最不愿意再承受损失。', 'Investors dislike losses most when wealth is already low.')),
         (L('风险—收益权衡', 'Risk–return trade-off'), L('常与大家一起跌的股票，只有收益更高才值得持有。', 'A stock that falls with everyone is worth holding only if it earns more.'))], size=17, gap=1.2)
-    table(s, *T['example'], x=6.75, y=1.9, w=6.0, h=3.1, size=12, first=.24, widths=[.235, .115, .105, .125, .075, .115, .23], margin=.03)
-    text(s, 6.9, 5.1, 5.75, .95, L('真实数据，2024 年 11 月末。S：自身坏日中同伴也在坏日的平均比例。', 'Real data, end of November 2024. S: average share of peers also in distress on a stock’s own bad days.'), 13, GRAY)
+    table(s, *T['example'], x=6.55, y=1.88, w=6.3, h=3.45, size=10.5, first=.225, widths=[.23, .105, .095, .105, .07, .065, .115, .215], margin=.025)
+    text(s, 6.75, 5.45, 6.0, .62, L('真实数据，2024 年 11 月末。S：自身坏日中同伴也在坏日的平均比例；V 为自身波动率五分层。', 'Real data, end of November 2024. S: average share of peers in distress on a stock’s own bad days; V is the volatility band.'), 11.5, GRAY)
     takeaway(s, L('低波动 ≠ 低共同下跌风险：S 衡量的是“下跌时有没有人分担”', 'Low volatility is not low co-distress risk: S measures whether anyone shares the loss'))
 
     # 3 the score
@@ -155,7 +155,7 @@ def build(results, lang):
     bullets(s, .8, 3.3, 11.8, [
         (L('时间与股票池', 'Sample and universe'), L(f'形成期 2000-12 至 2024-11，持有期 2001-01 至 2024-12；每月 {N["month_min"]}–{N["month_max"]} 只；2025 年单独报告',
                                                  f'Formation 2000-12 to 2024-11, holding 2001-01 to 2024-12; {N["month_min"]}–{N["month_max"]} stocks a month; 2025 separate')),
-        (L('因子与估值', 'Factors and valuation'), L('RF、市场、规模、价值由同一行情构建；CH-3 来自作者数据库；定价用月度收益，组合风险用日度净值',
+        (L('因子与估值', 'Factors and valuation'), L('市场、规模、价值由本地行情构建；RF 与 CH-3 来自作者数据库；定价用月度收益，组合风险用日度净值',
                                                  'RF, market, size and value from the same quotes; CH-3 from the authors; monthly returns for pricing, daily net value for risk'))], size=17, gap=1.3)
     steps = L(['① 组合理论', '② 指标 S', '③ 五分组定价', '④ 风险策略', '⑤ 下行保护', '⑥ PairMask'],
               ['① Portfolio theory', '② Score S', '③ Quintile pricing', '④ Risk rules', '⑤ Downside test', '⑥ PairMask'])
@@ -171,17 +171,19 @@ def build(results, lang):
     s = base(kicker, L('完整描述性统计（一）：排序指标、个股收益与组合收益', 'Descriptive statistics (1): score, stock returns and portfolios'),
              L('这张表是描述性统计，数值都是百分数。请先看“观测”这一列，它区分两种数据：前三行是股票月层面的数据，每只股票每个月算一条记录；下面是组合的月度数据，每个月只有一条记录。先看 S：均值 36.2%，中位数 35.4%，10% 到 90% 分位大约在 22% 到 52% 之间。再看企业月收益：均值接近 1%，但中位数是负 0.23%，标准差高达 13.7%，说明 A 股个股收益是右偏的，少数大涨把平均值拉高了。分散之后，五个组合月收益的标准差降到了 6.8% 到 9.3%，并且从 Q1 到 Q5 逐组上升。',
                'This table is the descriptive statistics in percent. Look first at the “Unit” column. It separates two kinds of data. The first three rows are stock-month observations, one record per stock per month. The rows below are monthly portfolio observations, one per month. S averages 36.2% with a median of 35.4% and a 10th-to-90th percentile range of roughly 22% to 52%. The firm monthly return has a mean near 1% but a median of minus 0.23% and a standard deviation of 13.7%: individual A-share returns are right-skewed, with a few large gains pulling the mean up. After diversification, the standard deviation of the quintile returns falls to 6.8%–9.3% and rises from Q1 to Q5.'))
-    table(s, full[0], full[1][:11], x=.62, y=1.85, w=12.1, h=4.15, size=13, first=.10, widths=[.10, .235, .085, .085, .11, .11, .11, .085, .085])
+    table(s, full[0], full[1][:9], x=.62, y=1.85, w=12.1, h=4.0, size=13, first=.10, widths=[.10, .235, .085, .085, .11, .11, .11, .085, .085])
     takeaway(s, L(f'股票月观测 {N["n_stock_months"]} 个（S、波动率、企业收益）对比组合月度观测 288 个',
                   f'{N["n_stock_months"]} stock-month observations (S, volatility, firm returns) versus 288 monthly portfolio observations'))
 
     s = base(kicker, L('完整描述性统计（二）：风险因子', 'Descriptive statistics (2): risk factors'),
              L('这一页是风险因子和价差。无风险利率月均 0.18%，很稳定。市场因子月均 0.42%，但标准差有 7.3%，波动很大。规模因子 SMB 月均 0.48%，价值因子 HML 月均 0.33%，CH-3 的价值因子 VMG 月均 1.10%，是这几个因子里均值最高的。最后看 H−L 这一行：它的含义是，买入 S 最高的一组、卖出 S 最低的一组，每月的平均收益差是 0.45%，标准差 6.2%。接下来的资产定价检验要回答的就是：这 0.45% 能不能用上面这几个传统因子来解释。',
                'This page covers the risk factors and the spread. The risk-free rate averages 0.18% a month and is very stable. The market factor averages 0.42% but has a standard deviation of 7.3%, so it swings a lot. The size factor SMB averages 0.48%, the value factor HML 0.33%, and the CH-3 value factor VMG 1.10%, the highest mean of all. Now look at the H−L row. It means buying the highest-S group and selling the lowest-S group earns an average of 0.45% more a month, with a standard deviation of 6.2%. The pricing test asks exactly this: can the traditional factors above explain that 0.45%?'))
-    table(s, full[0], full[1][3:11] + full[1][11:], x=.62, y=1.85, w=12.1, h=4.15, size=13, first=.10,
-          widths=[.10, .235, .085, .085, .11, .11, .11, .085, .085], highlight=(5,))
-    takeaway(s, L(f'高减低价差 H−L：月均 {N["hl"]}，标准差 {N["hl_sd"]}；它能否被传统因子解释？',
-                  f'High-minus-low spread H−L: mean {N["hl"]} a month, SD {N["hl_sd"]}; can traditional factors explain it?'))
+    table(s, full[0], full[1][9:], x=.62, y=1.85, w=12.1, h=3.55, size=13, first=.10,
+          widths=[.10, .235, .085, .085, .11, .11, .11, .085, .085])
+    rect(s, .7, 5.55, 11.9, .5, PALE)
+    text(s, .85, 5.6, 11.6, .42, L('因子构造：每年 6 月按市值中位数、上年 12 月 P/B 倒数的 30/70 分位做 2×3 排序，市值加权持 12 个月；SMB = 小市值三组均值 − 大市值三组均值，HML = 高 B/M 两组均值 − 低 B/M 两组均值。', 'Factor construction: independent 2×3 sorts each June on the size median and prior-December inverse P/B at 30/70 breakpoints, value weighted and held twelve months; SMB is small minus big, HML high minus low B/M.'), 11, INK)
+    takeaway(s, L(f'因子月均：RF {N["rf_mean"]}、MKT {N["mkt_mean"]}、SMB {N["smb_mean"]}、HML {N["hml_mean"]}、VMG {N["vmg_mean"]}',
+                  f'Factor means: RF {N["rf_mean"]}, MKT {N["mkt_mean"]}, SMB {N["smb_mean"]}, HML {N["hml_mean"]}, VMG {N["vmg_mean"]}'))
 
     # 7 quintile sort
     s = base(kicker, L('Fama 风格五分组排序', 'Fama-style quintile sort'),
@@ -227,24 +229,43 @@ def build(results, lang):
                                                        f'Left: selection shifts the return (B above A); right: the budget shallows the drawdown (dashed). In 2008 about −62% fully invested versus −25% with the budget.'))], size=15.5, gap=.85)
     takeaway(s, L('被定价的风险 ≠ 可以直接规避的风险：规避它要放弃补偿', 'A priced risk is not a risk to simply avoid: avoiding it gives up the compensation'))
 
-    # 11 strategy construction
-    s = base(kicker, L('最终交易策略构建及月度调仓流程', 'The trading strategies and the monthly rebalancing process'),
-             L('定价检验告诉我们高 S 有补偿，但没有告诉我们该怎么投资。第二部分我们把 S 用到一个真正能执行的策略里，目标是在尽量保留长期收益的同时，减少极端亏损。所有策略都在波动率最低的 20% 股票里选股，按市值的平方根加权。策略 A 是传统低波动：买入整个低波动股票池。策略 B 是我们之前发现的中间三组：在这个池子里再按 S 分五组，只拿中间三组。策略 C 是本轮新增的倾斜：整个池子都保留，只是把权重往低 S 的股票上倾斜。上面的时间轴是流程：信号月末算指标，隔一个月才成交，再持有一个月，现金按无风险利率计息。最后是一个 15% 的风险预算：如果策略过去的波动率是 20%，那就只拿 75% 的股票仓位，剩下的放现金。',
-               'The pricing test shows that high S is compensated, but it does not tell us how to invest. In the second part we apply S to a strategy that can actually be traded, aiming to keep long-run returns while limiting extreme losses. Every strategy selects from the lowest-volatility 20% of stocks and weights them by the square root of capitalization. Strategy A is traditional low volatility: hold the whole pool. Strategy B is the middle three we found earlier: split the pool into five S groups and hold only the middle three. Strategy C is the new tilt: keep the whole pool but shift weight toward low-S stocks. The timeline shows the process: signals at month-end, trading one month later, then one month of holding, with cash earning the risk-free rate. On top sits a 15% risk budget: if the strategy’s past volatility is 20%, we hold 75% in stocks and keep the rest in cash.'))
-    picture(s, 'timeline', .65, 1.8, 12.05, 2.2)
+    # 11a what to buy
+    s = base(kicker, L('策略第一步：决定买哪些股票', 'Step one: deciding what to buy'),
+             L(f'选股分两步。第一步，把全市场股票按自身波动率排序，只保留最低的 20%。第二步，在这个低波动池里按 S 再分五组。策略 A 买整个池子；B 只买中间三组；C 保留整池，但把权重向低 S 股票倾斜。基础权重都是市值平方根。用 100 只股票举例：先保留 20 只低波动股票，再取其中中间 60%，大约 12 只。两次排序分别解决两件事：自身风险，以及共同下跌风险与收益补偿。注意，B 的中间三组是早期历史探索的结果，不是理论最优。',
+               f'Selection has two steps. First, rank the market by own volatility and keep only the lowest 20%. Second, split that calm pool into five S groups. Strategy A buys the whole pool; B buys only the middle three; C keeps the pool but tilts weights toward low-S stocks. Base weights are square-root capitalization. With 100 stocks: keep 20 calm ones, then the middle 60% of them, about 12. The two sorts answer two different questions: own risk, and co-distress risk with its compensation. Note that B’s middle three came from earlier exploration, not from a proof of optimality.'))
+    steps = L(['全市场股票', '按自身波动率排序', '保留最低 20%', '池内按 S 分五组', 'A：整池 / B：中间三组 / C：倾斜'],
+              ['All stocks', 'Rank by own volatility', 'Keep lowest 20%', 'Five S groups', 'A: whole / B: middle / C: tilt'])
+    for i, label in enumerate(steps):
+        x = .55 + i * 2.45
+        rect(s, x, 1.95, 2.2, 1.15, PALE if i < 4 else 'FBEFE0')
+        text(s, x + .05, 2.02, 2.1, 1.0, label, 12.5 if i == 4 else 13.5, TEAL if i < 4 else GOLD, True, align=PP_ALIGN.CENTER)
+        if i < 4:
+            text(s, x + 2.21, 2.4, .22, .3, '→', 18, GRAY, align=PP_ALIGN.CENTER)
+    text(s, .8, 3.4, 11.8, .45, L('100 只股票 → 20 只低波动 → 中间 60% ≈ 12 只', '100 stocks → 20 calm → middle 60% ≈ 12'), 16, INK, True)
     table(s, [L('策略', 'Strategy'), L('选股范围', 'Holdings'), L('权重', 'Weights')],
-          [[L('A 传统低波动', 'A Traditional low-vol'), L('整个低波动股票池', 'Whole low-volatility pool'), L('市值平方根', 'Square-root cap')],
-           [L('B 中间三组', 'B Middle three'), L('池内按 S 分五组，持中间三组', 'Middle three of five S groups in the pool'), L('市值平方根', 'Square-root cap')],
-           [L('C S 风险倾斜', 'C S tilt'), L('整个股票池，不删除股票', 'Whole pool, no stock removed'), L('b × [1 + θ(1 − 2u)]，θ = 0.25 / 0.50', 'b × [1 + θ(1 − 2u)], θ = 0.25 / 0.50')],
-           [L('+ 15% 风险预算', '+ 15% risk budget'), L('仓位 = min(1, 15% ÷ 事前波动率)', 'Equity = min(1, 15% ÷ ex-ante volatility)'), L('其余现金，不加杠杆', 'Rest in cash, no leverage')],
-           [L('+ 恒定仓位对照', '+ Constant-share control'), L('仓位固定为研究期平均预算', 'Equity fixed at the research-period mean'), L('区分择时与单纯少持股', 'Separates timing from holding less')]],
-          x=.62, y=4.12, w=7.85, h=1.98, size=10.5, first=.22, highlight=(3,))
-    rect(s, 8.62, 4.12, 4.1, 1.98, PALE)
-    text(s, 8.75, 4.16, 3.85, .32, L('例：100 万元如何分配', 'Example: allocating 1m CNY'), 12.5, TEAL, True)
-    text(s, 8.75, 4.5, 3.85, .8, L(f'事前波动率 20% → 仓位 15%÷20% = 75%', f'Volatility 20% → equity 15%÷20% = 75%'), 11.2, INK)
-    text(s, 8.75, 4.9, 3.85, .8, L('→ 75 万元股票 + 25 万元现金', '→ 750k in stocks + 250k in cash'), 11.2, INK)
-    text(s, 8.75, 5.45, 3.85, .6, L(f'波动率 19% → 79 万元股票；全期平均目标 {N["uni_target"]}', f'At 19% → 790k in stocks; average target {N["uni_target"]}'), 11.2, INK)
-    takeaway(s, L('每个策略 10 bp 单边成本；月度单边换手率约 9%–23%', 'Each strategy pays 10 bp per side; one-sided monthly turnover is about 9%–23%'))
+          [[L('A 传统低波动', 'A Traditional low-vol'), L('整个低波动池', 'Whole calm pool'), L('市值平方根', 'Square-root cap')],
+           [L('B 中间三组', 'B Middle three'), L('池内五组中的第 2–4 组', 'Groups 2–4 of five'), L('市值平方根', 'Square-root cap')],
+           [L('C S 风险倾斜', 'C S tilt'), L('整池，不删除股票', 'Whole pool, no deletions'), L('b × [1 + θ(1 − 2u)]，θ = 0.25 / 0.50', 'b × [1 + θ(1 − 2u)], θ = 0.25 / 0.50')]],
+          x=1.2, y=4.0, w=10.9, h=1.5, size=13, first=.24)
+    takeaway(s, L('两次排序：先控制自身风险，再处理共同下跌风险与收益补偿', 'Two sorts: own risk first, then co-distress risk and its compensation'))
+
+    # 11b how much
+    s = base(kicker, L('策略第二步：决定买多少钱', 'Step two: deciding how much to hold'),
+             L(f'选完股票还不够。2008 年满仓低波动组合也跌了六成，说明系统性下跌时这些股票会一起跌。所以第二步是决定股票与现金的比例。规则很简单：目标股票仓位 = min(1, 15% ÷ 事前年化波动率)，其余持有现金，不加杠杆。事前波动率用该策略过去 12 个月的满仓模拟收益估计；历史不足 13 个月时默认满仓。以 100 万元为例：若事前波动率 20%，仓位 75%，即 75 万元股票、25 万元现金；若 19%，则是 79 万元股票。实际执行时，入场日没有有效报价的股票不买，资金留在现金，因此实际仓位会略低于目标。时间上，信号月末形成，隔一个月成交，再持有一个月。',
+               f'Picking stocks is not enough. In 2008 a fully invested calm portfolio still lost about sixty percent, because in a systemic decline these stocks fall together. The second step sets the split between stocks and cash: target equity = min(1, 15% ÷ ex-ante annual volatility), the rest in cash, no leverage. Volatility is estimated from the strategy’s own trailing twelve monthly full-investment returns; with fewer than thirteen months of history the target is 100%. On 1m CNY, 20% volatility gives 75%, or 750k in stocks and 250k in cash; 19% gives 790k. At execution, stocks without a valid entry quote are not bought and stay in cash, so realized equity runs slightly below target. Timing: form at month-end, trade one month later, hold for one more month.'))
+    picture(s, 'timeline', .6, 1.8, 12.1, 1.95)
+    rect(s, .7, 4.0, 6.0, 1.9, PALE)
+    text(s, .85, 4.06, 5.7, .32, L('100 万元如何分配', 'Allocating 1m CNY'), 13, TEAL, True)
+    text(s, .85, 4.40, 5.7, .40, L(f'波动率 20% → 15%÷20% = 75%', f'Volatility 20% → 15%÷20% = 75%'), 12.5, INK)
+    text(s, .85, 4.78, 5.7, .40, L('→ 75 万元股票 + 25 万元现金', '→ 750k stocks + 250k cash'), 12.5, INK)
+    text(s, .85, 5.16, 5.7, .40, L('波动率 19% → 79 万元股票', 'Volatility 19% → 790k stocks'), 12.5, INK)
+    text(s, .85, 5.52, 5.7, .34, L(f'全期平均目标 {N["uni_target"]}（A 的预算路径）', f'Average target {N["uni_target"]} (A’s path)'), 11.5, GRAY)
+    table(s, [L('预算规则', 'Budget rule'), L('说明', 'Definition')],
+          [[L('15% 风险预算', '15% budget'), L('目标 = min(1, 15% ÷ 事前波动率)，其余现金', 'Target = min(1, 15% ÷ ex-ante volatility), rest in cash')],
+           [L('统一仓位路径', 'Unified path'), L('把 A 的逐月目标仓位固定，应用到 A、B、C', 'A’s monthly target applied to A, B and C')],
+           [L('75% 恒定对照', 'Constant 75%'), L('所有股票池统一 75% 目标（预先指定）', 'One 75% target for every pool (pre-specified)')]],
+          x=6.95, y=4.0, w=5.75, h=1.9, size=11, first=.28)
+    takeaway(s, L('先决定买什么，再决定买多少；15% 是目标波动率，不是实现波动率', 'What to buy, then how much; 15% is a target, not realized volatility'))
 
     # 12 long-run returns
     s = base(kicker, L('长期收益与累计净值', 'Long-run returns and cumulative wealth'),
@@ -275,8 +296,8 @@ def build(results, lang):
     table(s, [L('策略', 'Strategy'), L('13–24 年化', '13–24 CAGR'), L('2025 年化', '2025 CAGR'), L('0bp', '0 bp'), L('20bp', '20 bp')],
           [[T['t6'][1][i][0], T['t6'][1][i][4], T['t6'][1][i][7], T['t7'][1][i][1], T['t7'][1][i][5]] for i in (1, 2, 4, 5)],
           x=9.3, y=2.05, w=3.55, h=2.7, size=11, first=.32, widths=[.30, .19, .18, .16, .17])
-    text(s, 9.3, 4.85, 3.55, 1.15, L('右表：固定规则期与 2025 年净年化，以及 0 与 20 bp 成本下的全期年化。',
-                                     'Right: net CAGR in the fixed-rule period and 2025, and full-period CAGR at 0 and 20 bp.'), 12, GRAY)
+    text(s, 9.3, 4.85, 3.55, 1.15, L('右表：固定规则期与 2025 年净年化，以及 0 与 20 bp 成本下的全期年化。2013–2024 年：A+预算 11.27%（回撤 32.15%）、B+预算 10.95%（44.54%）、C0.50+预算 11.17%（28.63%）。',
+                                     'Right: net CAGR in the fixed-rule period and 2025, and full-period CAGR at 0 and 20 bp. In 2013-2024, A + budget earns 11.27% with a 32.15% drawdown, B + budget 10.95% with 44.54%, and C0.50 + budget 11.17% with 28.63%.'), 12, GRAY)
     takeaway(s, L(f'中间三组 + 风险预算：净年化 {N["brb_cagr"]}，回撤 {N["brb_mdd"]}，Sharpe {N["brb_sh"]}，Sortino {N["brb_so"]}，Calmar {N["brb_ca"]}',
                   f'Middle three + risk budget: net CAGR {N["brb_cagr"]}, drawdown {N["brb_mdd"]}, Sharpe {N["brb_sh"]}, Sortino {N["brb_so"]}, Calmar {N["brb_ca"]}'))
 
@@ -288,38 +309,32 @@ def build(results, lang):
     rows15 = []
     for label15, tag in [('A', 'a'), ('B', 'b'), ('C0.25', 'c25'), ('C0.50', 'c50')]:
         rows15.append([label15, N[f'{tag}u_cagr'][:-1], N[f'{tag}u_mdd'][:-1], N[f'{tag}u_es'][:-1], N[f'{tag}u_so']])
-    table(s, [L('策略', 'Rule'), L('年化', 'CAGR'), L('回撤', 'MDD'), 'ES95', L('Sort.', 'Sort.')], rows15,
-          x=9.3, y=2.0, w=3.45, h=2.3, size=11.5, first=.22, widths=[.22, .19, .20, .20, .19])
+    picture(s, 'unified_ci', 9.15, 1.95, 3.75, 2.75)
     text(s, 9.32, 4.5, 3.4, .35, L(f'目标仓位均值 {N["uni_target"]}', f'Target equity {N["uni_target"]}'), 11, GRAY)
     text(s, 9.32, 4.85, 3.4, .35, L(f'实际仓位均值 {N["uni_realized"]}', f'Realized equity {N["uni_realized"]}'), 11, GRAY)
     takeaway(s, L(f'同仓位下 B 年化 {N["bu_cagr"]} 但 ES 损失更差；C 倾斜 ES 损失减少 {N["c50_boot_es_gain"]}',
                   f'Same position: B earns {N["bu_cagr"]} but with a larger ES loss; the C tilt cuts the ES loss by {N["c50_boot_es_gain"]}'))
 
-    # 16 PairMask concept
-    s = base(kicker, L('PairMask 如何预测联合风险，以及与 CB 的区别', 'How PairMask forecasts joint risk, and how it differs from CB'),
-             L(f'最后一部分是 PairMask，我们把它作为一个前瞻性的拓展。前面讲的 S 有一个局限：它只能统计过去一年已经发生的共同下跌，相当于看着后视镜开车。PairMask 是我们小组早先训练的一个模型，它想做的是往前看：预测未来一小时里，八个行业中有哪些会同时进入高波动。这里不需要理解神经网络细节，只需要知道三层意思。第一，边际概率，就是单个行业承压的可能性。第二，条件伯努利，简称 CB，它知道大概会有几个行业同时承压，再按每个行业自己的倾向去分配。第三，PairMask，它进一步考虑特定的行业组合，比如通信和家电是不是特别容易一起承压。右边的柱子图是预测误差，越低越好：历史经验法的误差是 {N["brier_hist"]}，PairMask 降到 {N["brier_pm"]}，改善很明显；但 CB 和独立边际也差不多，说明金融上有用的信息主要来自“有几个行业承压”。',
-               f'The last part is PairMask, which we present as a forward-looking extension. S has a limitation: it only counts co-distress that has already happened over the past year, like driving by the rear-view mirror. PairMask is a model our group trained earlier. It looks ahead: it predicts which of eight sectors will enter a high-volatility state together within the next hour. You do not need the neural network details, only three ideas. First, marginal probabilities: the chance that a single sector is stressed. Second, conditional Bernoulli, or CB: it knows roughly how many sectors will be stressed and allocates by each sector’s own tendency. Third, PairMask: it further accounts for particular sector pairings, such as whether telecom and appliances tend to stress together. The bars on the right show forecast error, lower is better. The historical law has an error of {N["brier_hist"]}; PairMask brings it down to {N["brier_pm"]}, a clear improvement. But CB and independent marginals are about the same, so the financially useful information is mostly “how many sectors are stressed”.'))
-    picture(s, 'pm_path', .6, 1.82, 12.05, 2.0)
-    rect(s, .7, 4.0, 6.2, 2.05, PALE)
-    text(s, .9, 4.1, 5.85, 1.85, L('① 边际概率：单个行业承压的可能性\n② CB：已知预计承压行业数，按各行业倾向分配\n③ PairMask：再考虑特定行业对的交互\n\n八个行业 → 2⁸ = 256 种联合状态',
-                                   '① Marginal: chance a single sector is stressed\n② CB: given the expected count, allocate by tendency\n③ PairMask: add interactions between sector pairs\n\nEight sectors → 2⁸ = 256 joint states'), 15, INK)
-    picture(s, 'pm_scores', 7.0, 3.95, 5.8, 2.15)
-    takeaway(s, L(f'预测“半数资金承压”的误差：历史法 {N["brier_hist"]} → PairMask {N["brier_pm"]}；CB {N["brier_cb"]}',
-                  f'Error in forecasting the half-capital stress event: history {N["brier_hist"]} → PairMask {N["brier_pm"]}; CB {N["brier_cb"]}'))
-
-    # 16 PairMask results and high-frequency limits
-    s = base(kicker, L('PairMask 实际配置结果及高频交易的局限', 'PairMask allocation results and the limits of high-frequency trading'),
-             L(f'那 PairMask 能不能帮我们赚钱？上面的图是行业配置的真实结果。直接用 PairMask 的联合分布来配权重，承压资金的集中度 Z² 从 {N["z_base"]} 降到 {N["z_pm"]}，大约降了 {N["z_gain"]}。也就是说，放在“会一起承压”的行业里的钱确实少了。但请注意，Z² 不是亏损，它衡量的是同时处于高波动的资金比例。右边的柱子是收益：23 个月里 PairMask 年化 {N["law_pm_cagr"]}，反而低于历史法的 {N["law_hist_cagr"]}，回撤也更深。我们也试过更频繁的调仓，下面的表是高频验收的结果，在真实的费率下：每月调一次年化 {N["f0_real"]}，每天调一次 {N["f1_real"]}，一天调四次只剩 {N["f2_real"]}，因为每天要换手 {N["f2_turn"]}。所以结论是：高频路线不划算，我们最终选择低频的风险管理路线。PairMask 没有参与前面的任何主策略。',
-               f'So can PairMask help us make money? The upper charts show the real sector allocation results. Optimizing weights directly on the PairMask joint law lowers the stressed-capital concentration Z² from {N["z_base"]} to {N["z_pm"]}, about {N["z_gain"]}. Less capital does sit in sectors that stress together. But note that Z² is not a loss; it measures the share of capital in jointly high-volatility sectors. The bars on the right show returns: over 23 months PairMask earns {N["law_pm_cagr"]} a year, below the historical law’s {N["law_hist_cagr"]}, with a deeper drawdown. We also tried faster rebalancing. The table below gives the intraday acceptance results under realistic fees: {N["f0_real"]} a year when rebalancing monthly, {N["f1_real"]} daily and only {N["f2_real"]} four times a day, because that turns over {N["f2_turn"]} of the portfolio every day. The conclusion: the high-frequency route does not pay, and we choose the low-frequency risk-management route. PairMask takes no part in any of the earlier main strategies.'))
-    picture(s, 'pm_alloc', .6, 1.78, 12.05, 2.75)
-    table(s, *T['t12'], x=.9, y=4.65, w=11.55, h=1.35, size=13, first=.26, highlight=(2,))
-    takeaway(s, L(f'承压集中度降 {N["z_gain"]}，23 个月年化 {N["law_pm_cagr"]} 仍低于历史法；高频收益被成本抵消',
-                  f'Concentration down {N["z_gain"]}, 23-month CAGR {N["law_pm_cagr"]} still trails history; high-frequency gains absorbed by costs'))
+    # 16 PairMask (one page)
+    s = base(kicker, L('PairMask：预测未来联合承压的拓展（不参与长期策略）', 'PairMask: forecasting joint stress (not part of the long-run strategy)'),
+             L(f'历史 S 只能统计过去一年已经发生的共同坏日，相当于看后视镜。PairMask 是小组早期训练的模型，预测未来一小时内八个行业哪些会同时进入高波动，共 2⁸ = 256 种状态。边际概率回答单个行业承压的可能性；CB 在已知承压行业数的前提下按各行业倾向分配；PairMask 再考虑行业对的交互。注意它预测的是“共同高波动”，不是共同亏损；Z² 是承压资金比例的平方，不是财富损失。右图是 23 个共同持有月的真实配置：PairMask 把 Z² 从 {N["z_base"]} 降到 {N["z_pm"]}（−{N["z_gain"]}），但净年化 {N["law_pm_cagr"]} 低于历史法 {N["law_hist_cagr"]}。预测误差从历史法的 {N["brier_hist"]} 降到 {N["brier_pm"]}，与 CB 的 {N["brier_cb"]} 几乎相同，说明额外信息主要来自边际与承压行业数。PairMask 没有参与第六章任何策略，长期回撤改善不能归功于它。',
+               f'Historical S only counts bad days that already happened, like driving by the rear-view mirror. PairMask, trained earlier by the group, predicts which of eight sectors enter a high-volatility state together within the next hour, with 2⁸ = 256 states. Marginals give the chance a single sector is stressed; CB allocates given the stressed count; PairMask adds pair interactions. It forecasts common high volatility, not common losses, and Z² is the squared share of stressed capital, not a wealth loss. The chart shows the 23 shared holding months: PairMask lowers Z² from {N["z_base"]} to {N["z_pm"]} (−{N["z_gain"]}), but net CAGR of {N["law_pm_cagr"]} trails the historical law’s {N["law_hist_cagr"]}. Forecast error falls from {N["brier_hist"]} to {N["brier_pm"]}, almost the same as CB’s {N["brier_cb"]}, so the extra information comes mainly from marginals and the stressed count. PairMask takes no part in any Chapter 6 strategy, so the long-run drawdown improvement cannot be credited to it.'))
+    picture(s, 'pm_alloc', .55, 1.85, 7.3, 3.5)
+    rect(s, 8.0, 1.9, 4.75, 3.4, PALE)
+    text(s, 8.18, 1.98, 4.4, .4, L('三个层次的联合风险信息', 'Three layers of joint information'), 13, TEAL, True)
+    text(s, 8.18, 2.45, 4.4, .34, L('① 边际：单个行业承压概率', '① Marginals: one sector'), 11.5, INK)
+    text(s, 8.18, 2.82, 4.4, .34, L('② CB：已知行业数，按边际分配', '② CB: given the count, marginals'), 11.5, INK)
+    text(s, 8.18, 3.19, 4.4, .34, L('③ PairMask：再刻画行业对交互', '③ PairMask: pair interactions'), 11.5, INK)
+    text(s, 8.18, 3.56, 4.4, .34, L('八个行业 → 256 种状态', 'Eight sectors → 256 states'), 11.5, INK)
+    text(s, 8.18, 4.0, 4.4, .34, L(f'Brier：历史 {N["brier_hist"]} → PM {N["brier_pm"]}', f'Brier: history {N["brier_hist"]} → PM {N["brier_pm"]}'), 11.5, INK)
+    text(s, 8.18, 4.34, 4.4, .34, L(f'CB {N["brier_cb"]}，独立边际 {N["brier_ind"]}', f'CB {N["brier_cb"]}, independent {N["brier_ind"]}'), 11.5, INK)
+    takeaway(s, L(f'承压集中度降 {N["z_gain"]}，但 23 个月年化 {N["law_pm_cagr"]} 低于历史法；不参与长期策略',
+                  f'Concentration down {N["z_gain"]}, but 23-month CAGR {N["law_pm_cagr"]} trails history; not used in the long-run strategy'))
 
     # 17 conclusions
     s = base(kicker, L('最终研究结论', 'Conclusions'),
-             L('最后总结四点。第一，共同下跌风险是有价格补偿的：S 从低到高，五组收益单调上升；但显著性有限，而且算不算异常收益，取决于用哪个规模因子。第二，用 S 来管理风险，能提高收益，但很难单独降低回撤：在同样的风险预算下，中间三组比传统低波动年化高 0.67 个百分点。第三，真正把回撤从负 63% 压到负 45% 的，主要是 15% 的风险预算，也就是少拿股票、多拿现金。大约四分之三的回撤改善来自仓位下降。最终策略是中间三组加风险预算：保留 94% 的收益，回撤减少 19 个百分点。第四，PairMask 能降低行业承压资金的集中度，但还没有带来稳定的收益改善。这个研究也有局限：我们的样本期都参与过早期的分析，所以分期检验不是完全独立的确认性检验。谢谢大家。',
-               'Four conclusions. First, co-distress risk is compensated: returns rise monotonically from the lowest to the highest S group, although significance is limited and whether the spread is “abnormal” depends on which size factor we use. Second, managing risk with S raises returns but hardly reduces drawdowns on its own: under the same risk budget, the middle three earns 0.67 percentage points more a year than traditional low volatility. Third, what really cuts the drawdown from minus 63% to minus 45% is mainly the 15% risk budget, in other words holding fewer stocks and more cash. About three quarters of the drawdown improvement comes from the lower equity share. The final strategy is the middle three plus the risk budget: it keeps 94% of the return and reduces the drawdown by 19 percentage points. Fourth, PairMask lowers the concentration of capital in jointly stressed sectors but has not yet produced a stable improvement in returns. The study has limits: all sample periods had been analyzed earlier, so the sub-period checks are not fully independent confirmation. Thank you.'))
+             L('最后总结四点。第一，共同下跌风险是有价格补偿的：S 从低到高，五组收益单调上升；但显著性有限，而且算不算异常收益，取决于用哪个规模因子。第二，用 S 来管理风险，能提高收益，但很难单独降低回撤：在同样的风险预算下，中间三组比传统低波动年化高 0.67 个百分点。第三，真正把回撤从负 63% 压到负 45% 的，主要是 15% 的风险预算，也就是少拿股票、多拿现金。回撤改善主要来自仓位下降，但两种顺序分解给出的贡献不同，不能当作固定比例。最终策略是中间三组加风险预算：保留 94% 的收益，回撤减少 19 个百分点。第四，PairMask 能降低行业承压资金的集中度，但还没有带来稳定的收益改善。这个研究也有局限：我们的样本期都参与过早期的分析，所以分期检验不是完全独立的确认性检验。谢谢大家。',
+               'Four conclusions. First, co-distress risk is compensated: returns rise monotonically from the lowest to the highest S group, although significance is limited and whether the spread is “abnormal” depends on which size factor we use. Second, managing risk with S raises returns but hardly reduces drawdowns on its own: under the same risk budget, the middle three earns 0.67 percentage points more a year than traditional low volatility. Third, what really cuts the drawdown from minus 63% to minus 45% is mainly the 15% risk budget, in other words holding fewer stocks and more cash. Most of the drawdown improvement comes from the lower equity share, although the two orders split it differently and it is not a fixed share. The final strategy is the middle three plus the risk budget: it keeps 94% of the return and reduces the drawdown by 19 percentage points. Fourth, PairMask lowers the concentration of capital in jointly stressed sectors but has not yet produced a stable improvement in returns. The study has limits: all sample periods had been analyzed earlier, so the sub-period checks are not fully independent confirmation. Thank you.'))
     cards = [
         (L('① 定价', '① Pricing'), L(f'Q1 {N["q1"]} → Q5 {N["q5"]}；H−L {N["hl"]}（t = {N["hl_t"]}）；FF3 α {N["hl_ff3"]}，CH-3 α {N["hl_ch3"]}',
                                  f'Q1 {N["q1"]} → Q5 {N["q5"]}; H−L {N["hl"]} (t = {N["hl_t"]}); FF3 α {N["hl_ff3"]}, CH-3 α {N["hl_ch3"]}')),
@@ -377,6 +392,12 @@ def build(results, lang):
                L(f'A 是按行业历史波动率的倒数配置，B 用边际压力调权，C 是条件伯努利，D 是 PairMask。满仓的时候，D 的年化和回撤与 C 几乎一样。用“至少四个行业承压”的概率来动态减仓，D 的波动从 {N["pm_d_vol"]} 降到 {N["pm_alert_vol"]}；但把仓位固定在同样的平均水平，波动和回撤反而更低。所以风险下降来自多拿现金，而不是 PairMask 的择时，而且告警概率 CB 和 PairMask 是共用的。',
                  f'A weights sectors by inverse historical volatility, B tilts by marginal stress, C is conditional Bernoulli and D is PairMask. Fully invested, D matches C in return and drawdown. Cutting equity by the probability that at least four sectors are stressed lowers the volatility of D from {N["pm_d_vol"]} to {N["pm_alert_vol"]}; yet fixing equity at the same average level gives even lower volatility and drawdown. The risk reduction comes from holding more cash, not from PairMask timing, and the alert probability is shared by CB and PairMask.'))
     table(s, *T['t10'], x=.7, y=2.0, w=11.95, h=2.9, size=14, first=.26, highlight=(3,))
+
+    s = backup(L('备用：高频调仓的频率与成本', 'Backup: rebalancing frequency and costs'),
+               L(f'32 只股票、2024–2025 年、五分钟连续账本，含 T+1、隔夜和制度费率。每月调仓一次净年化 {N["f0_real"]}，每日一次 {N["f1_real"]}，每日四次仅 {N["f2_real"]}；每日四次日均成交 {N["f2_turn"]}。更频繁的调仓没有带来足够高的净收益与夏普，因此最终选择低频风险管理路线。此页仅作研究依据，不参与主讲结论。',
+                 f'Thirty-two stocks, 2024–2025, a continuous five-minute ledger with T+1, overnight returns and institutional fees. Monthly rebalancing earns {N["f0_real"]}, daily {N["f1_real"]}, four times a day only {N["f2_real"]}, with {N["f2_turn"]} daily turnover. Faster trading did not deliver a high enough net return or Sharpe ratio, which is why the low-frequency route was chosen. This page is supporting evidence only.'))
+    table(s, *T['t12'], x=.9, y=2.1, w=11.5, h=1.4, size=13, first=.26, highlight=(2,))
+    text(s, .95, 4.2, 11.4, .8, L('结论：预测期限对齐并没有抵消换手成本；高频结果不足以支撑独立策略。', 'Conclusion: aligning forecast horizons did not offset turnover costs; the intraday results do not support a standalone strategy.'), 14, INK)
 
     deck.save(out / f'{name}.pptx')
     head = L('# 逐页演讲稿：' + TITLE[0], '# Speaker notes: ' + TITLE[1])

@@ -606,3 +606,37 @@ def lv_gradient(results, lang, out):
     fig.savefig(out / 'lv_gradient.png', dpi=200, facecolor='white', bbox_inches='tight', pad_inches=.1)
     plt.close(fig)
     return out
+
+
+def unified_ci(results, lang, out):
+    """95% intervals for B and C0.50 against A at the same position."""
+    zh = lang == 'zh'
+    L = lambda a, b: a if zh else b
+    out.mkdir(parents=True, exist_ok=True)
+    plt.rcParams.update({'font.family': 'Microsoft YaHei' if zh else 'Segoe UI', 'font.size': 12, 'axes.unicode_minus': False,
+                         'axes.labelcolor': INK, 'text.color': INK, 'xtick.color': GRAY, 'ytick.color': GRAY,
+                         'axes.edgecolor': '#C9D4D1', 'axes.spines.right': False, 'axes.spines.top': False, 'figure.facecolor': 'white'})
+    boot = results.bootstrap[results.bootstrap.block_months == 6].set_index(
+        ['strategy', 'rule', 'benchmark', 'benchmark_rule', 'statistic'])
+    rows = [(L('年化收益', 'CAGR'), 'cagr'), (L('下行波动', 'Downside'), 'downside'), (L('ES 损失', 'ES loss'), 'es_loss')]
+    fig, ax = plt.subplots(figsize=(6.4, 3.4), layout='constrained')
+    ticks, labels = [], []
+    for i, (name, key) in enumerate(rows):
+        for j, (strategy, colour, marker, tag) in enumerate([('middle', TEAL, 'o', 'B'), ('tilt50', GOLD, 's', 'C0.50')]):
+            est, lo, hi = boot.loc[(strategy, 'unified', 'lowvol', 'unified', key), ['estimate', 'lo', 'hi']].to_numpy()
+            y = (2 - i) * 2 + (0 if j == 0 else -1)
+            ax.plot([100 * lo, 100 * hi], [y, y], color=colour, lw=2.6, solid_capstyle='round')
+            ax.scatter([100 * est], [y], color=colour, marker=marker, s=50, zorder=3)
+            if est >= 0:
+                ax.text(100 * hi + .1, y, f'{100 * est:+.2f}', va='center', ha='left', size=10, color=colour)
+            else:
+                ax.text(100 * lo - .1, y, f'{100 * est:+.2f}', va='center', ha='right', size=10, color=colour)
+            ticks.append(y); labels.append(f'{name}  {tag}' if j == 0 else f'{tag}')
+    ax.axvline(0, color=INK, lw=1)
+    ax.set_yticks(ticks, labels)
+    ax.set_ylim(-1.25, 5.25); ax.set_xlim(-1.7, 2.9)
+    ax.set_xlabel(L('相对 A 的差异（百分点，同一仓位路径）', 'Difference versus A (percentage points, same position)'))
+    ax.set_title(L('95% 配对区块 bootstrap 区间', '95% paired block-bootstrap intervals'), loc='left', size=12)
+    fig.savefig(out / 'unified_ci.png', dpi=200, facecolor='white', bbox_inches='tight', pad_inches=.1)
+    plt.close(fig)
+    return out

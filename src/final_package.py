@@ -127,7 +127,7 @@ def checklist(lang='zh'):
         ['2', '数据选择与来源', '完成', f'2.1 节与表 2（第 {find("表 2  样本与数据说明")} 页）：本地沪深日线、复权与市值；外部 CH-3', ''],
         ['3', '样本时间范围', '完成', f'表 2：形成期 2000-12 至 2024-11，持有期 2001-01 至 2024-12（288 个月），2025 年单列', ''],
         ['4', '核心排序变量 S 的定义', '完成', f'2.2 节与公式（第 {find("2.2  共同下跌风险指标 S")} 页）：252 日窗口、10% 坏日、同伴承压比例', ''],
-        ['5', '五分组排序流程', '完成', f'第四章开篇与表 4（第 {find("第四章  Fama 风格五分组")} 页）：每月排序、等分五组、形成月定权、次月持有', ''],
+        ['5', '五分组排序流程', '完成', f'第四章开篇（第 {find("第四章  Fama 风格五分组")} 页）与表 4（第 {find("表 4  五分组组合的平均月度原始收益")} 页）：每月排序、等分五组、形成月定权、次月持有', ''],
         ['6', 'Fama–French 异常收益估计', '完成', f'4.3 节与表 5（第 {find("表 5  五分组组合的异常收益")} 页）：CAPM、FF3、CH-3，六阶 HAC', ''],
         ['7', '排序变量描述性统计', '完成', f'表 3 第 1 行（第 {find("表 3  描述性统计")} 页）：N、均值、标准差、中位数、P10、P90', ''],
         ['8', '个股收益描述性统计', '完成', f'表 3 第 3 行：企业月收益，标注为股票月观测', ''],
@@ -225,10 +225,11 @@ def package():
         target = OUT / folder
         target.mkdir(exist_ok=True)
         for path in (ROOT / ('results' if folder == 'results' else 'src')).glob(pattern):
-            if folder == 'results' and path.name.startswith(('univariate_', 'risk_', 'strategy_')):
+            if folder == 'results' and path.name.startswith(('univariate_', 'risk_', 'strategy_', 'unified_', 'verification_')):
                 shutil.copy2(path, target / path.name)
-            elif folder == 'code' and path.stem in {'univariate_sort', 'risk_strategies', 'risk_performance', 'final_data',
-                                                    'final_story', 'final_figures', 'final_report', 'final_slides', 'execution', 'portfolios'}:
+            elif folder == 'code' and path.stem in {'daily_signal', 'prepare_factors', 'portfolios', 'execution', 'univariate_sort',
+                                                    'risk_strategies', 'risk_performance', 'final_bootstrap', 'final_verify',
+                                                    'final_data', 'final_story', 'final_figures', 'final_report', 'final_slides', 'final_docs'}:
                 shutil.copy2(path, target / path.name)
     archive = ROOT / 'deliverables' / 'Joint_Risk_Project_Final_20261208.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:

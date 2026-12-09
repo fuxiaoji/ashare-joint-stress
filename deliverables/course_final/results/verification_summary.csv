@@ -1,0 +1,2 @@
+blocks,draws,max_diff_table,max_diff_bootstrap,passed
+"[3, 6, 12]","{3: 2000, 6: 5000, 12: 2000}",6.14413936395e-11,4.81727505108e-13,True
